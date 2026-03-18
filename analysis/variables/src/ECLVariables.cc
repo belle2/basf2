@@ -1545,7 +1545,7 @@ As a crystal can be related to more than one shower, :math:`w_{i}` is the fracti
 energy of the :math:`i`-th crystal associated with the shower.
 
 .. caution::
-    This variable is sensitive to other nearby particles and so cluster isolation properties shoud 
+    This variable is sensitive to other nearby particles and so cluster isolation properties should
     always be checked. For more information please see the 
     `ECL Cluster Recommendations <https://indico.belle2.org/event/13722/contributions/84645/attachments/31512/51585/ecl_recommendation.pdf>`_ 
     slides.

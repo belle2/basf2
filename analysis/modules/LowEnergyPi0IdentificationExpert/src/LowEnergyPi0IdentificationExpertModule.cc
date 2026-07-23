@@ -44,6 +44,8 @@ void LowEnergyPi0IdentificationExpertModule::initialize()
                                   DBObjPtr<DatabaseRepresentationOfWeightfile>(m_identifier));
   }
   MVA::AbstractInterface::initSupportedInterfaces();
+  if (m_identifier.find("Release8") != std::string::npos)
+    m_release = 8;
 }
 
 void LowEnergyPi0IdentificationExpertModule::terminate()
@@ -82,6 +84,8 @@ void LowEnergyPi0IdentificationExpertModule::init_mva(MVA::Weightfile& weightfil
     nInputVariables = 6;
   else
     nInputVariables = 10;
+  if (m_release >= 8)
+    nInputVariables += 4;
   dummy.resize(nInputVariables, 0);
   m_dataset = std::unique_ptr<MVA::SingleDataset>(new MVA::SingleDataset(general_options, std::move(dummy), 0));
 }
@@ -126,11 +130,30 @@ void LowEnergyPi0IdentificationExpertModule::event()
     m_dataset->m_input[3] = gammaHighEnergyE9E21;
     m_dataset->m_input[4] = gammaLowEnergyClusterTheta;
     m_dataset->m_input[5] = gammaHighEnergyClusterTheta;
+    int index = 6;
+    if (m_release >= 8) {
+      m_dataset->m_input[index] =
+        gammaLowEnergy->getExtraInfo("beamBackgroundSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaHighEnergy->getExtraInfo("beamBackgroundSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaLowEnergy->getExtraInfo("fakePhotonSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaHighEnergy->getExtraInfo("fakePhotonSuppression");
+      index++;
+    }
     if (!m_Belle1) {
-      m_dataset->m_input[6] = gammaLowEnergyZernikeMVA;
-      m_dataset->m_input[7] = gammaHighEnergyZernikeMVA;
-      m_dataset->m_input[8] = gammaLowEnergyIsolation;
-      m_dataset->m_input[9] = gammaHighEnergyIsolation;
+      m_dataset->m_input[index] = gammaLowEnergyZernikeMVA;
+      index++;
+      m_dataset->m_input[index] = gammaHighEnergyZernikeMVA;
+      index++;
+      m_dataset->m_input[index] = gammaLowEnergyIsolation;
+      index++;
+      m_dataset->m_input[index] = gammaHighEnergyIsolation;
+      index++;
     }
     float identification = m_expert->apply(*m_dataset)[0];
     pi0->addExtraInfo("lowEnergyPi0Identification", identification);

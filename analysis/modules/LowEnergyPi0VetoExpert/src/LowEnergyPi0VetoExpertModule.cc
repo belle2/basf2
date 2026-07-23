@@ -57,6 +57,8 @@ void LowEnergyPi0VetoExpertModule::initialize()
                                   DBObjPtr<DatabaseRepresentationOfWeightfile>(m_identifier));
   }
   MVA::AbstractInterface::initSupportedInterfaces();
+  if (m_identifier.find("Release8") != std::string::npos)
+    m_release = 8;
 }
 
 void LowEnergyPi0VetoExpertModule::terminate()
@@ -94,6 +96,8 @@ void LowEnergyPi0VetoExpertModule::init_mva(MVA::Weightfile& weightfile)
     nInputVariables = 7;
   else
     nInputVariables = 11;
+  if (m_release >= 8)
+    nInputVariables += 4;
   dummy.resize(nInputVariables, 0);
   m_dataset = std::unique_ptr<MVA::SingleDataset>(new MVA::SingleDataset(general_options, std::move(dummy), 0));
 }
@@ -164,11 +168,30 @@ float LowEnergyPi0VetoExpertModule::getMaximumVeto(const Particle* gamma1,
     m_dataset->m_input[4] = gammaHighEnergyE9E21;
     m_dataset->m_input[5] = gammaLowEnergyClusterTheta;
     m_dataset->m_input[6] = gammaHighEnergyClusterTheta;
+    int index = 7;
+    if (m_release >= 8) {
+      m_dataset->m_input[index] =
+        gammaLowEnergy->getExtraInfo("beamBackgroundSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaHighEnergy->getExtraInfo("beamBackgroundSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaLowEnergy->getExtraInfo("fakePhotonSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaHighEnergy->getExtraInfo("fakePhotonSuppression");
+      index++;
+    }
     if (!m_Belle1) {
-      m_dataset->m_input[7] = gammaLowEnergyZernikeMVA;
-      m_dataset->m_input[8] = gammaHighEnergyZernikeMVA;
-      m_dataset->m_input[9] = gammaLowEnergyIsolation;
-      m_dataset->m_input[10] = gammaHighEnergyIsolation;
+      m_dataset->m_input[index] = gammaLowEnergyZernikeMVA;
+      index++;
+      m_dataset->m_input[index] = gammaHighEnergyZernikeMVA;
+      index++;
+      m_dataset->m_input[index] = gammaLowEnergyIsolation;
+      index++;
+      m_dataset->m_input[index] = gammaHighEnergyIsolation;
+      index++;
     }
     float veto = m_expert->apply(*m_dataset)[0];
     if (veto > maxVeto)

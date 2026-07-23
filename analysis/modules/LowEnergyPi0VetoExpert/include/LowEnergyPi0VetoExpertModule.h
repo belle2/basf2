@@ -106,6 +106,9 @@ namespace Belle2 {
     /** Database identifier or file used to load the weights. */
     std::string m_identifier = "LowEnergyPi0Veto";
 
+    /** Basf2 release used for training (derived from identifier). */
+    int m_release = 5;
+
     /** Database pointer to the database representation of the weightfile. */
     std::unique_ptr<DBObjPtr<DatabaseRepresentationOfWeightfile>> m_weightfile_representation;
 

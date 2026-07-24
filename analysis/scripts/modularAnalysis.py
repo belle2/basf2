@@ -3541,13 +3541,18 @@ def lowEnergyPi0Identification(pi0List, gammaList, payloadNameSuffix,
                          and used as one of the input variables for the identification classifier.
 
         payloadNameSuffix (str): Payload name suffix. The weight payloads are stored in the analysis global
-                                 tag and have the following names:\n
+                                 tag and have the following names
+
                                  * ``'LowEnergyPi0Veto' + payloadNameSuffix``
-                                 * ``'LowEnergyPi0Identification' + payloadNameSuffix``\n
-                                 The possible suffixes are:\n
+                                 * ``'LowEnergyPi0Identification' + payloadNameSuffix``
+
+                                 The possible suffixes are:
+
                                  * ``'Belle1Release8'`` for Belle data.
                                  * ``'Belle2Release8'`` for Belle II release 8 data (MC16rd, proc16 + prompt).
-                                 Out-of-date suffixes are:\n
+
+                                 Out-of-date suffixes are:
+
                                  * ``'Belle1'`` for Belle data.
                                  * ``'Belle2Release5'`` for Belle II release 5 data (MC14, proc12, buckets 16 - 25).
                                  * ``'Belle2Release6'`` for Belle II release 6 data (MC15, proc13, buckets 26 - 36).

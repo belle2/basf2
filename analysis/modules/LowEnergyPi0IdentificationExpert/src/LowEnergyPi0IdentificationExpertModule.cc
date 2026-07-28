@@ -122,7 +122,12 @@ void LowEnergyPi0IdentificationExpertModule::event()
       gammaHighEnergyZernikeMVA =
         Variable::eclClusterZernikeMVA(gammaHighEnergy);
       gammaLowEnergyIsolation = Variable::eclClusterIsolation(gammaLowEnergy);
-      gammaHighEnergyIsolation = Variable::eclClusterIsolation(gammaHighEnergy);
+      if (std::isnan(gammaLowEnergyIsolation))
+        gammaLowEnergyIsolation = -1;
+      gammaHighEnergyIsolation =
+        Variable::eclClusterIsolation(gammaHighEnergy);
+      if (std::isnan(gammaHighEnergyIsolation))
+        gammaHighEnergyIsolation = -1;
     }
     m_dataset->m_input[0] = gammaLowEnergyPi0Veto;
     m_dataset->m_input[1] = gammaHighEnergyPi0Veto;

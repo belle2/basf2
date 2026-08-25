@@ -158,7 +158,6 @@ void LowEnergyPi0IdentificationExpertModule::event()
       m_dataset->m_input[index] = gammaLowEnergyIsolation;
       index++;
       m_dataset->m_input[index] = gammaHighEnergyIsolation;
-      index++;
     }
     float identification = m_expert->apply(*m_dataset)[0];
     pi0->addExtraInfo("lowEnergyPi0Identification", identification);

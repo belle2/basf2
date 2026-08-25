@@ -195,7 +195,6 @@ float LowEnergyPi0VetoExpertModule::getMaximumVeto(const Particle* gamma1,
       m_dataset->m_input[index] = gammaLowEnergyIsolation;
       index++;
       m_dataset->m_input[index] = gammaHighEnergyIsolation;
-      index++;
     }
     float veto = m_expert->apply(*m_dataset)[0];
     if (veto > maxVeto)

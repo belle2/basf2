@@ -3551,6 +3551,10 @@ def lowEnergyPi0Identification(pi0List, gammaList, payloadNameSuffix,
                                  * ``'Belle1Release8'`` for Belle data.
                                  * ``'Belle2Release8'`` for Belle II release 8 data (MC16rd, proc16 + prompt).
 
+                                 For payloads corresponding release 8 and later, it is necessary
+                                 to load beam-background and fake-photon MVA weights, please see the functions
+                                 `getBeamBackgroundProbability` and `getFakePhotonProbability`.
+
                                  Out-of-date suffixes are:
 
                                  * ``'Belle1'`` for Belle data.

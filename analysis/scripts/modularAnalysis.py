@@ -1718,27 +1718,67 @@ def reconstructMissingKlongDecayExpert(decayString,
                                        dmID=0,
                                        writeOut=False,
                                        path=None,
-                                       recoList="_reco"):
+                                       recoList="_reco",
+                                       *,
+                                       acollinearityCut=None,
+                                       klongCut=""):
     """
-    Creates a list of K_L0's and of B -> K_L0 + X, with X being a fully-reconstructed state.
-    The K_L0 momentum is determined from kinematic constraints of the two-body B decay into K_L0 and X
+    Creates a list of K_L0's and of B -> K_L0 + X, with X being a
+    fully-reconstructed state. The K_L0 momentum is determined from
+    kinematic constraints of the two-body B decay into K_L0 and X.
 
-    @param decayString DecayString specifying what kind of the decay should be reconstructed
-                       (from the DecayString the mother and daughter ParticleLists are determined)
-    @param cut         Particles are added to the K_L0 and B ParticleList if the B candidates
-                       pass the given cuts (in VariableManager style) and rejected otherwise
-    @param dmID        user specified decay mode identifier
-    @param writeOut    whether RootOutput module should save the created ParticleList
-    @param path        modules are added to this path
-    @param recoList    suffix appended to original K_L0 and B ParticleList that identify the newly created K_L0 and B lists
+    @param decayString DecayString specifying the decay being reconstructed
+    @param cut         Selection applied to the reconstructed B candidates
+    @param dmID        User-specified decay-mode identifier
+    @param writeOut    Whether RootOutput should save the particle lists
+    @param path        Path to which the modules are added
+    @param recoList    Suffix appended to the reconstructed K_L0 list
+    @param acollinearityCut Maximum transverse LAB acollinearity in radians;
+                           None keeps the module default
+    @param klongCut    Selection applied to the reconstructed K_L0 list
+                       between the momentum calculator and B reconstructor
     """
+
+    klongListName = None
+
+    if klongCut:
+        from ROOT import Belle2
+
+        descriptor = Belle2.DecayDescriptor()
+        if not descriptor.init(decayString) or descriptor.getNDaughters() != 2:
+            raise ValueError(
+                "Expected a valid two-body decay string for K_L0 reconstruction"
+            )
+
+        daughters = [
+            descriptor.getDaughter(i).getMother()
+            for i in range(2)
+        ]
+
+        klongLists = [
+            daughter.getFullName()
+            for daughter in daughters
+            if daughter.getPDGCode() == Belle2.Const.Klong.getPDGCode()
+        ]
+
+        if len(klongLists) != 1:
+            raise ValueError("Expected exactly one K_L0 daughter")
+
+        klongListName = klongLists[0] + recoList
 
     pcalc = register_module('KlongMomentumCalculatorExpert')
     pcalc.set_name('KlongMomentumCalculatorExpert_' + decayString)
     pcalc.param('decayString', decayString)
     pcalc.param('writeOut', writeOut)
     pcalc.param('recoList', recoList)
+
+    if acollinearityCut is not None:
+        pcalc.param('acollinearityCut', acollinearityCut)
+
     path.add_module(pcalc)
+
+    if klongCut:
+        applyCuts(klongListName, klongCut, path=path)
 
     rmake = register_module('KlongDecayReconstructorExpert')
     rmake.set_name('KlongDecayReconstructorExpert_' + decayString)

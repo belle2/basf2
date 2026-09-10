@@ -274,19 +274,35 @@ class TDCPV_klong(BaseSkim):
 
     **Cuts used**:
 
-    * SkimHighEff tracks thetaInCDCAcceptance AND chiProb > 0 AND abs(dr) < 0.5 AND abs(dz) < 3 and PID>0.01
-    * clusterE>0.150 for loose ECL KL
-    * klmClusterInnermostLayer<=10 and klmClusterLayers<=10 for loose KLM KL
-    * clusterPulseShapeDiscriminationMVA<0.15 and clusterE>0.25 for tight ECL KL
-    * no klmClusterKlId requirement for tight KLM KL
+    * SkimHighEff tracks thetaInCDCAcceptance AND chiProb > 0 AND abs(dr) < 0.5
+      AND abs(dz) < 3 and PID > 0.01
+    * abs(clusterTiming) < 200, abs(clusterTiming/clusterErrorTiming) < 2,
+      clusterNHits > 1.5, thetaInCDCAcceptance and E > 0.05 for photons
+    * abs(clusterTiming) < 200 and abs(clusterTiming/clusterErrorTiming) < 2
+      for both pi0 daughters, with 0.1 < InvM < 0.2
+    * -1.5 < daughterDiffOf(0,1,phi) < 1.5 and daughterAngle(0,1) < 1.4
+      for pi0 candidates, except for eta -> pi+ pi- pi0
+    * clusterE > 0.150 for loose ECL KL
+    * klmClusterInnermostLayer <= 10 and klmClusterLayers <= 10
+      and -50 < klmClusterTiming < 150 for loose KLM KL
+    * clusterPulseShapeDiscriminationMVA < 0.15 and clusterE > 0.25
+      for tight ECL KL
+    * klmClusterKlId > 0.1 and klmClusterInnermostLayer <= 10
+      and klmClusterLayers <= 10 and -50 < klmClusterTiming < 150
+      for tight KLM KL
+    * M(eta') < 1.03 GeV/c^2
+    * E_gamma > 0.1 GeV for eta' -> rho gamma
     * abs(deltaE) < 0.1
-    * nCleanedECLClusters(thetaInCDCAcceptance and E>0.2)>1,
+    * nCleanedECLClusters(thetaInCDCAcceptance and E > 0.2) > 1
     * E_ECL_TDCPV < 9
-    * foxWolframR2<0.6
+    * foxWolframR2 < 0.6
     """
 
     __authors__ = ["Michele Veronesi", "Noah Brenny"]
-    __description__ = "Skim for time-dependent CP violation analysis b->qqs decays using Klongs"
+    __description__ = (
+        "Skim for time-dependent CP violation analysis "
+        "b->qqs decays using Klongs"
+    )
     __contact__ = __liaison__
     __category__ = "physics, TDCPV"
 
@@ -294,133 +310,358 @@ class TDCPV_klong(BaseSkim):
     validation_sample = _VALIDATION_SAMPLE
 
     def load_standard_lists(self, path):
+        clusterQualityCut = " \
+            abs(clusterTiming) < 200 \
+            and abs(formula(clusterTiming/clusterErrorTiming)) < 2 \
+            and clusterNHits > 1.5 \
+            and thetaInCDCAcceptance \
+            and E > 0.05 \
+        "
+
+        pi0QualityCut = " \
+            daughter(0, abs(clusterTiming)) < 200 \
+            and daughter(0, abs(formula(clusterTiming/clusterErrorTiming))) < 2 \
+            and daughter(1, abs(clusterTiming)) < 200 \
+            and daughter(1, abs(formula(clusterTiming/clusterErrorTiming))) < 2 \
+            and 0.1 < InvM < 0.2 \
+        "
+
+        pi0QualityCutWithDaughterAngleCuts = pi0QualityCut + " \
+            and -1.5 < daughterDiffOf(0,1,phi) < 1.5 \
+            and daughterAngle(0,1) < 1.4 \
+        "
+
         stdK("all", path=path)
         stdPi("all", path=path)
+
         stdPhotons("all", path=path)
         stdPhotons("tight", path=path)
-        loadStdSkimHighEffTracks('pi', path=path)
-        loadStdSkimHighEffTracks('K', path=path)
+        ma.applyCuts(
+            "gamma:tight",
+            clusterQualityCut,
+            path=path,
+        )
+
+        loadStdSkimHighEffTracks("pi", path=path)
+        loadStdSkimHighEffTracks("K", path=path)
+
         loadStdSkimPi0(path=path)
+        ma.applyCuts(
+            "pi0:skim",
+            pi0QualityCutWithDaughterAngleCuts,
+            path=path,
+        )
+
         loadStdSkimHighEffPi0(path=path)
+        ma.applyCuts(
+            "pi0:SkimHighEff",
+            pi0QualityCutWithDaughterAngleCuts,
+            path=path,
+        )
+
         stdKshorts(path=path)
+
+        # Apply only the common pi0-quality cuts before constructing
+        # eta -> pi+ pi- pi0.
         stdPi0s("eff40_May2020", path=path)
+        ma.applyCuts(
+            "pi0:eff40_May2020",
+            pi0QualityCut,
+            path=path,
+        )
 
         loadStdSkimHighEffPhi(path=path)
+
+        # eta:SkimHighEff2 is constructed before applying the pi0
+        # daughter-angle cuts.
         loadStdSkimHighEffEta(path=path)
+
+        # Apply the daughter-angle cuts for the other modes using
+        # pi0:eff40_May2020, such as omega -> pi+ pi- pi0.
+        ma.applyCuts(
+            "pi0:eff40_May2020",
+            pi0QualityCutWithDaughterAngleCuts,
+            path=path,
+        )
+
         loadStdSkimHighEffRho0(path=path)
         loadStdSkimHighEffOmega(path=path)
 
         # Additional non-standard lists
-        ma.reconstructDecay('phi:SkimHighEff2_TDCPV_klong -> pi0:skim pi-:SkimHighEff pi+:SkimHighEff', '0.97 < M < 1.1', path=path)
-
-        ma.cutAndCopyList('eta:SkimKlong2_TDCPV_klong', 'eta:SkimHighEff2', '0.5 < M < 0.6', path=path)
-
-        ma.reconstructDecay('eta\':klong_ggpp_TDCPV_klong -> eta:SkimHighEff1 pi+:SkimHighEff pi-:SkimHighEff',
-                            '0.8 < M < 1.1', path=path)
         ma.reconstructDecay(
-            'eta\':klong_pipipi_TDCPV_klong -> eta:SkimKlong2_TDCPV_klong pi+:SkimHighEff pi-:SkimHighEff',
-            '0.9 < M < 1',
-            path=path)
-        ma.reconstructDecay('eta\':klong_rhogam_TDCPV_klong -> rho0:SkimHighEff gamma:tight', '0.9 < M < 1', path=path)
+            "phi:SkimHighEff2_TDCPV_klong "
+            "-> pi0:skim pi-:SkimHighEff pi+:SkimHighEff",
+            "0.97 < M < 1.1",
+            path=path,
+        )
 
-        stdKlongs(listtype='allklm', path=path)
-        stdKlongs(listtype='allecl', path=path)
+        ma.cutAndCopyList(
+            "eta:SkimKlong2_TDCPV_klong",
+            "eta:SkimHighEff2",
+            "0.5 < M < 0.6",
+            path=path,
+        )
+
+        ma.reconstructDecay(
+            "eta':klong_ggpp_TDCPV_klong "
+            "-> eta:SkimHighEff1 pi+:SkimHighEff pi-:SkimHighEff",
+            "0.8 < M < 1.03",
+            path=path,
+        )
+
+        ma.reconstructDecay(
+            "eta':klong_pipipi_TDCPV_klong "
+            "-> eta:SkimKlong2_TDCPV_klong "
+            "pi+:SkimHighEff pi-:SkimHighEff",
+            "0.9 < M < 1",
+            path=path,
+        )
+
+        # Photons used in eta' -> rho gamma inherit clusterQualityCut.
+        ma.cutAndCopyList(
+            "gamma:tight_E100_TDCPV_klong",
+            "gamma:tight",
+            "E > 0.1",
+            path=path,
+        )
+
+        ma.reconstructDecay(
+            "eta':klong_rhogam_TDCPV_klong "
+            "-> rho0:SkimHighEff gamma:tight_E100_TDCPV_klong",
+            "0.9 < M < 1",
+            path=path,
+        )
+
+        stdKlongs(listtype="allklm", path=path)
+        stdKlongs(listtype="allecl", path=path)
 
     def additional_setup(self, path):
-        ma.cutAndCopyList('gamma:E15_TDCPV_klong', 'gamma:all', '1.4<E<4', path=path)
-        ma.cutAndCopyList('gamma:ECMS16_TDCPV_klong', 'gamma:all', '1.6<useCMSFrame(E)', path=path)
+        ma.cutAndCopyList(
+            "gamma:E15_TDCPV_klong",
+            "gamma:all",
+            "1.4 < E < 4",
+            path=path,
+        )
 
-        # loose KL
         ma.cutAndCopyList(
-            'K_L0:ecl_loose_TDCPV_klong',
-            'K_L0:allecl',
-            'clusterE>0.150',
-            path=path)
-        ma.cutAndCopyList(
-            'K_L0:klm_loose_TDCPV_klong',
-            'K_L0:allklm',
-            '[klmClusterInnermostLayer<=10] and [klmClusterLayers<=10]',
-            path=path)
+            "gamma:ECMS16_TDCPV_klong",
+            "gamma:all",
+            "1.6 < useCMSFrame(E)",
+            path=path,
+        )
 
-        # tight KL
+        # Loose KL
         ma.cutAndCopyList(
-            'K_L0:ecl_tight_TDCPV_klong',
-            'K_L0:allecl',
-            '[clusterPulseShapeDiscriminationMVA<0.15] and [clusterE>0.25]',
-            path=path)
-        ma.cutAndCopyList(
-            'K_L0:klm_tight_TDCPV_klong',
-            'K_L0:allklm',
-            '[klmClusterInnermostLayer<=10] and [klmClusterLayers<=10]',
-            path=path)
+            "K_L0:ecl_loose_TDCPV_klong",
+            "K_L0:allecl",
+            "clusterE > 0.150",
+            path=path,
+        )
 
-        ma.copyLists('K_L0:eclklm_qqs_0', ['K_L0:ecl_loose_TDCPV_klong', 'K_L0:klm_loose_TDCPV_klong'], path=path)  # phi(KK)KL
-        ma.copyLists('K_L0:eclklm_qqs_1', ['K_L0:ecl_tight_TDCPV_klong', 'K_L0:klm_tight_TDCPV_klong'], path=path)  # phi(3pi)KL
-        ma.copyLists('K_L0:eclklm_qqs_2',
-                     ['K_L0:ecl_loose_TDCPV_klong',
-                      'K_L0:klm_loose_TDCPV_klong'],
-                     path=path)  # eta'(eta(gg)pipi)KL
-        ma.copyLists('K_L0:eclklm_qqs_3',
-                     ['K_L0:ecl_tight_TDCPV_klong',
-                      'K_L0:klm_tight_TDCPV_klong'],
-                     path=path)  # eta'(eta(3pi)pipi)KL
-        ma.copyLists('K_L0:eclklm_qqs_4',
-                     ['K_L0:ecl_tight_TDCPV_klong',
-                      'K_L0:klm_tight_TDCPV_klong'],
-                     path=path)  # eta'(rho(pipi)gam)KL
-        ma.copyLists('K_L0:eclklm_qqs_5', ['K_L0:ecl_tight_TDCPV_klong', 'K_L0:klm_tight_TDCPV_klong'], path=path)  # omegaKL
-        ma.copyLists('K_L0:eclklm_qqs_6', ['K_L0:ecl_tight_TDCPV_klong', 'K_L0:klm_tight_TDCPV_klong'], path=path)  # rho0KL
-        ma.copyLists('K_L0:eclklm_qqs_7', ['K_L0:ecl_tight_TDCPV_klong', 'K_L0:klm_tight_TDCPV_klong'], path=path)  # pi0KL
+        ma.cutAndCopyList(
+            "K_L0:klm_loose_TDCPV_klong",
+            "K_L0:allklm",
+            "[klmClusterInnermostLayer <= 10] and "
+            "[klmClusterLayers <= 10] and "
+            "[-50 < klmClusterTiming < 150]",
+            path=path,
+        )
+
+        # Tight KL
+        ma.cutAndCopyList(
+            "K_L0:ecl_tight_TDCPV_klong",
+            "K_L0:allecl",
+            "[clusterPulseShapeDiscriminationMVA < 0.15] and "
+            "[clusterE > 0.25]",
+            path=path,
+        )
+
+        ma.cutAndCopyList(
+            "K_L0:klm_tight_TDCPV_klong",
+            "K_L0:allklm",
+            "[klmClusterKlId > 0.1] and "
+            "[klmClusterInnermostLayer <= 10] and "
+            "[klmClusterLayers <= 10] and "
+            "[-50 < klmClusterTiming < 150]",
+            path=path,
+        )
+
+        # phi(KK) KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_0",
+            [
+                "K_L0:ecl_loose_TDCPV_klong",
+                "K_L0:klm_loose_TDCPV_klong",
+            ],
+            path=path,
+        )
+
+        # phi(3pi) KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_1",
+            [
+                "K_L0:ecl_tight_TDCPV_klong",
+                "K_L0:klm_tight_TDCPV_klong",
+            ],
+            path=path,
+        )
+
+        # eta'(eta(gg)pipi) KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_2",
+            [
+                "K_L0:ecl_loose_TDCPV_klong",
+                "K_L0:klm_loose_TDCPV_klong",
+            ],
+            path=path,
+        )
+
+        # eta'(eta(3pi)pipi) KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_3",
+            [
+                "K_L0:ecl_tight_TDCPV_klong",
+                "K_L0:klm_tight_TDCPV_klong",
+            ],
+            path=path,
+        )
+
+        # eta'(rho(pipi)gamma) KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_4",
+            [
+                "K_L0:ecl_tight_TDCPV_klong",
+                "K_L0:klm_tight_TDCPV_klong",
+            ],
+            path=path,
+        )
+
+        # omega KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_5",
+            [
+                "K_L0:ecl_tight_TDCPV_klong",
+                "K_L0:klm_tight_TDCPV_klong",
+            ],
+            path=path,
+        )
+
+        # rho0 KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_6",
+            [
+                "K_L0:ecl_tight_TDCPV_klong",
+                "K_L0:klm_tight_TDCPV_klong",
+            ],
+            path=path,
+        )
+
+        # pi0 KL
+        ma.copyLists(
+            "K_L0:eclklm_qqs_7",
+            [
+                "K_L0:ecl_tight_TDCPV_klong",
+                "K_L0:klm_tight_TDCPV_klong",
+            ],
+            path=path,
+        )
 
     def build_lists(self, path):
-        vm.addAlias('E_ECL_pi_TDCPV_klong', 'totalECLEnergyOfParticlesInList(pi+:TDCPV_klong_eventshape)')
-        vm.addAlias('E_ECL_gamma_TDCPV_klong', 'totalECLEnergyOfParticlesInList(gamma:TDCPV_klong_eventshape)')
-        vm.addAlias('E_ECL_TDCPV_klong', 'formula(E_ECL_pi_TDCPV_klong+E_ECL_gamma_TDCPV_klong)')
+        vm.addAlias(
+            "E_ECL_pi_TDCPV_klong",
+            "totalECLEnergyOfParticlesInList(pi+:TDCPV_klong_eventshape)",
+        )
+        vm.addAlias(
+            "E_ECL_gamma_TDCPV_klong",
+            "totalECLEnergyOfParticlesInList(gamma:TDCPV_klong_eventshape)",
+        )
+        vm.addAlias(
+            "E_ECL_TDCPV_klong",
+            "formula(E_ECL_pi_TDCPV_klong+E_ECL_gamma_TDCPV_klong)",
+        )
 
-        btotcpvcuts_KL = 'abs(deltaE) < 0.10'
+        btotcpvcuts_KL = "abs(deltaE) < 0.10"
 
         bd_klong_Channels = [
-            'phi:SkimHighEff K_L0:eclklm_qqs_0',
-            'phi:SkimHighEff2_TDCPV_klong K_L0:eclklm_qqs_1',
-            'eta\':klong_ggpp_TDCPV_klong K_L0:eclklm_qqs_2',
-            'eta\':klong_pipipi_TDCPV_klong K_L0:eclklm_qqs_3',
-            'eta\':klong_rhogam_TDCPV_klong K_L0:eclklm_qqs_4',
-            'omega:SkimHighEff K_L0:eclklm_qqs_5',
-            'rho0:SkimHighEff K_L0:eclklm_qqs_6',
-            'pi0:skim K_L0:eclklm_qqs_7'
+            "phi:SkimHighEff K_L0:eclklm_qqs_0",
+            "phi:SkimHighEff2_TDCPV_klong K_L0:eclklm_qqs_1",
+            "eta':klong_ggpp_TDCPV_klong K_L0:eclklm_qqs_2",
+            "eta':klong_pipipi_TDCPV_klong K_L0:eclklm_qqs_3",
+            "eta':klong_rhogam_TDCPV_klong K_L0:eclklm_qqs_4",
+            "omega:SkimHighEff K_L0:eclklm_qqs_5",
+            "rho0:SkimHighEff K_L0:eclklm_qqs_6",
+            "pi0:skim K_L0:eclklm_qqs_7",
         ]
 
         bd_klong_List = []
 
         for chID, channel in enumerate(bd_klong_Channels):
-            ma.reconstructMissingKlongDecayExpert('B0:TDCPV_klong' + str(chID) + ' -> ' + channel, btotcpvcuts_KL, chID, path=path)
-            bd_klong_List.append('B0:TDCPV_klong' + str(chID))
+            klong_options = {}
 
-        ma.fillParticleList(decayString='pi+:TDCPV_klong_eventshape',
-                            cut='pt > 0.1 and abs(dr)<0.5 and abs(dz)<2 and nCDCHits>20', path=path)
-        ma.fillParticleList(decayString='gamma:TDCPV_klong_eventshape',
-                            cut='E > 0.1 and thetaInCDCAcceptance', path=path)
+            if chID in (2, 3, 4):
+                klong_options["acollinearityCut"] = 1.0
+                klong_options["klongCut"] = "useCMSFrame(p) < 4.0"
 
-        ma.buildEventShape(inputListNames=['pi+:TDCPV_klong_eventshape', 'gamma:TDCPV_klong_eventshape'],
-                           allMoments=False,
-                           foxWolfram=True,
-                           harmonicMoments=False,
-                           cleoCones=False,
-                           thrust=False,
-                           collisionAxis=False,
-                           jets=False,
-                           sphericity=False,
-                           checkForDuplicates=False,
-                           path=path)
+            ma.reconstructMissingKlongDecayExpert(
+                "B0:TDCPV_klong" + str(chID) + " -> " + channel,
+                btotcpvcuts_KL,
+                chID,
+                path=path,
+                **klong_options,
+            )
 
-        ma.buildEventKinematics(inputListNames=['pi+:TDCPV_klong_eventshape', 'gamma:TDCPV_klong_eventshape'], path=path)
+            bd_klong_List.append("B0:TDCPV_klong" + str(chID))
+
+        ma.fillParticleList(
+            decayString="pi+:TDCPV_klong_eventshape",
+            cut=(
+                "pt > 0.1 and abs(dr) < 0.5 and abs(dz) < 2 "
+                "and nCDCHits > 20"
+            ),
+            path=path,
+        )
+
+        ma.fillParticleList(
+            decayString="gamma:TDCPV_klong_eventshape",
+            cut="E > 0.1 and thetaInCDCAcceptance",
+            path=path,
+        )
+
+        ma.buildEventShape(
+            inputListNames=[
+                "pi+:TDCPV_klong_eventshape",
+                "gamma:TDCPV_klong_eventshape",
+            ],
+            allMoments=False,
+            foxWolfram=True,
+            harmonicMoments=False,
+            cleoCones=False,
+            thrust=False,
+            collisionAxis=False,
+            jets=False,
+            sphericity=False,
+            checkForDuplicates=False,
+            path=path,
+        )
+
+        ma.buildEventKinematics(
+            inputListNames=[
+                "pi+:TDCPV_klong_eventshape",
+                "gamma:TDCPV_klong_eventshape",
+            ],
+            path=path,
+        )
 
         EventCuts = [
-            "nCleanedECLClusters(thetaInCDCAcceptance and E>0.2)>1",
-            "E_ECL_TDCPV_klong<9",
-            "foxWolframR2<0.6"
+            "nCleanedECLClusters(thetaInCDCAcceptance and E > 0.2) > 1",
+            "E_ECL_TDCPV_klong < 9",
+            "foxWolframR2 < 0.6",
         ]
-        path = self.skim_event_cuts(" and ".join(EventCuts), path=path)
+
+        path = self.skim_event_cuts(
+            " and ".join(EventCuts),
+            path=path,
+        )
 
         return bd_klong_List
 

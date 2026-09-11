@@ -284,14 +284,10 @@ class TDCPV_klong(BaseSkim):
       for pi0 candidates, except for eta -> pi+ pi- pi0
     * clusterE > 0.150 for loose ECL KL
     * klmClusterInnermostLayer <= 10 and klmClusterLayers <= 10
-      and -50 < klmClusterTiming < 150 for loose KLM KL
+      for both loose and tight KLM KL
+    * p*(KL) < 4 GeV/c for the eta' channels
     * clusterPulseShapeDiscriminationMVA < 0.15 and clusterE > 0.25
       for tight ECL KL
-    * klmClusterKlId > 0.1 and klmClusterInnermostLayer <= 10
-      and klmClusterLayers <= 10 and -50 < klmClusterTiming < 150
-      for tight KLM KL
-    * M(eta') < 1.03 GeV/c^2
-    * E_gamma > 0.1 GeV for eta' -> rho gamma
     * abs(deltaE) < 0.1
     * nCleanedECLClusters(thetaInCDCAcceptance and E > 0.2) > 1
     * E_ECL_TDCPV < 9
@@ -405,7 +401,7 @@ class TDCPV_klong(BaseSkim):
         ma.reconstructDecay(
             "eta':klong_ggpp_TDCPV_klong "
             "-> eta:SkimHighEff1 pi+:SkimHighEff pi-:SkimHighEff",
-            "0.8 < M < 1.03",
+            "0.8 < M < 1.1",
             path=path,
         )
 
@@ -418,16 +414,9 @@ class TDCPV_klong(BaseSkim):
         )
 
         # Photons used in eta' -> rho gamma inherit clusterQualityCut.
-        ma.cutAndCopyList(
-            "gamma:tight_E100_TDCPV_klong",
-            "gamma:tight",
-            "E > 0.1",
-            path=path,
-        )
-
         ma.reconstructDecay(
             "eta':klong_rhogam_TDCPV_klong "
-            "-> rho0:SkimHighEff gamma:tight_E100_TDCPV_klong",
+            "-> rho0:SkimHighEff gamma:tight",
             "0.9 < M < 1",
             path=path,
         )
@@ -462,8 +451,7 @@ class TDCPV_klong(BaseSkim):
             "K_L0:klm_loose_TDCPV_klong",
             "K_L0:allklm",
             "[klmClusterInnermostLayer <= 10] and "
-            "[klmClusterLayers <= 10] and "
-            "[-50 < klmClusterTiming < 150]",
+            "[klmClusterLayers <= 10]",
             path=path,
         )
 
@@ -479,10 +467,8 @@ class TDCPV_klong(BaseSkim):
         ma.cutAndCopyList(
             "K_L0:klm_tight_TDCPV_klong",
             "K_L0:allklm",
-            "[klmClusterKlId > 0.1] and "
             "[klmClusterInnermostLayer <= 10] and "
-            "[klmClusterLayers <= 10] and "
-            "[-50 < klmClusterTiming < 150]",
+            "[klmClusterLayers <= 10]",
             path=path,
         )
 
@@ -599,7 +585,6 @@ class TDCPV_klong(BaseSkim):
             klong_options = {}
 
             if chID in (2, 3, 4):
-                klong_options["acollinearityCut"] = 1.0
                 klong_options["klongCut"] = "useCMSFrame(p) < 4.0"
 
             ma.reconstructMissingKlongDecayExpert(

@@ -42,7 +42,7 @@ namespace Belle2 {
                                    const std::vector<Particle*>& daughters,
                                    const double m_b,
                                    int& idx,
-                                   double acollinearity_cut = 1.0)
+                                   double acollinearity_cut = TMath::Pi())
     {
 
       bool k_check = false;

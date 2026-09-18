@@ -15,6 +15,7 @@
 #include <string>
 
 // SimHits
+#include <ftl/dataobjects/FTLSimHit.h>
 #include <vtx/dataobjects/VTXSimHit.h>
 #include <pxd/dataobjects/PXDSimHit.h>
 #include <svd/dataobjects/SVDSimHit.h>
@@ -86,6 +87,7 @@ namespace Belle2 {
     StoreArray<ECLHit> m_eclHits; /**< ECL simulated hits (short version) */
     StoreArray<KLMSimHit> m_klmSimHits; /**< KLM simulated hits */
     StoreArray<VTXSimHit> m_vtxSimHits; /**< VTX simulated hits */
+    StoreArray<FTLSimHit> m_ftlSimHits; /**< FTL simulated hits */
     StoreArray<BeamabortSimHit> m_diaSimHits; /**< beast simulated hits */
     StoreArray<CLAWSSimHit> m_clw2SimHits;  /**< beast simulated hits */
     StoreArray<ClawSimHit> m_clw1SimHits;  /**< beast simulated hits */

@@ -16,6 +16,7 @@
 #include <framework/logging/Logger.h>
 
 // detector Digits, Clusters or waveforms
+#include <ftl/dataobjects/FTLDigit.h>
 #include <vtx/dataobjects/VTXDigit.h>
 #include <vtx/dataobjects/VTXHitOr.h>
 #include <stl/dataobjects/STLDigit.h>
@@ -65,6 +66,8 @@ BGOverlayExecutorModule::BGOverlayExecutorModule() : Module()
            "name of VTXHitOr collection to overlay with BG", string(""));
   addParam("STLDigitsName", m_STLDigitsName,
            "name of STL collection to overlay with BG", string(""));
+  addParam("FTLDigitsName", m_FTLDigitsName,
+           "name of FTL collection to overlay with BG", string(""));
   addParam("KLMDigitsName", m_KLMDigitsName,
            "name of KLM collection to overlay with BG", string(""));
   addParam("components", m_components,
@@ -95,6 +98,7 @@ void BGOverlayExecutorModule::initialize()
   registerDigits<VTXDigit>(m_VTXDigitsName);
   registerDigits<VTXHitOr>(m_VTXHitOrsName);
   registerDigits<STLDigit>(m_STLDigitsName);
+  registerDigits<FTLDigit>(m_FTLDigitsName);
   registerDigits<KLMDigit>(m_KLMDigitsName);
 
   // toggle ON the components from the list
@@ -107,6 +111,7 @@ void BGOverlayExecutorModule::initialize()
     m_addKLM = true;
     m_addVTX = true;
     m_addSTL = true;
+    m_addFTL = true;
   } else {
     for (const auto& component : m_components) {
       if (component == "PXD") m_addPXD = true;
@@ -118,6 +123,7 @@ void BGOverlayExecutorModule::initialize()
       else if (component == "KLM") m_addKLM = true;
       else if (component == "VTX") m_addVTX = true;
       else if (component == "STL") m_addSTL = true;
+      else if (component == "FTL") m_addFTL = true;
       else B2ERROR("Unknown detector component '" << component << "'");
     }
   }
@@ -141,4 +147,5 @@ void BGOverlayExecutorModule::event()
     addBGDigits<VTXHitOr>(m_VTXHitOrsName);
   }
   if (m_addSTL) addBGDigits<STLDigit>(m_STLDigitsName);
+  if (m_addFTL) addBGDigits<FTLDigit>(m_FTLDigitsName);
 }

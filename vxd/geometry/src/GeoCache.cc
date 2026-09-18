@@ -170,8 +170,11 @@ namespace Belle2 {
         case SensorInfoBase::STL:
           m_stlLayers.insert(layerID);
           break;
+        case SensorInfoBase::FTL:
+          m_ftlLayers.insert(layerID);
+          break;
         default:
-          B2FATAL("Cannot use anything else as SensorTypes PXD, SVD, VTX, STL or TEL when creating VXD Sensors");
+          B2FATAL("Cannot use anything else as SensorTypes PXD, SVD, VTX. STL, FTL or TEL when creating VXD Sensors");
       }
       m_ladders[layerID].insert(ladderID);
       m_sensors[ladderID].insert(sensorID);
@@ -190,12 +193,15 @@ namespace Belle2 {
           return m_vtxLayers;
         case SensorInfoBase::STL:
           return m_stlLayers;
+        case SensorInfoBase::FTL:
+          return m_ftlLayers;
         default:
           std::set<VxdID> allLayers = m_pxdLayers;
           allLayers.insert(m_svdLayers.begin(), m_svdLayers.end());
           allLayers.insert(m_telLayers.begin(), m_telLayers.end());
           allLayers.insert(m_vtxLayers.begin(), m_vtxLayers.end());
           allLayers.insert(m_stlLayers.begin(), m_stlLayers.end());
+          allLayers.insert(m_ftlLayers.begin(), m_ftlLayers.end());
           return allLayers;
       }
     }

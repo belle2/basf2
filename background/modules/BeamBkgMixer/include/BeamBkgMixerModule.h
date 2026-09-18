@@ -65,13 +65,14 @@ namespace Belle2 {
       TClonesArray* KLM; /**< KLM SimHits from collision file */
       TClonesArray* VTX; /**< VTX SimHits from collision file */
       TClonesArray* STL; /**< STL SimHits from collision file */
+      TClonesArray* FTL; /**< FTL SimHits from collision file */
       TClonesArray* BeamBackHits; /**< BeamBackHits from collision file */
 
       /**
        * default constructor
        */
       BkgHits():
-        PXD(0), SVD(0), CDC(0), TOP(0), ARICH(0), ECL(0), KLM(0), VTX(0), STL(0),
+        PXD(0), SVD(0), CDC(0), TOP(0), ARICH(0), ECL(0), KLM(0), VTX(0), STL(0), FTL(0),
         BeamBackHits(0)
       {}
     };
@@ -178,7 +179,7 @@ namespace Belle2 {
       // Match SubDet id from BeamBackHits to whether we keep it or not. The index is the
       // subdetector id set in BkgSensitiveDetector: 0 IR, 1 PXD, 2 SVD, 3 CDC, 4 ARICH,
       // 5 TOP, 6 ECL, 7 EKLM, 8 BKLM, 9 VTX, 10 STL (99 for anything else)
-      bool keep[] = {false, m_PXD, m_SVD, m_CDC, m_ARICH, m_TOP, m_ECL, m_KLM, m_KLM, m_VTX, m_STL};
+      bool keep[] = {false, m_PXD, m_SVD, m_CDC, m_ARICH, m_TOP, m_ECL, m_KLM, m_KLM, m_VTX, m_STL, m_FTL};
       if (!cloneArray) return;
       if (!hits.isValid()) return;
       // this is basically a copy of addSimHits but we only add the
@@ -263,6 +264,7 @@ namespace Belle2 {
     bool m_KLM = false; /**< true if found in m_components */
     bool m_VTX = false; /**< true if found in m_components */
     bool m_STL = false; /**< true if found in m_components */
+    bool m_FTL = false; /**< true if found in m_components */
     bool m_BeamBackHits = false; /**<  if true add also background hits */
 
     background::BeamBGTypes m_bgTypes;  /**< defined BG types */

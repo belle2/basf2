@@ -36,10 +36,14 @@ namespace Belle2 {
        * instance
        */
       explicit SensitiveDetectorBase(SensorInfoBase* info):
-        Simulation::SensitiveDetectorBase((info->getType() == SensorInfoBase::PXD ? "PXD " : info->getType() == SensorInfoBase::SVD ?
-                                           "SVD " : info->getType() == SensorInfoBase::VTX ? "VTX " : "STL ") + (std::string)info->getID(),
-                                          info->getType() == SensorInfoBase::PXD ? Const::PXD : info->getType() == SensorInfoBase::SVD ? Const::SVD :
-                                          info->getType() == SensorInfoBase::VTX ? Const::VTX : Const::STL),
+        Simulation::SensitiveDetectorBase((info->getType() == SensorInfoBase::PXD ? "PXD " :
+                                           info->getType() == SensorInfoBase::SVD ? "SVD " :
+                                           info->getType() == SensorInfoBase::VTX ? "VTX " :
+                                           info->getType() == SensorInfoBase::STL ? "STL " : "FTL") + (std::string)info->getID(),
+                                          info->getType() == SensorInfoBase::PXD ? Const::PXD :
+                                          info->getType() == SensorInfoBase::SVD ? Const::SVD :
+                                          info->getType() == SensorInfoBase::VTX ? Const::VTX :
+                                          info->getType() == SensorInfoBase::STL ? Const::STL : Const::FTL),
         m_info(info) {};
       /** Set all common options.
        * @param seeNeutrons if true, simhits are also stored for neutrons

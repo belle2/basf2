@@ -50,6 +50,7 @@ namespace Belle2 {
     std::string m_VTXDigitsName; /**< name of VTX collection to overlay with BG */
     std::string m_VTXHitOrsName; /**< name of VTXHitOr collection to overlay with BG */
     std::string m_STLDigitsName; /**< name of STL collection to overlay with BG */
+    std::string m_FTLDigitsName; /**< name of FTL collection to overlay with BG */
     std::string m_KLMDigitsName; /**< name of KLM collection to overlay with BG */
 
     std::string m_extensionName; /**< name added to default branch names */
@@ -65,6 +66,7 @@ namespace Belle2 {
     bool m_addKLM = false; /**< if true add BG digits of KLM */
     bool m_addVTX = false; /**< if true add BG digits of VTX */
     bool m_addSTL = false; /**< if true add BG digits of STL */
+    bool m_addFTL = false; /**< if true add BG digits of FTL */
 
     /**
      * Register simulated and BG digits (both as optional input)
@@ -113,7 +115,6 @@ namespace Belle2 {
       }
 
       int size = digits.getEntries(); // for debug print
-
       // add BG digits to simulated ones
       typedef typename std::multimap<unsigned, Digit*>::iterator Iterator;
       for (const auto& bgDigit : bgDigits) {

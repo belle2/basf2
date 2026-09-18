@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DetectorComponent name="FTL" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <Creator library="ftl">FTLCreator</Creator>
+  <Content>
+    <!-- Set the default Material for the Envelope and Components which do not have a Material assigned -->
+    <DefaultMaterial>Air</DefaultMaterial>
+    <!--If this is true, all dead Material will be ignored and only the active
+        Material will be placed and the rest of the Detector will be filled
+        with DefaultMaterial -->
+    <OnlyActiveMaterial>false</OnlyActiveMaterial>
+    <!-- Set the  stepsize to be used in senistive volumes -->
+    <ActiveStepSize unit="um">5</ActiveStepSize>
+    <!-- If this is true, TrueHits will only be created for primary particles,
+         secondaries produced by Geant4 will not create TrueHits -->
+    <OnlyPrimaryTrueHits>false</OnlyPrimaryTrueHits>
+    <!--Settings for background and exposure studies -->
+    <ActiveChips desc="Set to true to make chips on sensors sensitive">false</ActiveChips>
+    <SeeNeutrons desc="Set to true to make sensitive detectors see neutrons">false</SeeNeutrons>
+    <SensitiveThreshold desc="Minimum deposited energy per geant4 step" unit="eV">0.1</SensitiveThreshold>
+    <!-- Include Alignment information -->
+    <xi:include href="FTL-Alignment.xml"/>
+    <!-- Include definition of logical volume encapsulating the FTL -->
+    <!--xi:include href="FTL-Envelope.xml"/-->
+    <!-- Include the definition of the mechanical support -->
+    <!--xi:include href="FTL-Support.xml"/-->
+    <!-- Include the definition of all the components like ladders, sensors and
+         chips -->
+    <xi:include href="FTL-20cm-Components.xml"/>
+    <!-- include radiation sensor definition -->
+    <!--xi:include href="FTL-RadiationSensors.xml"/-->
+
+    <!-- FTL is build as two half shells which will be attached to the beampipe
+         from the sides. We follow this scheme in the simulation geometry for
+         alignment purposes. Each shell consists of a number of ladders for
+         each layer. -->
+    <HalfShell name="Ying">
+      <!-- For this shell we place the support without any rotation -->
+      <shellAngle unit="deg">0</shellAngle>
+      <!-- Define the ladders in each layer with increasing phi angle -->
+      <Layer id="15">
+        <Ladder id="1"><phi unit="deg">1.8</phi></Ladder>
+        <Ladder id="2"><phi unit="deg">7.6064</phi></Ladder>
+        <Ladder id="3"><phi unit="deg">13.412</phi></Ladder>
+        <Ladder id="4"><phi unit="deg">19.219</phi></Ladder>
+        <Ladder id="5"><phi unit="deg">25.025</phi></Ladder>
+        <Ladder id="6"><phi unit="deg">30.832</phi></Ladder>
+        <Ladder id="7"><phi unit="deg">36.638</phi></Ladder>
+        <Ladder id="8"><phi unit="deg">42.445</phi></Ladder>
+        <Ladder id="9"><phi unit="deg">48.251</phi></Ladder>
+        <Ladder id="10"><phi unit="deg">54.058</phi></Ladder>
+        <Ladder id="11"><phi unit="deg">59.864</phi></Ladder>
+        <Ladder id="12"><phi unit="deg">65.670</phi></Ladder>
+        <Ladder id="13"><phi unit="deg">71.477</phi></Ladder>
+        <Ladder id="14"><phi unit="deg">77.283</phi></Ladder>
+        <Ladder id="15"><phi unit="deg">83.090</phi></Ladder>
+        <Ladder id="16"><phi unit="deg">88.896</phi></Ladder>
+        <Ladder id="17"><phi unit="deg">94.703</phi></Ladder>
+        <Ladder id="18"><phi unit="deg">100.50</phi></Ladder>
+        <Ladder id="19"><phi unit="deg">106.31</phi></Ladder>
+        <Ladder id="20"><phi unit="deg">112.12</phi></Ladder>
+        <Ladder id="21"><phi unit="deg">117.92</phi></Ladder>
+        <Ladder id="22"><phi unit="deg">123.73</phi></Ladder>
+        <Ladder id="23"><phi unit="deg">129.54</phi></Ladder>
+        <Ladder id="24"><phi unit="deg">135.34</phi></Ladder>
+        <Ladder id="25"><phi unit="deg">141.15</phi></Ladder>
+        <Ladder id="26"><phi unit="deg">146.96</phi></Ladder>
+        <Ladder id="27"><phi unit="deg">152.76</phi></Ladder>
+        <Ladder id="28"><phi unit="deg">158.57</phi></Ladder>
+        <Ladder id="29"><phi unit="deg">164.38</phi></Ladder>
+        <Ladder id="30"><phi unit="deg">170.18</phi></Ladder>
+        <Ladder id="31"><phi unit="deg">175.99</phi></Ladder>
+      </Layer>
+    </HalfShell>
+    <HalfShell name="Yang">
+      <!-- Place the support with an rotation of 180 degree around the z-axis
+           compared to form second half -->
+      <shellAngle unit="deg">180</shellAngle>
+      <!-- Define the ladders in each layer with increasing phi angle. The
+           ladder ids are unique per layer and thus are continued from the
+           first half shell -->
+      <Layer id="15">
+        <Ladder id="32"><phi unit="deg">181.8</phi></Ladder>
+        <Ladder id="33"><phi unit="deg">187.60</phi></Ladder>
+        <Ladder id="34"><phi unit="deg">193.41</phi></Ladder>
+        <Ladder id="35"><phi unit="deg">199.21</phi></Ladder>
+        <Ladder id="36"><phi unit="deg">205.02</phi></Ladder>
+        <Ladder id="37"><phi unit="deg">210.83</phi></Ladder>
+        <Ladder id="38"><phi unit="deg">216.63</phi></Ladder>
+        <Ladder id="39"><phi unit="deg">222.44</phi></Ladder>
+        <Ladder id="40"><phi unit="deg">228.25</phi></Ladder>
+        <Ladder id="41"><phi unit="deg">234.05</phi></Ladder>
+        <Ladder id="42"><phi unit="deg">239.86</phi></Ladder>
+        <Ladder id="43"><phi unit="deg">245.67</phi></Ladder>
+        <Ladder id="44"><phi unit="deg">251.47</phi></Ladder>
+        <Ladder id="45"><phi unit="deg">257.28</phi></Ladder>
+        <Ladder id="46"><phi unit="deg">263.09</phi></Ladder>
+        <Ladder id="47"><phi unit="deg">268.89</phi></Ladder>
+        <Ladder id="48"><phi unit="deg">274.70</phi></Ladder>
+        <Ladder id="49"><phi unit="deg">280.50</phi></Ladder>
+        <Ladder id="50"><phi unit="deg">286.31</phi></Ladder>
+        <Ladder id="51"><phi unit="deg">292.12</phi></Ladder>
+        <Ladder id="52"><phi unit="deg">297.92</phi></Ladder>
+        <Ladder id="53"><phi unit="deg">303.73</phi></Ladder>
+        <Ladder id="54"><phi unit="deg">309.54</phi></Ladder>
+        <Ladder id="55"><phi unit="deg">315.34</phi></Ladder>
+        <Ladder id="56"><phi unit="deg">321.15</phi></Ladder>
+        <Ladder id="57"><phi unit="deg">326.96</phi></Ladder>
+        <Ladder id="58"><phi unit="deg">332.76</phi></Ladder>
+        <Ladder id="59"><phi unit="deg">338.57</phi></Ladder>
+        <Ladder id="60"><phi unit="deg">344.38</phi></Ladder>
+        <Ladder id="61"><phi unit="deg">350.18</phi></Ladder>
+        <Ladder id="62"><phi unit="deg">355.99</phi></Ladder>
+      </Layer>
+    </HalfShell>
+  </Content>
+</DetectorComponent>

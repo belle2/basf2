@@ -12,10 +12,10 @@
 #include <TObject.h>
 
 namespace Belle2 {
-  /** Namespace to provide code needed by both Vertex Detectors, PXD and SVD */
+  /** Namespace to provide code needed by both Vertex Detectors, PXD, SVD, VTX, STL, and FTL */
 
 
-  /** Data container to carry Sensor Information for PXD and SVD to/from the database..
+  /** Data container to carry Sensor Information for PXD, SVD, VTX, STL, or FTL to/from the database..
    * The data are sensor type, sensor id, width/length/thickness, number of cells.
    */
   class VXDSensorInfoBasePar : public TObject {
@@ -28,6 +28,7 @@ namespace Belle2 {
       TEL = 2,  /**< Testbeam telescope sensor */
       VTX = 3,  /**< VTX Sensor */
       STL = 4,  /**< STL Sensor */
+      FTL = 5,  /**< FTL Sensor */
       VXD = -1, /**< Any type of VXD Sensor */
     };
 
@@ -43,7 +44,7 @@ namespace Belle2 {
      * pixels from start to splitLength and vcells2 pixels from splitLength
      * to length.
      *
-     * @param type Type of the Sensor, one of PXD or SVD
+     * @param type Type of the Sensor, one of PXD, SVD, VTX, STL, or FTL
      * @param id   VxdID of the Sensor
      * @param width Width of the Sensor in default units
      * @param length Length of the Sensor in default units

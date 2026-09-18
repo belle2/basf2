@@ -25,7 +25,7 @@ namespace HepGeom { class Transform3D; }
 typedef HepGeom::Transform3D G4Transform3D;
 
 namespace Belle2 {
-  /** Namespace to provide code needed by both Vertex Detectors, PXD, SVD, VTX and also testbeam telescopes */
+  /** Namespace to provide code needed by both Vertex Detectors, PXD, SVD, VTX, STL, FTL and also testbeam telescopes */
   namespace VXD {
     /**
      * Class to facilitate easy access to sensor information of the VXD like
@@ -65,7 +65,7 @@ namespace Belle2 {
       void addSensor(SensorInfoBase* sensorinfo);
 
       /** Return a set of all known Layers.
-       * @param sensortype Whether to only return the layer IDs for PXD, SVD, VTX, STL or all VXD layers (default)
+       * @param sensortype Whether to only return the layer IDs for PXD, SVD, VTX, STL, FTL or all VXD layers (default)
        * @return a set containing all existing Layers with the requested type
        */
       const std::set<Belle2::VxdID>  getLayers(SensorInfoBase::SensorType sensortype = SensorInfoBase::VXD);
@@ -164,6 +164,8 @@ namespace Belle2 {
       std::set<Belle2::VxdID> m_vtxLayers;
       /** Set of all STL layer IDs */
       std::set<Belle2::VxdID> m_stlLayers;
+      /** Set of all FTL layer IDs */
+      std::set<Belle2::VxdID> m_ftlLayers;
       /** Map of all Ladder IDs belonging to a given Layer ID */
       SensorHierachy m_ladders;
       /** Map of all Sensor IDs belonging to a given Ladder ID */

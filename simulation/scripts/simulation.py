@@ -14,6 +14,7 @@ from L1trigger import add_trigger_simulation
 from pxd import add_pxd_simulation
 from vtx import add_vtx_simulation
 from stl import add_stl_simulation
+from ftl import add_ftl_simulation
 from svd import add_svd_simulation
 from svd import add_svd_reconstruction
 from tracking import add_tracking_for_PXDDataReduction_simulation, add_roiFinder
@@ -291,6 +292,14 @@ def add_simulation(
             m = path.add_module('BGOverlayExecutor', components=['STL'])
             m.set_name('BGOverlayExecutor_STL')
         path.add_module("STLDigitSorter")
+
+    # FTL digitization, BG Overlay, and sorting
+    if components is not None and is_detector_present("FTL", components):
+        add_ftl_simulation(path)
+        if bkgfiles is not None and bkgOverlay:
+            m = path.add_module('BGOverlayExecutor', components=['FTL'])
+            m.set_name('BGOverlayExecutor_FTL')
+        path.add_module("FTLDigitSorter")
 
     # PXD digitization, BG overlay, sorting and data reduction
     if is_detector_present("PXD", components) and not useVTX:

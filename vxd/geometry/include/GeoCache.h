@@ -65,7 +65,7 @@ namespace Belle2 {
       void addSensor(SensorInfoBase* sensorinfo);
 
       /** Return a set of all known Layers.
-       * @param sensortype Whether to only return the layer IDs for PXD, SVD, VTX or all VXD layers (default)
+       * @param sensortype Whether to only return the layer IDs for PXD, SVD, VTX, STL or all VXD layers (default)
        * @return a set containing all existing Layers with the requested type
        */
       const std::set<Belle2::VxdID>  getLayers(SensorInfoBase::SensorType sensortype = SensorInfoBase::VXD);
@@ -162,6 +162,8 @@ namespace Belle2 {
       std::set<Belle2::VxdID> m_telLayers;
       /** Set of all VTX layer IDs */
       std::set<Belle2::VxdID> m_vtxLayers;
+      /** Set of all STL layer IDs */
+      std::set<Belle2::VxdID> m_stlLayers;
       /** Map of all Ladder IDs belonging to a given Layer ID */
       SensorHierachy m_ladders;
       /** Map of all Sensor IDs belonging to a given Ladder ID */

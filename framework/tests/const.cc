@@ -205,19 +205,25 @@ namespace {
     EXPECT_EQ(set, Const::PXD);
     EXPECT_TRUE(set.contains(Const::PXD));
     EXPECT_FALSE(set.contains(Const::IR));
-    set += Const::SVD + Const::VTX;
+    set += Const::SVD + Const::VTX + Const::STL;
     EXPECT_EQ(set.getIndex(Const::IR), -1);
     EXPECT_EQ(set.getIndex(Const::PXD), 0);
     EXPECT_EQ(set.getIndex(Const::VTX), 2);
+    EXPECT_EQ(set.getIndex(Const::STL), 3);
     Const::DetectorSet::Iterator it = set.begin();
     EXPECT_EQ(*it, Const::PXD);
     ++it;
     ++it;
     EXPECT_EQ(*it, Const::VTX);
     ++it;
+    EXPECT_EQ(*it, Const::STL);
+    ++it;
     EXPECT_EQ(*it, Const::invalidDetector);
-    EXPECT_EQ(set.size(), (size_t)3);
-    EXPECT_EQ(Const::allDetectors.size(), (size_t)13);
+    EXPECT_EQ(set.size(), (size_t)4);
+    EXPECT_EQ(set.__str__(), "<set: PXD,SVD,VTX,STL>");
+    EXPECT_EQ(Const::allDetectors.size(), (size_t)14);
+    EXPECT_TRUE(Const::VXDDetectors::c_set.contains(Const::STL));
+    EXPECT_TRUE(Const::TrackingDetectors::c_set.contains(Const::STL));
   }
 
   /** Check RestrictedDetectorSet. */

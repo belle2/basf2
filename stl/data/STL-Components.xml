@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Components>
+   <!-- Geometry : 2 double layer u-v STL 
+      -->
+  <Ladder layer="6">
+    <!-- shift defines the shift of the sensor center along the rphi direction
+         of the ladder to create the windmill structure -->
+    <shift  unit="mm">9.0</shift>
+    <!-- radius (together with the phi angle specified in STL.xml for each
+         ladder) specifies the center of the local coordinate system for the
+         ladder: x along rphi, 0 at specified phi, y going outward 0 at
+         specified radius, z = global z, 0 at global 0 -->
+    <radius unit="mm">256</radius>
+    <Sensor id="1" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-442</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="2" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-367.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="3" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-292.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="4" type="LongU" unit="mm" flipV="true"><z unit="mm">-202.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="5" type="LongU" unit="mm" flipV="true"><z unit="mm">-97.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="6" type="LongU" unit="mm" flipV="true"><z unit="mm">8.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="7" type="LongU" unit="mm" flipV="true"><z unit="mm">113.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="8" type="LongU" unit="mm" flipV="true"><z unit="mm">218.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="9" type="LongU" unit="mm" flipV="true"><z unit="mm">323.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="10" type="LongU" unit="mm" flipV="true"><z unit="mm">428.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="11" type="LongU" unit="mm" flipV="true"><z unit="mm">533.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="12" type="LongU" unit="mm" flipV="true"><z unit="mm">638.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+  </Ladder>
+
+  <Ladder layer="7">
+    <shift  unit="mm">9.0</shift>
+    <radius unit="mm">272</radius>
+    <Sensor id="1" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-442</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="2" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-367.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="3" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-292.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="4" type="LongU" unit="mm" flipV="true"><z unit="mm">-202.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="5" type="LongU" unit="mm" flipV="true"><z unit="mm">-97.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="6" type="LongU" unit="mm" flipV="true"><z unit="mm">8.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="7" type="LongU" unit="mm" flipV="true"><z unit="mm">113.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="8" type="LongU" unit="mm" flipV="true"><z unit="mm">218.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="9" type="LongU" unit="mm" flipV="true"><z unit="mm">323.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="10" type="LongU" unit="mm" flipV="true"><z unit="mm">428.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="11" type="LongU" unit="mm" flipV="true"><z unit="mm">533.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="12" type="LongU" unit="mm" flipV="true"><z unit="mm">638.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+  </Ladder>
+
+  <Ladder layer="8">
+    <shift  unit="mm">9.5</shift>
+    <radius unit="mm">284</radius>
+    <Sensor id="1" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-493</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="2" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-418.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="3" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-343.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="4" type="LongU" unit="mm" flipV="true"><z unit="mm">-253.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="5" type="LongU" unit="mm" flipV="true"><z unit="mm">-148.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="6" type="LongU" unit="mm" flipV="true"><z unit="mm">-43.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="7" type="LongU" unit="mm" flipV="true"><z unit="mm">62.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="8" type="LongU" unit="mm" flipV="true"><z unit="mm">167.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="9" type="LongU" unit="mm" flipV="true"><z unit="mm">272.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="10" type="LongU" unit="mm" flipV="true"><z unit="mm">377.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="11" type="LongU" unit="mm" flipV="true"><z unit="mm">482.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="12" type="LongU" unit="mm" flipV="true"><z unit="mm">587.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="13" type="LongU" unit="mm" flipV="true"><z unit="mm">692.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+  </Ladder>
+
+  <Ladder layer="9">
+    <shift  unit="mm">9.5</shift>
+    <radius unit="mm">300</radius>
+    <Sensor id="1" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-493</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="2" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-418.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="3" type="ShrtU" unit="mm" flipV="true"><z unit="mm">-343.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="4" type="LongU" unit="mm" flipV="true"><z unit="mm">-253.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="5" type="LongU" unit="mm" flipV="true"><z unit="mm">-148.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="6" type="LongU" unit="mm" flipV="true"><z unit="mm">-43.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="7" type="LongU" unit="mm" flipV="true"><z unit="mm">62.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="8" type="LongU" unit="mm" flipV="true"><z unit="mm">167.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="9" type="LongU" unit="mm" flipV="true"><z unit="mm">272.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="10" type="LongU" unit="mm" flipV="true"><z unit="mm">377.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="11" type="LongU" unit="mm" flipV="true"><z unit="mm">482.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="12" type="LongU" unit="mm" flipV="true"><z unit="mm">587.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+    <Sensor id="13" type="LongU" unit="mm" flipV="true"><z unit="mm">692.0</z><shift unit="mm">0.0</shift><shiftR unit="mm">0.0</shiftR><rotation unit="deg">0</rotation></Sensor>
+  </Ladder>
+
+<Sensor type="ShrtU">
+  <Color>#006699</Color>
+  <Material>Si</Material>
+  <width unit="mm">52.0</width>
+  <length unit="mm">74.0</length>
+  <height unit="mm">0.64</height>
+  <!-- active area relative to the lower left edge of the module
+       (the point with the most negative local coordinates) -->
+  <Active>
+    <Color>#f00</Color>
+    <u unit="mm">5.0</u>
+    <v unit="mm">1.0</v>
+    <w>top</w>
+    <width unit="mm">46.0</width>
+    <length unit="mm">72.0</length>
+    <height unit="mm">0.2</height>
+    <!-- limit the Geant4 stepsize to get precise information on the Landau fluctuation -->
+    <stepSize unit="um">5</stepSize>
+    <pixelsU>920</pixelsU>
+    <pixelsV>36</pixelsV>
+    <!-- physical attributes for digitization -->
+      <Vdepletion unit="V">-120</Vdepletion>
+      <BackVoltage unit="V">-160</BackVoltage>
+      <BorderU unit="um">6.0</BorderU>
+      <BorderV unit="um">4.0</BorderV>
+      <ChargeThreshold unit="ADU">2000</ChargeThreshold>
+      <NoiseFraction>0.0</NoiseFraction>
+      <!-- Parameters that were in the digitizer -->
+      <!-- Apply electronic effects? -->
+      <ApplyElectronicEffects>true</ApplyElectronicEffects>
+      <!-- Noise added by the electronics, set in ENC -->
+      <ElectronicNoise unit="ENC">200</ElectronicNoise>
+      <!-- Apply binary readout? -->
+      <ApplyBinaryReadout>false</ApplyBinaryReadout>
+      <!-- Binary hit treshold, set in ENC -->
+      <BinaryHitThreshold unit="ENC">200</BinaryHitThreshold>
+      <!-- ENC equivalent of 1 ADU -->
+      <ElectronToADU unit="ENC">10</ElectronToADU>
+      <!-- Maximum code for analog to digital converter (clamping) -->
+      <MaxADUCode>65535</MaxADUCode>
+      <!-- Apply Poisson smearing of electrons collected on pixels -->
+      <ApplyPoissonSmearing>true</ApplyPoissonSmearing>
+      <!-- Use integration window? -->
+      <ApplyIntegrationWindow>true</ApplyIntegrationWindow>
+      <!-- Maximum segment length (in mm) -->
+      <SegmentLength unit="mm">0.005</SegmentLength>
+      <!-- Split Signalpoints in smaller groups of N electrons (in e) -->
+      <ElectronGroupSize>400</ElectronGroupSize>
+      <!-- Time step for tracking electron groups in readout plane (in ns) -->
+      <ElectronStepTime unit="ns">1.0</ElectronStepTime>
+      <!-- Maximum number of steps when propagating electrons -->
+      <ElectronMaxSteps>200</ElectronMaxSteps>
+      <!-- Constant time delay between bunch crossing and switching on triggergate (in ns) -->
+      <HardwareDelay unit="ns">0.0</HardwareDelay>
+      <!-- ADC conversion factor -->
+      <ADCunit>120</ADCunit>
+      <!-- Diffusion coefficient [cm^2/s] -->
+      <CloudSize>35</CloudSize>
+      <!-- ADC gain factor -->
+      <Gq>1.0</Gq>
+      <!-- Averaged sensors X0 (for perpendicular incidence) -->
+      <X0average>0.001</X0average>
+      <!-- Tangent of Lorentz angle -->
+      <TanLorentzAngle>0.12</TanLorentzAngle>
+      <!-- Spatial resolution coefficient for u axis -->
+      <ResolutionCoefficientU>0.6</ResolutionCoefficientU>
+      <!-- Spatial resolution coefficient for v axis -->
+      <ResolutionCoefficientV>0.6</ResolutionCoefficientV>
+      <!-- Integration time for Generic Pixel -->
+      <IntegrationStart unit="ns">-50</IntegrationStart>
+      <IntegrationEnd   unit="ns">50</IntegrationEnd>
+    </Active>
+  </Sensor>
+<Sensor type="ShrtV">
+  <Color>#006699</Color>
+  <Material>Si</Material>
+  <width unit="mm">52.0</width>
+  <length unit="mm">74.0</length>
+  <height unit="mm">0.64</height>
+  <!-- active area relative to the lower left edge of the module
+       (the point with the most negative local coordinates) -->
+  <Active>
+    <Color>#f00</Color>
+    <u unit="mm">5.0</u>
+    <v unit="mm">1.0</v>
+    <w>top</w>
+    <width unit="mm">46.0</width>
+    <length unit="mm">72.0</length>
+    <height unit="mm">0.2</height>
+    <!-- limit the Geant4 stepsize to get precise information on the Landau fluctuation -->
+    <stepSize unit="um">5</stepSize>
+    <pixelsU>23</pixelsU>
+    <pixelsV>1440</pixelsV>
+    <!-- physical attributes for digitization -->
+      <Vdepletion unit="V">-120</Vdepletion>
+      <BackVoltage unit="V">-160</BackVoltage>
+      <BorderU unit="um">6.0</BorderU>
+      <BorderV unit="um">4.0</BorderV>
+      <ChargeThreshold unit="ADU">2000</ChargeThreshold>
+      <NoiseFraction>0.0</NoiseFraction>
+      <!-- Parameters that were in the digitizer -->
+      <!-- Apply electronic effects? -->
+      <ApplyElectronicEffects>true</ApplyElectronicEffects>
+      <!-- Noise added by the electronics, set in ENC -->
+      <ElectronicNoise unit="ENC">200</ElectronicNoise>
+      <!-- Apply binary readout? -->
+      <ApplyBinaryReadout>false</ApplyBinaryReadout>
+      <!-- Binary hit treshold, set in ENC -->
+      <BinaryHitThreshold unit="ENC">200</BinaryHitThreshold>
+      <!-- ENC equivalent of 1 ADU -->
+      <ElectronToADU unit="ENC">10</ElectronToADU>
+      <!-- Maximum code for analog to digital converter (clamping) -->
+      <MaxADUCode>65535</MaxADUCode>
+      <!-- Apply Poisson smearing of electrons collected on pixels -->
+      <ApplyPoissonSmearing>true</ApplyPoissonSmearing>
+      <!-- Use integration window? -->
+      <ApplyIntegrationWindow>true</ApplyIntegrationWindow>
+      <!-- Maximum segment length (in mm) -->
+      <SegmentLength unit="mm">0.005</SegmentLength>
+      <!-- Split Signalpoints in smaller groups of N electrons (in e) -->
+      <ElectronGroupSize>400</ElectronGroupSize>
+      <!-- Time step for tracking electron groups in readout plane (in ns) -->
+      <ElectronStepTime unit="ns">1.0</ElectronStepTime>
+      <!-- Maximum number of steps when propagating electrons -->
+      <ElectronMaxSteps>200</ElectronMaxSteps>
+      <!-- Constant time delay between bunch crossing and switching on triggergate (in ns) -->
+      <HardwareDelay unit="ns">0.0</HardwareDelay>
+      <!-- ADC conversion factor -->
+      <ADCunit>120</ADCunit>
+      <!-- Diffusion coefficient [cm^2/s] -->
+      <CloudSize>35</CloudSize>
+      <!-- ADC gain factor -->
+      <Gq>1.0</Gq>
+      <!-- Averaged sensors X0 (for perpendicular incidence) -->
+      <X0average>0.001</X0average>
+      <!-- Tangent of Lorentz angle -->
+      <TanLorentzAngle>0.12</TanLorentzAngle>
+      <!-- Spatial resolution coefficient for u axis -->
+      <ResolutionCoefficientU>0.6</ResolutionCoefficientU>
+      <!-- Spatial resolution coefficient for v axis -->
+      <ResolutionCoefficientV>0.6</ResolutionCoefficientV>
+      <!-- Integration time for Generic Pixel -->
+      <IntegrationStart unit="ns">-50</IntegrationStart>
+      <IntegrationEnd   unit="ns">50</IntegrationEnd>
+    </Active>
+  </Sensor>
+<Sensor type="LongU">
+  <Color>#006699</Color>
+  <Material>Si</Material>
+  <width unit="mm">52.0</width>
+  <length unit="mm">104.0</length>
+  <height unit="mm">0.64</height>
+  <!-- active area relative to the lower left edge of the module
+       (the point with the most negative local coordinates) -->
+  <Active>
+    <Color>#f00</Color>
+    <u unit="mm">5.0</u>
+    <v unit="mm">1.0</v>
+    <w>top</w>
+    <width unit="mm">46.0</width>
+    <length unit="mm">102.0</length>
+    <height unit="mm">0.2</height>
+    <!-- limit the Geant4 stepsize to get precise information on the Landau fluctuation -->
+    <stepSize unit="um">5</stepSize>
+    <pixelsU>920</pixelsU>
+    <pixelsV>51</pixelsV>
+    <!-- physical attributes for digitization -->
+      <Vdepletion unit="V">-120</Vdepletion>
+      <BackVoltage unit="V">-160</BackVoltage>
+      <BorderU unit="um">6.0</BorderU>
+      <BorderV unit="um">4.0</BorderV>
+      <ChargeThreshold unit="ADU">2000</ChargeThreshold>
+      <NoiseFraction>0.0</NoiseFraction>
+      <!-- Parameters that were in the digitizer -->
+      <!-- Apply electronic effects? -->
+      <ApplyElectronicEffects>true</ApplyElectronicEffects>
+      <!-- Noise added by the electronics, set in ENC -->
+      <ElectronicNoise unit="ENC">200</ElectronicNoise>
+      <!-- Apply binary readout? -->
+      <ApplyBinaryReadout>false</ApplyBinaryReadout>
+      <!-- Binary hit treshold, set in ENC -->
+      <BinaryHitThreshold unit="ENC">200</BinaryHitThreshold>
+      <!-- ENC equivalent of 1 ADU -->
+      <ElectronToADU unit="ENC">10</ElectronToADU>
+      <!-- Maximum code for analog to digital converter (clamping) -->
+      <MaxADUCode>65535</MaxADUCode>
+      <!-- Apply Poisson smearing of electrons collected on pixels -->
+      <ApplyPoissonSmearing>true</ApplyPoissonSmearing>
+      <!-- Use integration window? -->
+      <ApplyIntegrationWindow>true</ApplyIntegrationWindow>
+      <!-- Maximum segment length (in mm) -->
+      <SegmentLength unit="mm">0.005</SegmentLength>
+      <!-- Split Signalpoints in smaller groups of N electrons (in e) -->
+      <ElectronGroupSize>400</ElectronGroupSize>
+      <!-- Time step for tracking electron groups in readout plane (in ns) -->
+      <ElectronStepTime unit="ns">1.0</ElectronStepTime>
+      <!-- Maximum number of steps when propagating electrons -->
+      <ElectronMaxSteps>200</ElectronMaxSteps>
+      <!-- Constant time delay between bunch crossing and switching on triggergate (in ns) -->
+      <HardwareDelay unit="ns">0.0</HardwareDelay>
+      <!-- ADC conversion factor -->
+      <ADCunit>120</ADCunit>
+      <!-- Diffusion coefficient [cm^2/s] -->
+      <CloudSize>35</CloudSize>
+      <!-- ADC gain factor -->
+      <Gq>1.0</Gq>
+      <!-- Averaged sensors X0 (for perpendicular incidence) -->
+      <X0average>0.001</X0average>
+      <!-- Tangent of Lorentz angle -->
+      <TanLorentzAngle>0.12</TanLorentzAngle>
+      <!-- Spatial resolution coefficient for u axis -->
+      <ResolutionCoefficientU>0.6</ResolutionCoefficientU>
+      <!-- Spatial resolution coefficient for v axis -->
+      <ResolutionCoefficientV>0.6</ResolutionCoefficientV>
+      <!-- Integration time for Generic Pixel -->
+      <IntegrationStart unit="ns">-50</IntegrationStart>
+      <IntegrationEnd   unit="ns">50</IntegrationEnd>
+    </Active>
+  </Sensor>
+<Sensor type="LongV">
+  <Color>#006699</Color>
+  <Material>Si</Material>
+  <width unit="mm">52.0</width>
+  <length unit="mm">104.0</length>
+  <height unit="mm">0.64</height>
+  <!-- active area relative to the lower left edge of the module
+       (the point with the most negative local coordinates) -->
+  <Active>
+    <Color>#f00</Color>
+    <u unit="mm">5.0</u>
+    <v unit="mm">1.0</v>
+    <w>top</w>
+    <width unit="mm">46.0</width>
+    <length unit="mm">102.0</length>
+    <height unit="mm">0.2</height>
+    <!-- limit the Geant4 stepsize to get precise information on the Landau fluctuation -->
+    <stepSize unit="um">5</stepSize>
+    <pixelsU>23</pixelsU>
+    <pixelsV>2040</pixelsV>
+    <!-- physical attributes for digitization -->
+      <Vdepletion unit="V">-120</Vdepletion>
+      <BackVoltage unit="V">-160</BackVoltage>
+      <BorderU unit="um">6.0</BorderU>
+      <BorderV unit="um">4.0</BorderV>
+      <ChargeThreshold unit="ADU">2000</ChargeThreshold>
+      <NoiseFraction>0.0</NoiseFraction>
+      <!-- Parameters that were in the digitizer -->
+      <!-- Apply electronic effects? -->
+      <ApplyElectronicEffects>true</ApplyElectronicEffects>
+      <!-- Noise added by the electronics, set in ENC -->
+      <ElectronicNoise unit="ENC">200</ElectronicNoise>
+      <!-- Apply binary readout? -->
+      <ApplyBinaryReadout>false</ApplyBinaryReadout>
+      <!-- Binary hit treshold, set in ENC -->
+      <BinaryHitThreshold unit="ENC">200</BinaryHitThreshold>
+      <!-- ENC equivalent of 1 ADU -->
+      <ElectronToADU unit="ENC">10</ElectronToADU>
+      <!-- Maximum code for analog to digital converter (clamping) -->
+      <MaxADUCode>65535</MaxADUCode>
+      <!-- Apply Poisson smearing of electrons collected on pixels -->
+      <ApplyPoissonSmearing>true</ApplyPoissonSmearing>
+      <!-- Use integration window? -->
+      <ApplyIntegrationWindow>true</ApplyIntegrationWindow>
+      <!-- Maximum segment length (in mm) -->
+      <SegmentLength unit="mm">0.005</SegmentLength>
+      <!-- Split Signalpoints in smaller groups of N electrons (in e) -->
+      <ElectronGroupSize>400</ElectronGroupSize>
+      <!-- Time step for tracking electron groups in readout plane (in ns) -->
+      <ElectronStepTime unit="ns">1.0</ElectronStepTime>
+      <!-- Maximum number of steps when propagating electrons -->
+      <ElectronMaxSteps>200</ElectronMaxSteps>
+      <!-- Constant time delay between bunch crossing and switching on triggergate (in ns) -->
+      <HardwareDelay unit="ns">0.0</HardwareDelay>
+      <!-- ADC conversion factor -->
+      <ADCunit>120</ADCunit>
+      <!-- Diffusion coefficient [cm^2/s] -->
+      <CloudSize>35</CloudSize>
+      <!-- ADC gain factor -->
+      <Gq>1.0</Gq>
+      <!-- Averaged sensors X0 (for perpendicular incidence) -->
+      <X0average>0.001</X0average>
+      <!-- Tangent of Lorentz angle -->
+      <TanLorentzAngle>0.12</TanLorentzAngle>
+      <!-- Spatial resolution coefficient for u axis -->
+      <ResolutionCoefficientU>0.6</ResolutionCoefficientU>
+      <!-- Spatial resolution coefficient for v axis -->
+      <ResolutionCoefficientV>0.6</ResolutionCoefficientV>
+      <!-- Integration time for Generic Pixel -->
+      <IntegrationStart unit="ns">-50</IntegrationStart>
+      <IntegrationEnd   unit="ns">50</IntegrationEnd>
+    </Active>
+  </Sensor>
+
+</Components>

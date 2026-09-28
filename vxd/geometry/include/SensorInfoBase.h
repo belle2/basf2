@@ -15,10 +15,10 @@
 #include <TGeoMatrix.h>
 
 namespace Belle2 {
-  /** Namespace to provide code needed by both Vertex Detectors, PXD, SVD and VTX */
+  /** Namespace to provide code needed by both Vertex Detectors, PXD, SVD, VTX and STL */
   namespace VXD {
 
-    /** Base class to provide Sensor Information for PXD, SVD and VTX.
+    /** Base class to provide Sensor Information for PXD, SVD, VTX and STL.
      * This class is meant to provide the basic services like length/thickness
      * parameters, pixel/strip ID and position calculation and coordinate transformation.
      */
@@ -30,6 +30,7 @@ namespace Belle2 {
         SVD = 1,  /**< SVD Sensor */
         TEL = 2,  /**< Testbeam telescope sensor */
         VTX = 3,  /**< VTX Sensor */
+        STL = 4,  /**< STL Sensor */
         VXD = -1, /**< Any type of VXD Sensor */
       };
 
@@ -42,7 +43,7 @@ namespace Belle2 {
        * pixels from start to splitlength and vcells2 pixels from splitlength
        * to length.
        *
-       * @param type Type of the Sensor, one of PXD or SVD or VTX
+       * @param type Type of the Sensor, one of PXD or SVD or VTX or STL
        * @param id   VxdID of the Sensor
        * @param width Width of the Sensor in default units
        * @param length Length of the Sensor in default units

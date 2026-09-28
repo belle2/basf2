@@ -52,6 +52,7 @@ namespace Belle2 {
       BEAST = 0xB,
       TEST = 0xC,
       VTX = 0xD,
+      STL = 0xE,
     };
 
     /**

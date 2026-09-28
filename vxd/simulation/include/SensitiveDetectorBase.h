@@ -15,11 +15,11 @@
 #include <vector>
 
 namespace Belle2 {
-  /** Namespace to provide code needed by Vertex Detectors, PXD, SVD and VTX */
+  /** Namespace to provide code needed by Vertex Detectors, PXD, SVD, VTX and STL */
   namespace VXD {
     class SensorInfoBase;
 
-    /** Base class for Sensitive Detector implementation of PXD, SVD and VTX.
+    /** Base class for Sensitive Detector implementation of PXD, SVD, VTX and STL.
      *
      * This base class provides common access to sensor information (like
      * transformation) and performs the the collection of energy depositing
@@ -37,8 +37,9 @@ namespace Belle2 {
        */
       explicit SensitiveDetectorBase(SensorInfoBase* info):
         Simulation::SensitiveDetectorBase((info->getType() == SensorInfoBase::PXD ? "PXD " : info->getType() == SensorInfoBase::SVD ?
-                                           "SVD " : "VTX ") + (std::string)info->getID(),
-                                          info->getType() == SensorInfoBase::PXD ? Const::PXD : info->getType() == SensorInfoBase::SVD ? Const::SVD : Const::VTX),
+                                           "SVD " : info->getType() == SensorInfoBase::VTX ? "VTX " : "STL ") + (std::string)info->getID(),
+                                          info->getType() == SensorInfoBase::PXD ? Const::PXD : info->getType() == SensorInfoBase::SVD ? Const::SVD :
+                                          info->getType() == SensorInfoBase::VTX ? Const::VTX : Const::STL),
         m_info(info) {};
       /** Set all common options.
        * @param seeNeutrons if true, simhits are also stored for neutrons

@@ -13,6 +13,7 @@ from geometry import check_components, is_detector_present
 from L1trigger import add_trigger_simulation
 from pxd import add_pxd_simulation
 from vtx import add_vtx_simulation
+from stl import add_stl_simulation
 from svd import add_svd_simulation
 from svd import add_svd_reconstruction
 from tracking import add_tracking_for_PXDDataReduction_simulation, add_roiFinder
@@ -281,6 +282,14 @@ def add_simulation(
             m = path.add_module('BGOverlayExecutor', components=['VTX'])
             m.set_name('BGOverlayExecutor_VTX')
         path.add_module("VTXDigitSorter")
+
+    # STL digitization and sorting. The STL is not part of the default geometry,
+    # so it is only simulated if it is explicitly requested in the components.
+    if components is not None and is_detector_present("STL", components):
+        add_stl_simulation(path)
+        if bkgfiles is not None:
+            b2.B2WARNING("Beam background is not supported for the STL yet: no background is added to the STL.")
+        path.add_module("STLDigitSorter")
 
     # PXD digitization, BG overlay, sorting and data reduction
     if is_detector_present("PXD", components) and not useVTX:

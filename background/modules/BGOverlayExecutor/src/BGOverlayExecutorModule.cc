@@ -17,6 +17,7 @@
 
 // detector Digits, Clusters or waveforms
 #include <vtx/dataobjects/VTXDigit.h>
+#include <stl/dataobjects/STLDigit.h>
 #include <pxd/dataobjects/PXDDigit.h>
 #include <svd/dataobjects/SVDShaperDigit.h>
 #include <cdc/dataobjects/CDCHit.h>
@@ -59,6 +60,8 @@ BGOverlayExecutorModule::BGOverlayExecutorModule() : Module()
            "name of ARICH collection to overlay with BG", string(""));
   addParam("VTXDigitsName", m_VTXDigitsName,
            "name of VTX collection to overlay with BG", string(""));
+  addParam("STLDigitsName", m_STLDigitsName,
+           "name of STL collection to overlay with BG", string(""));
   addParam("KLMDigitsName", m_KLMDigitsName,
            "name of KLM collection to overlay with BG", string(""));
   addParam("components", m_components,
@@ -87,6 +90,7 @@ void BGOverlayExecutorModule::initialize()
   registerDigits<TOPDigit>(m_TOPDigitsName);
   registerDigits<ARICHDigit>(m_ARICHDigitsName);
   registerDigits<VTXDigit>(m_VTXDigitsName);
+  registerDigits<STLDigit>(m_STLDigitsName);
   registerDigits<KLMDigit>(m_KLMDigitsName);
 
   // toggle ON the components from the list
@@ -98,6 +102,7 @@ void BGOverlayExecutorModule::initialize()
     m_addARICH = true;
     m_addKLM = true;
     m_addVTX = true;
+    m_addSTL = true;
   } else {
     for (const auto& component : m_components) {
       if (component == "PXD") m_addPXD = true;
@@ -108,6 +113,7 @@ void BGOverlayExecutorModule::initialize()
       else if (component == "ECL") continue; // not relevant - overlay implemented in ECLDigitizer
       else if (component == "KLM") m_addKLM = true;
       else if (component == "VTX") m_addVTX = true;
+      else if (component == "STL") m_addSTL = true;
       else B2ERROR("Unknown detector component '" << component << "'");
     }
   }
@@ -127,4 +133,5 @@ void BGOverlayExecutorModule::event()
   //Compressed waveforms are loaded to the datastore by BGOverlayInputModule and unpacked and overlaid in ECLDigitizerModule
   if (m_addKLM) addBGDigits<KLMDigit>(m_KLMDigitsName);
   if (m_addVTX) addBGDigits<VTXDigit>(m_VTXDigitsName);
+  if (m_addSTL) addBGDigits<STLDigit>(m_STLDigitsName);
 }

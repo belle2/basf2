@@ -33,6 +33,23 @@ namespace Belle2 {
              unsigned short charge): PXDDigit(sensorID, uCellID, vCellID, charge)
     {}
 
+    /**
+     * Implementation of base class function used by the BG overlay.
+     * The unique channel ID inherited from PXDDigit is not unique for the large
+     * STL sensors (u cell IDs overlap with the sensor bits), so it is only used as
+     * a lookup key: the BG digit is merged only if it is really on the same pixel.
+     * @param bg BG digit
+     * @return append status
+     */
+    DigitBase::EAppendStatus addBGDigit(const DigitBase* bg) override
+    {
+      const auto* bgDigit = dynamic_cast<const STLDigit*>(bg);
+      const bool samePixel = bgDigit->getSensorID() == getSensorID() and bgDigit->getUCellID() == getUCellID()
+                             and bgDigit->getVCellID() == getVCellID();
+      if (not samePixel) return DigitBase::c_Append;
+      return PXDDigit::addBGDigit(bg);
+    }
+
   private:
     ClassDef(STLDigit, 1)
   };

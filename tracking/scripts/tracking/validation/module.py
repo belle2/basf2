@@ -390,11 +390,6 @@ class TrackingValidationModule(basf2.Module):
             return
 
         multiplicity = mcTrackCands.getEntries()
-        multiplicity_primaries = multiplicity
-
-        # measure the charge asymmetry
-        n_matched_plus = 0
-        n_matched_minus = 0
 
         for mcTrackCand in mcTrackCands:
             is_matched = trackMatchLookUp.isAnyChargeMatchedMCRecoTrack(mcTrackCand)
@@ -404,12 +399,6 @@ class TrackingValidationModule(basf2.Module):
                 is_chargeMatched = trackMatchLookUp.isChargeMatched(relatedPRtrackCand)
             else:
                 is_chargeMatched = False
-
-            if is_chargeMatched:
-                if mcTrackCand.getChargeSeed() > 0:
-                    n_matched_plus += 1
-                else:
-                    n_matched_minus += 1
 
             hit_efficiency = trackMatchLookUp.getRelatedEfficiency(mcTrackCand)
             if math.isnan(hit_efficiency):
@@ -443,18 +432,24 @@ class TrackingValidationModule(basf2.Module):
             self.mc_multiplicities.append(multiplicity)
             self.mc_phi.append(momentum.Phi())
             self.mc_ndf.append(ndf)
-            if not is_primary(mcParticle):
-                multiplicity_primaries -= 1
 
-        charge_asymmetry = (n_matched_plus - n_matched_minus)/(n_matched_plus +
-                                                               n_matched_minus) if (n_matched_plus + n_matched_minus) != 0 else 0
-        for mcTrackCand in mcTrackCands:
-            if is_primary(mcParticle):
-                self.mc_charge_asymmetry.append(charge_asymmetry)
-                self.mc_charge_asymmetry_weights.append(1./multiplicity_primaries)
+            # Charge asymmetry: enter +1 for a positive and -1 for a negative
+            # track, so that the mean of a bin is exactly
+            # (N+ - N-) / (N+ + N-), the charge asymmetry of the tracks in
+            # that bin. Only primary tracks whose charge was reconstructed
+            # correctly take part, the others get a vanishing weight.
+            #
+            # This has to stay per track. A single event-wide value entered
+            # once per track repeats a fully correlated number, which makes a
+            # TProfile count multiplicity independent entries instead of one
+            # and shrinks the uncertainty by sqrt(multiplicity).
+            if is_chargeMatched and is_primary(mcParticle):
+                self.mc_charge_asymmetry.append(
+                    1.0 if mcTrackCand.getChargeSeed() > 0 else -1.0)
+                self.mc_charge_asymmetry_weights.append(1.0)
             else:
-                self.mc_charge_asymmetry.append(0)
-                self.mc_charge_asymmetry_weights.append(0)
+                self.mc_charge_asymmetry.append(0.0)
+                self.mc_charge_asymmetry_weights.append(0.0)
 
     def terminate(self):
         """Receive signal at the end of event processing"""
@@ -466,7 +461,11 @@ class TrackingValidationModule(basf2.Module):
 
         mc_matched_primaries = np.logical_and(self.mc_primaries, self.mc_matches)
 
-        charge_asymmetry = np.average(self.mc_charge_asymmetry, weights=self.mc_charge_asymmetry_weights)
+        if sum(self.mc_charge_asymmetry_weights) > 0:
+            charge_asymmetry = np.average(self.mc_charge_asymmetry,
+                                          weights=self.mc_charge_asymmetry_weights)
+        else:
+            charge_asymmetry = float('nan')
         if len(mc_matched_primaries) > 0 and sum(mc_matched_primaries) > 0:
             charge_efficiency = np.average(self.mc_charge_matches, weights=mc_matched_primaries)
             hit_efficiency = np.average(self.mc_hit_efficiencies, weights=mc_matched_primaries)

@@ -85,7 +85,7 @@ void RestOfEventBuilderModule::createNestedROE()
     // check if a Particle object is already related to a RestOfEvent object
     auto* check_roe = particle->getRelated<RestOfEvent>();
     if (check_roe != nullptr) {
-      return;
+      continue;
     }
     // create nested RestOfEvent object:
     RestOfEvent* nestedROE = m_nestedROEArray.appendNew(particle->getPDGCode(), true);
@@ -120,7 +120,7 @@ void RestOfEventBuilderModule::createROE()
     // check if a Particle object is already related to a RestOfEvent object
     auto* check_roe = particle->getRelated<RestOfEvent>();
     if (check_roe != nullptr)
-      return;
+      continue;
 
     // create RestOfEvent object
     RestOfEvent* roe = m_roeArray.appendNew(particle->getPDGCode(), false, m_fromMC, m_useKLMEnergy, m_builtWithMostLikely);

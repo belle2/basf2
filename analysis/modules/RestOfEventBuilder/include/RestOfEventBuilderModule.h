@@ -46,6 +46,9 @@ namespace Belle2 {
 
     /** Overridden event method */
     virtual void event() override;
+
+    /** Overridden terminate method */
+    virtual void terminate() override;
     /** create usual (host) ROE */
     void createROE();
     /** create nested ROE */
@@ -68,6 +71,7 @@ namespace Belle2 {
     bool m_fromMC; /**< Should we create MC ROE? */
     bool m_useKLMEnergy; /**< Should we use KLM energy in ROE? */
     bool m_builtWithMostLikely; /**< Is the ROE built with most-likely particle lists? */
+    unsigned int m_nSkipped = 0; /**< Number of particles skipped because they already had a ROE */
     /**
     * Adds all particles from input particle lists that are not used in reconstruction of given particle.
     *

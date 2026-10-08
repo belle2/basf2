@@ -194,7 +194,7 @@ void eclNOptimalCollectorModule::prepare()
   registerObject<TH1D>("nOutOfTimeCrystals", nOutOfTimeCrystals);
 
   auto timeSinceInjection = new TH1D("timeSinceInjection",
-                                     "Time since injection in single particle MC;time (micro seconds);events per 10 us", 8000, 0, 80000);
+                                     "Time since injection in single particle MC;time (ms), HER is positive;events per 0.1 ms", 2000, -100, 100);
   registerObject<TH1D>("timeSinceInjection", timeSinceInjection);
 
 
@@ -420,11 +420,12 @@ void eclNOptimalCollectorModule::collect()
   if (OutOfTime > maxOutOfTime) {return;}
 
   //..Time since injection to monitor background reuse
-  double timeSinceInjectionMicroS = -1.;
   if (m_eventLevelTriggerTimeInfo.isValid()) {
-    timeSinceInjectionMicroS = m_eventLevelTriggerTimeInfo->getTimeSinceLastInjectionInMicroSeconds();
+    double timeSinceInjectionMicroS = m_eventLevelTriggerTimeInfo->getTimeSinceLastInjectionInMicroSeconds();
+    double toMS = -0.001;
+    if (m_eventLevelTriggerTimeInfo->isHER()) {toMS = 0.001;}
+    getObjectPtr<TH1D>("timeSinceInjection")->Fill(toMS * timeSinceInjectionMicroS);
   }
-  getObjectPtr<TH1D>("timeSinceInjection")->Fill(timeSinceInjectionMicroS);
 
 
   //--------------------------------------------------------

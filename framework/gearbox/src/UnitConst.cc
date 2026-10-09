@@ -19,8 +19,8 @@ using namespace Belle2;
 using namespace std;
 
 namespace {
-  /** First DetectorSet bit after the bit of the last detector (STL). Update it when a detector is added. */
-  constexpr unsigned short c_endBit = 1 << Const::STL;
+  /** First DetectorSet bit after the bit of the last detector (FTL). Update it when a detector is added. */
+  constexpr unsigned short c_endBit = 1 << Const::FTL;
 }
 
 /*** The implementation of the Unit class defined in Unit.h starts here ***/
@@ -176,6 +176,7 @@ std::string Const::parseDetectors(EDetector det)
   else if (det == Const::TEST)  return "TEST";
   else if (det == Const::VTX)   return "VTX";
   else if (det == Const::STL)   return "STL";
+  else if (det == Const::FTL)   return "FTL";
   else B2FATAL("Unknown detector component: " << det);
   return "INVALID";
 }
@@ -249,7 +250,7 @@ unsigned short Const::DetectorSet::getBit(Const::EDetector det)
             "identifier (possibly a subdetector):" << det);
     return 0;
   }
-  if (det > STL) {
+  if (det > FTL) {
     B2ERROR("Const::DetectorSet::getBit(): Invalid detector ID");
   }
   return (1 << (det - 1));
@@ -272,6 +273,7 @@ Const::EDetector Const::DetectorSet::getDetector(unsigned short bit)
     case 0x0800: return TEST;
     case 0x1000: return VTX;
     case 0x2000: return STL;
+    case 0x4000: return FTL;
     default: return invalidDetector;
   }
 }
@@ -299,8 +301,8 @@ size_t Const::DetectorSet::size() const
 std::string Const::DetectorSet::__str__() const
 {
   std::string result = "<set: ";
-  const std::string detectorNames[] = {"invalidDetector", "PXD", "SVD", "CDC", "TOP", "ARICH", "ECL", "KLM", "IR", "TRG", "DAQ", "BEAST", "TEST", "VTX", "STL"};
-  for (size_t index = 1; index <= Const::STL; index++) {
+  const std::string detectorNames[] = {"invalidDetector", "PXD", "SVD", "CDC", "TOP", "ARICH", "ECL", "KLM", "IR", "TRG", "DAQ", "BEAST", "TEST", "VTX", "STL", "FTL"};
+  for (size_t index = 1; index <= Const::FTL; index++) {
     if (contains(EDetector(index))) {
       if (result.size() > 6) {
         result += ",";
@@ -313,16 +315,17 @@ std::string Const::DetectorSet::__str__() const
 }
 
 
-const Const::DetectorSet Const::VXDDetectors::c_set = Const::PXD + Const::SVD + Const::VTX + Const::STL;
+const Const::DetectorSet Const::VXDDetectors::c_set = Const::PXD + Const::SVD + Const::VTX + Const::STL + Const::FTL;
 
 const Const::DetectorSet Const::TrackingDetectors::c_set = Const::PXD + Const::SVD + Const::VTX + Const::STL + Const::CDC;
 
-const Const::DetectorSet Const::PIDDetectors::c_set = Const::SVD + Const::CDC + Const::TOP + Const::ARICH + Const::ECL + Const::KLM;
+const Const::DetectorSet Const::PIDDetectors::c_set = Const::SVD + Const::CDC + Const::TOP + Const::ARICH + Const::ECL + Const::KLM
+                                                      + Const::FTL;
 
 
 const Const::DetectorSet Const::allDetectors = Const::IR + Const::PXD + Const::SVD + Const::CDC +
                                                Const::TOP + Const::ARICH + Const::ECL + Const::KLM +
-                                               Const::TRG + Const::DAQ + Const::BEAST + Const::TEST + Const::VTX + Const::STL;
+                                               Const::TRG + Const::DAQ + Const::BEAST + Const::TEST + Const::VTX + Const::STL + Const::FTL;
 
 const Const::DetectorSet Const::ClusterDetectors::c_set = Const::ECL + Const::KLM;
 

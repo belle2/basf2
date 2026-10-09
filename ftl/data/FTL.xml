@@ -25,7 +25,7 @@
     <!--xi:include href="FTL-Support.xml"/-->
     <!-- Include the definition of all the components like ladders, sensors and
          chips -->
-    <xi:include href="FTL-25cm-Components.xml"/>
+    <xi:include href="FTL-Components.xml"/>
     <!-- include radiation sensor definition -->
     <!--xi:include href="FTL-RadiationSensors.xml"/-->
 

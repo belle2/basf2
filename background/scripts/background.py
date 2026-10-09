@@ -149,6 +149,7 @@ def add_output(path, bgType, realTime, sampleType, phase=3, fileName='output.roo
             'KLMSimHits',
             'VTXSimHits',
             'STLSimHits',
+            'FTLSimHits',
         ]
     elif sampleType == 'usual' and phase == 2:
         madeFor = ''

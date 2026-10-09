@@ -125,7 +125,7 @@
       <!-- Spatial resolution coefficient for v axis -->
       <ResolutionCoefficientV>0.6</ResolutionCoefficientV>
       <!-- Integration time for Generic Pixel -->
-      <IntegrationStart unit="ns">-50</IntegrationStart>
+      <IntegrationStart unit="ns">0</IntegrationStart>
       <IntegrationEnd   unit="ns">50</IntegrationEnd>
       <!-- Timming Resolution -->
       <TimmingResolution unit="ns">0.05</TimmingResolution>

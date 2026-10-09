@@ -1,0 +1,20 @@
+Import('env')
+
+#These are the libraries the awesome package has to be linked against
+env['LIBS'] = [
+    'framework',
+    'calibration',
+    'calibration_dataobjects',
+    'geometry',
+    'genfit2',
+    'mdst_dataobjects',
+    'simulation',
+    'vxd',
+    'vxd_dataobjects',
+    'vxd_dbobjects',
+    'ftl_dataobjects',
+    'ftl_dbobjects',
+    'tracking_dataobjects',
+    '$ROOT_LIBS']
+
+Return('env')

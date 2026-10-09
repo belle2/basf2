@@ -186,10 +186,6 @@
   <DetectorComponent name="FTL" isDefault="false">
     <xi:include href="../ftl/FTL.xml" xpointer="xpointer(/DetectorComponent/*)" />
   </DetectorComponent>
-  <!-- CDC without SL0 and SL1 -->
-  <DetectorComponent name="rCDC" isDefault="false">
-    <xi:include href="../cdc/CDCReducedNoSL0SL1.xml" xpointer="xpointer(/DetectorComponent/*)"/>
-  </DetectorComponent>
 
   <!-- MUID muon identification -->
   <Muid>

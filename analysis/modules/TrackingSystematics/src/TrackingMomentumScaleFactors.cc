@@ -64,11 +64,12 @@ void TrackingMomentumScaleFactorsModule::initialize()
     B2FATAL("It's not allowed to provide both a valid value for the scalingFactorName and smearingFactorName. Please set (exactly) one of the two options!");
   } else if (!m_payloadName.empty()) {
     // For the momentum scaling, let basf2 choose the appropriate (data or MC) payload.
+    std::string fullPayloadName = m_payloadName;
     // For the smearing no suffix is added.
     if (!m_scalingFactorName.empty()) {
-      m_payloadName += Environment::Instance().isMC() ? "_MC" : "_data";
+      fullPayloadName += Environment::Instance().isMC() ? "_MC" : "_data";
     }
-    m_ParticleWeightingLookUpTable = std::make_unique<DBObjPtr<ParticleWeightingLookUpTable>>(m_payloadName);
+    m_ParticleWeightingLookUpTable = std::make_unique<DBObjPtr<ParticleWeightingLookUpTable>>(fullPayloadName);
   }
 }
 
@@ -77,8 +78,9 @@ void TrackingMomentumScaleFactorsModule::beginRun()
   if (m_ParticleWeightingLookUpTable != nullptr) {
     if (not(*m_ParticleWeightingLookUpTable.get()).isValid()) {
       StoreObjPtr<EventMetaData> evt;
+      std::string fullPayloadName =  m_payloadName + (Environment::Instance().isMC() ? "_MC" : "_data");
       B2FATAL("There is no valid payload for this run!"
-              << LogVar("payload", m_payloadName)
+              << LogVar("payload", fullPayloadName)
               << LogVar("experiment", evt->getExperiment())
               << LogVar("run", evt->getRun())
              );

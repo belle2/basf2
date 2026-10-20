@@ -220,8 +220,8 @@
   </Cover>
   <Cover id="22" desc="Board mount 8">
     <Name>BoardMount</Name>
-    <InnerR1 desc="Inner radius near IP" unit="mm">294.5</InnerR1>
-    <InnerR2 desc="Inner radius far from IP" unit="mm">294.5</InnerR2>
+    <InnerR1 desc="Inner radius near IP" unit="mm">346.0</InnerR1>
+    <InnerR2 desc="Inner radius far from IP" unit="mm">346.0</InnerR2>
     <OuterR1 desc="Outer radius near IP" unit="mm">456.0</OuterR1>
     <OuterR2 desc="Outer radius far from IP" unit="mm">456.0</OuterR2>
     <Thickness desc="The thickness of the cover" unit="mm">2.0</Thickness>
@@ -1070,7 +1070,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib>
-  <Rib id="20" desc="L Angle 1-19">
+<!--  <Rib id="20" desc="L Angle 1-19">
     <Name>LAngle1</Name>
     <Length desc="LAngle1 length (X)" unit="mm">3.0</Length>
     <Width desc="LAngle1 width (Y)" unit="mm">200.0</Width>
@@ -1083,7 +1083,7 @@ Rib6 (trapezoid-tube)
     <PosZ desc="Z position near IP" unit="mm">-687.2</PosZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib>
+  </Rib>-->
   <Rib id="21" desc="L Angle 2-1">
     <Name>LAngle2</Name>
     <Length desc="LAngle2 length (X)" unit="mm">20.0</Length>
@@ -1336,7 +1336,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib>
-  <Rib id="39" desc="L Angle 2-19">
+<!--  <Rib id="39" desc="L Angle 2-19">
     <Name>LAngle2</Name>
     <Length desc="LAngle2 length (X)" unit="mm">20.0</Length>
     <Width desc="LAngle2 width (Y)" unit="mm">200.0</Width>
@@ -1349,7 +1349,7 @@ Rib6 (trapezoid-tube)
     <PosZ desc="Z position near IP" unit="mm">-684.2</PosZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib>
+  </Rib>-->
   <Rib id="40" desc="CuFin 1a-1">
     <Name>CuFin1a</Name>
     <Length desc="CuFin2 length (X)" unit="mm">2.0</Length>
@@ -1602,7 +1602,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib>
-  <Rib id="58" desc="CuFin 1a-19">
+<!--  <Rib id="58" desc="CuFin 1a-19">
     <Name>CuFin1a</Name>
     <Length desc="CuFin2 length (X)" unit="mm">2.0</Length>
     <Width desc="CuFin2 width (Y)" unit="mm">42.0</Width>
@@ -1615,7 +1615,7 @@ Rib6 (trapezoid-tube)
     <PosZ desc="Z position near IP" unit="mm">-764.4</PosZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib>
+  </Rib>-->
 
   <Rib id="59" desc="CuFin 1b-16">
     <Name>CuFin1a</Name>
@@ -1870,7 +1870,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib>
-  <Rib id="77" desc="CuFin 2-19">
+<!--  <Rib id="77" desc="CuFin 2-19">
     <Name>CuFin2</Name>
     <Length desc="CuFin2 length (X)" unit="mm">24.0</Length>
     <Width desc="CuFin2 width (Y)" unit="mm">38.0</Width>
@@ -1883,7 +1883,7 @@ Rib6 (trapezoid-tube)
     <PosZ desc="Z position near IP" unit="mm">-751.4</PosZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib>
+  </Rib>-->
 
   <Rib id="78" desc="G10 suppoer 1">
     <Name>G10Support</Name>
@@ -2095,7 +2095,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib>
-  <Rib id="93" desc="G10 suppoer 19">
+<!--  <Rib id="93" desc="G10 suppoer 19">
     <Name>G10Support</Name>
     <Length desc="G110Support length (X)" unit="mm">3.0</Length>
     <Width desc="G110Support width (Y)" unit="mm">200.0</Width>
@@ -2108,7 +2108,7 @@ Rib6 (trapezoid-tube)
     <PosZ desc="Z position near IP" unit="mm">-757.4</PosZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib>
+  </Rib>-->
   <Rib id="94" desc="Cu Pipe 1">
     <Name>CuPipe1</Name>
     <Length desc="CuPipe1 length (X)" unit="mm">6.35</Length>
@@ -2319,7 +2319,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib>
-  <Rib id="109" desc="Cu Pipe 19">
+<!--  <Rib id="109" desc="Cu Pipe 19">
     <Name>CuPipe1</Name>
     <Length desc="CuPipe1 length (X)" unit="mm">6.35</Length>
     <Width desc="CuPipe1 width (Y)" unit="mm">208.744</Width>
@@ -2332,7 +2332,7 @@ Rib6 (trapezoid-tube)
     <PosZ desc="Z position" unit="mm">-745.4</PosZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib>
+  </Rib>-->
   <Rib id="110" desc="Water 1">
     <Name>Water1</Name>
     <Length desc="Water1 length (X)" unit="mm">4.75</Length>
@@ -2543,7 +2543,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib>
-  <Rib id="125" desc="Water 19">
+<!--  <Rib id="125" desc="Water 19">
     <Name>Water1</Name>
     <Length desc="Water1 length (X)" unit="mm">4.75</Length>
     <Width desc="Water1 width (Y)" unit="mm">208.744</Width>
@@ -2556,7 +2556,7 @@ Rib6 (trapezoid-tube)
     <PosZ desc="Z position" unit="mm">-745.4</PosZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib>
+  </Rib>-->
   <Rib id="126" desc="AlBar 16">
     <Name>AlBar</Name>
     <Length desc="AlBar length (X)" unit="mm">15.0</Length>
@@ -3104,7 +3104,7 @@ Rib6 (trapezoid-tube)
     <Offset unit="">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib3>
-  <Rib3 id="15" desc="CuBlock 19">
+<!--  <Rib3 id="15" desc="CuBlock 19">
     <Name>CuBlock</Name>
     <Length desc="CuBlock length (X)" unit="mm">14.0</Length>
     <Width desc="CuBlock width (Y)" unit="mm">56.0</Width>
@@ -3118,7 +3118,7 @@ Rib6 (trapezoid-tube)
     <HoleZ desc="Z position of Hole" unit="mm">-745.4</HoleZ>
     <Offset unit="">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib3>
+  </Rib3>-->
 
   <Rib4 id="0" desc="FEE board 1">
     <Name>FEEBoard</Name>
@@ -3698,7 +3698,7 @@ Rib6 (trapezoid-tube)
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
   </Rib4>
-  <Rib4 id="34" desc="CuFin 1b-19">
+<!--  <Rib4 id="34" desc="CuFin 1b-19">
     <Name>CuFin1a</Name>
     <Length desc="CuFin1 length (X)" unit="mm">2.0</Length>
     <Width desc="CuFin1 width (Y)" unit="mm">50.0</Width>
@@ -3714,7 +3714,7 @@ Rib6 (trapezoid-tube)
     <HoleZ desc="Z position near IP" unit="mm">-704.4</HoleZ>
     <Offset desc="Number of divisions">1</Offset>
     <NDiv desc="Number of divisions">10</NDiv>
-  </Rib4>
+  </Rib4>-->
 
   <Rib5 id="0" desc="Forward rib">
     <Name>ForwardRib</Name>

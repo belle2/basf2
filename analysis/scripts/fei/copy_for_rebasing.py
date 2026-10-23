@@ -38,12 +38,15 @@ def copy_files(input_path, output_path, training_data=False):
             shutil.copy(xml_file.replace('.xml', '.log'), os.path.join(output_path, 'collection'))
 
     # copy Monitor_TrainingData.root and Monitor_ModuleStatistics.root
-    shutil.copy(
-        os.path.join(input_path, 'collection', 'Monitor_TrainingData.root'),
-        os.path.join(output_path, 'collection', 'Monitor_TrainingData.root'))
-    shutil.copy(
-        os.path.join(input_path, 'collection', 'Monitor_ModuleStatistics.root'),
-        os.path.join(output_path, 'collection', 'Monitor_ModuleStatistics.root'))
+    try:
+        shutil.copy(
+            os.path.join(input_path, 'collection', 'Monitor_TrainingData.root'),
+            os.path.join(output_path, 'collection', 'Monitor_TrainingData.root'))
+        shutil.copy(
+            os.path.join(input_path, 'collection', 'Monitor_ModuleStatistics.root'),
+            os.path.join(output_path, 'collection', 'Monitor_ModuleStatistics.root'))
+    except Exception as e:
+        print(e)
 
     if training_data:
         shutil.copy(

@@ -71,17 +71,29 @@ if len(required_lists) > 0 and config.roundMode != 3:
      path.add_module(mod)
      
 from ROOT import Belle2
-if os.path.exists('basf2_input.root') and config.cache > 1:
-  root_file = ROOT.TFile.Open('basf2_input.root', "READ")
-  tree = root_file.Get('tree')
-  datastorelists = []
-  for branch in tree.GetListOfBranches():
-    # keep non particle lists branches (e.g. Tracks, ECLClusters, ...) and in Belle also mdst particle lists (e.g. gamma:mdst) for ROE Builder
-    if ":" not in branch.GetName() or "mdst" in branch.GetName():
-      datastorelists.append(branch.GetName())
+import pdg
 
-  listWithConjugates = [str(name) for name in list(Belle2.ParticleListName.addAntiParticleLists(required_lists))]
-  output.param('branchNames', listWithConjugates + datastorelists)
+class ExcludeParticleLists(b2.Module):
+    """Set RootOutput.excludeBranchNames to every nonmdst ParticleList not in `keep`.
+    Usage: Exclude individual FEI channel particle lists which have been already merged together."""
+    def __init__(self, rootoutput, keep):
+        super().__init__()
+        self.rootoutput = rootoutput
+        keep = set(keep)
+        for name in list(keep):
+            particle, label = name.split(":", 1)
+            keep.add(f"{pdg.conjugate(particle)}:{label}")  # keep the anti-list too
+        self.keep = keep
+
+    def initialize(self):
+        ds = Belle2.DataStore.Instance()
+        names = ds.getListOfObjects(Belle2.ParticleList.Class(), Belle2.DataStore.c_Event)
+        exclude = [str(n) for n in names if "mdst" not in n and n not in self.keep] # mdst support for running with b2bii
+        b2.B2WARNING(f"Excluding {len(exclude)} particle lists from RootOutput")
+        b2.B2INFO(f"Excluding {exclude}")
+        self.rootoutput.param("excludeBranchNames", exclude)
+
+path.add_module(ExcludeParticleLists(output, keep=feistate.plists + feistate.fsplists))
 # endregion
 
 path.add_module(output)

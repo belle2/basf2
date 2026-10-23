@@ -70,7 +70,8 @@ MCMatcherParticlesModule::MCMatcherParticlesModule() : Module()
                  "- ccbarTagNdecayInFlight: number of daughters with decay in flight mc error.\n"
                  "- ccbarTagNsevereMCError: number of daughters with severe mc error.\n"
                  "- ccbarTagNmissRecoDaughters: number of daughters with any mc error.\n"
-                 "- ccbarTagNleft2ndPDG: PDG of one particle left additionally to the signal particle.\n"
+                 "- ccbarTagNleft1stPDG: PDG of the heaviest particle left outside the tag.\n"
+                 "- ccbarTagNleft2ndPDG: PDG of the second heaviest particle left outside the tag.\n"
                  "- ccbarTagAllMotherPDG: PDG code of the allmother (Z0 or virtual photon).");
 
   setPropertyFlags(c_ParallelProcessingCertified);
@@ -246,21 +247,16 @@ int MCMatcherParticlesModule::ccbarTagPartialHelper(
       fspParticles.erase(it);
       missedAll = false;
     } else {
-      if (mcDaughter->getPDG() == Const::photon.getPDGCode() && (mcDaughter->getEnergy() < 0.1
-                                                                 or mcDaughter->hasStatus(MCParticle::c_IsISRPhoton))) {
+      int mcDaugPDG = std::abs(mcDaughter->getPDG());
+      if (mcDaugPDG == Const::photon.getPDGCode() && (mcDaughter->getEnergy() < 0.1
+                                                      or mcDaughter->hasStatus(MCParticle::c_IsISRPhoton))) {
         continue; // ignore radiative photons with energy < 0.1 GeV and ISR as if they are not in the event
       }
       // Belle MC legacy remnants
-      if (abs(mcDaughter->getPDG()) == 21) continue; // ignore gluons
-      if (abs(mcDaughter->getPDG()) == 1) continue; // ignore down quarks
-      if (abs(mcDaughter->getPDG()) == 2) continue; // ignore up quarks
-      if (abs(mcDaughter->getPDG()) == 3) continue; // ignore strange quarks
-      if (abs(mcDaughter->getPDG()) == 4) continue; // ignore charm quarks
-      if (abs(mcDaughter->getPDG()) == 5) continue; // ignore bottom quarks
-      if (abs(mcDaughter->getPDG()) == 6) continue; // ignore top quarks
-      // TODO are there any other particles that should be ignored, due to Belle MC generation?
-
-      else if (mcDaughter->getNDaughters() == 0) {
+      else if (mcDaugPDG == 21) continue; // ignore gluons
+      else if (mcDaugPDG >= 1 && mcDaugPDG <= 6) continue; // ignore quarks
+      else if (mcDaughter->getNDaughters() ==
+               0) { // TODO are there any other particles that should be ignored, due to Belle MC generation?
         missedParticles.push_back(mcDaughter);
         CaughtAll = false;
       } else {
@@ -388,13 +384,19 @@ void MCMatcherParticlesModule::setCCbarTagMatch(const Particle* particle)
   thisParticle->addExtraInfo("ccbarTagSignal", ccbarTagSignal);
 
   // debugging purposes only, to be removed, probably
-  int secondLeftParticle = 0;
-  if (missedParticles.size() == 2) {
-    if (missedParticles[0]->getPDG() == sigPDGCode) secondLeftParticle = missedParticles[1]->getPDG();
-    else if (missedParticles[1]->getPDG() == sigPDGCode) secondLeftParticle = missedParticles[0]->getPDG();
+  const MCParticle* first  = nullptr;
+  const MCParticle* second = nullptr;
+  for (const MCParticle* p : missedParticles) {
+    if (!p) continue;
+    if (!first || p->getMass() > first->getMass()) {
+      second = first;
+      first  = p;
+    } else if (!second || p->getMass() > second->getMass()) {
+      second = p;
+    }
   }
-  thisParticle->addExtraInfo("ccbarTagNleft2ndPDG", secondLeftParticle);
-
+  if (first) thisParticle->addExtraInfo("ccbarTagNleft1stPDG", first->getPDG());
+  if (second) thisParticle->addExtraInfo("ccbarTagNleft2ndPDG", second->getPDG());
 
   // daughter and allmother checks
   int nWOmcParticles = 0;

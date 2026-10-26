@@ -78,7 +78,13 @@ void TrackingMomentumScaleFactorsModule::beginRun()
   if (m_ParticleWeightingLookUpTable != nullptr) {
     if (not(*m_ParticleWeightingLookUpTable.get()).isValid()) {
       StoreObjPtr<EventMetaData> evt;
-      std::string fullPayloadName =  m_payloadName + (Environment::Instance().isMC() ? "_MC" : "_data");
+
+      std::string fullPayloadName = m_payloadName;
+      // For the smearing no suffix is added.
+      if (!m_scalingFactorName.empty()) {
+        fullPayloadName += Environment::Instance().isMC() ? "_MC" : "_data";
+      }
+
       B2FATAL("There is no valid payload for this run!"
               << LogVar("payload", fullPayloadName)
               << LogVar("experiment", evt->getExperiment())

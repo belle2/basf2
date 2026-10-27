@@ -412,7 +412,7 @@ namespace Belle2 {
 
       ROOT::Math::XYZVector Bfield = BFieldManager::getInstance().getFieldInTesla(beamSpotDB->getIPPosition());
 
-      ROOT::Math::XYZVector curvature = - Bfield * Const::speedOfLight * particle->getCharge(); //Curvature of the track
+      ROOT::Math::XYZVector curvature = - Bfield * 1.e-4 * Const::speedOfLight * particle->getCharge(); //Curvature of the track
       double T = TMath::Sqrt(mom.Perp2() - 2.0 * curvature.Dot(r.Cross(mom)) + curvature.Mag2() * r.Perp2());
 
       return TMath::Abs((-2 * r.Cross(mom).Z() + curvature.R() * r.Perp2()) / (T + mom.Rho()));

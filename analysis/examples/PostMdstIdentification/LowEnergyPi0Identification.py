@@ -50,10 +50,10 @@ pi0_list = 'pi0:gamma'
 ma.reconstructDecay('pi0:gamma -> gamma:pi0 gamma:pi0', mass_cut,
                     path=analysis_path)
 if arguments.belle1:
-    payload_name_suffix = 'Belle1'
+    payload_name_suffix = 'Belle'
     tag = ma.getAnalysisGlobaltagB2BII()
 else:
-    payload_name_suffix = 'Belle2Release6'
+    payload_name_suffix = ''
     tag = ma.getAnalysisGlobaltag()
 
 # lowEnergyPi0Identification requires a payload stored in the analysis global tag

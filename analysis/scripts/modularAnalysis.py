@@ -3590,18 +3590,7 @@ def lowEnergyPi0Identification(pi0List, gammaList, payloadNameSuffix,
 
                                  The possible suffixes are:
 
-                                 * ``'Belle1Release8'`` for Belle data.
-                                 * ``'Belle2Release8'`` for Belle II release 8 data (MC16rd, proc16 + prompt).
-
-                                 For payloads corresponding release 8 and later, it is necessary
-                                 to load beam-background and fake-photon MVA weights, please see the functions
-                                 `getBeamBackgroundProbability` and `getFakePhotonProbability`.
-
-                                 Out-of-date suffixes are:
-
-                                 * ``'Belle1'`` for Belle data.
-                                 * ``'Belle2Release5'`` for Belle II release 5 data (MC14, proc12, buckets 16 - 25).
-                                 * ``'Belle2Release6'`` for Belle II release 6 data (MC15, proc13, buckets 26 - 36).
+                                 * ``'Belle'`` for Belle data.
 
         path (basf2.Path): Module path.
     """
@@ -3609,15 +3598,13 @@ def lowEnergyPi0Identification(pi0List, gammaList, payloadNameSuffix,
     # Select photons with higher energy for formation of veto combinations.
     gammaListVeto = f'{gammaList}_pi0veto'
     cutAndCopyList(gammaListVeto, gammaList, 'E > 0.2', path=path)
-    import b2bii
     payload_name = 'LowEnergyPi0Veto' + payloadNameSuffix
     path.add_module('LowEnergyPi0VetoExpert', identifier=payload_name,
                     VetoPi0Daughters=True, GammaListName=gammaListVeto,
-                    Pi0ListName=pi0List, Belle1=b2bii.isB2BII())
+                    Pi0ListName=pi0List)
     payload_name = 'LowEnergyPi0Identification' + payloadNameSuffix
     path.add_module('LowEnergyPi0IdentificationExpert',
-                    identifier=payload_name, Pi0ListName=pi0List,
-                    Belle1=b2bii.isB2BII())
+                    identifier=payload_name, Pi0ListName=pi0List)
 
 
 def getNeutralHadronGeomMatches(

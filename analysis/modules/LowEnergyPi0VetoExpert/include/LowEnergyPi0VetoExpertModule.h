@@ -94,9 +94,6 @@ namespace Belle2 {
     /** Pi0 particle list name. */
     std::string m_Pi0ListName;
 
-    /** Belle 1 data analysis. */
-    bool m_Belle1;
-
     /** Gamma candidates. */
     StoreObjPtr<ParticleList> m_ListGamma;
 

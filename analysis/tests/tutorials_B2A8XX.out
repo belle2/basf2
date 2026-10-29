@@ -573,7 +573,7 @@ TBranch: mcPhi, -0
 TBranch: FBDT_qrCombined, 0.2526
 TBranch: qrMC, 0
 TBranch: mcFlavorOfOtherB, nan
-TBranch: qrGNN, 0.1778
+TBranch: qrGNN, 0.1779
 TBranch: qpElectron, -0.1151
 TBranch: hasTrueTargetElectron, 0
 TBranch: isRightCategoryElectron, nan

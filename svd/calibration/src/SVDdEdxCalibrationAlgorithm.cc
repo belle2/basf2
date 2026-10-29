@@ -1074,10 +1074,11 @@ std::unique_ptr<TList> SVDdEdxCalibrationAlgorithm::GenerateNewHistograms(std::s
 
 // electrons
 
-  TF1* BetaGammaFunctionElectron = new TF1("BetaGammaFunctionElectron", "[0] + [1]* x", 1, 10000.);
+  TF1* BetaGammaFunctionElectron = new TF1("BetaGammaFunctionElectron", "[0] + [1]* x/[2]", 1, 10000.);
   BetaGammaFunctionElectron->SetParameters(6.e5, -1);
   BetaGammaFunctionElectron->SetParLimits(0, 3.e5, 8.e5);
   BetaGammaFunctionElectron->SetParLimits(1, -1.e5, 1.e5);
+  BetaGammaFunctionElectron->FixParameter(2, 1);
   auto FitResultBetaGammaElectron = ElectronProfileBetaGamma->Fit("BetaGammaFunctionElectron", "0SI", "", 100, 8000);
 
 

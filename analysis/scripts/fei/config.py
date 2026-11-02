@@ -70,8 +70,8 @@ MVAConfiguration.spectators.__doc__ = "Dictionary of spectator variables with th
 
 PreCutConfiguration = collections.namedtuple(
     'PreCutConfiguration', 'userCut, vertexCut, noBackgroundSampling,'
-    'bestCandidateVariable, bestCandidateCut, bestCandidateMode, noSignalSampling, bkgSamplingFactor')
-PreCutConfiguration.__new__.__defaults__ = ('', -2, False, None, 0, 'lowest', False, 1.0)
+    'bestCandidateVariable, bestCandidateCut, bestCandidateMode, noSignalSampling, sigSamplingFactor, bkgSamplingFactor')
+PreCutConfiguration.__new__.__defaults__ = ('', -2, False, None, 0, 'lowest', False, 1.0, 1.0)
 PreCutConfiguration.__doc__ = "PreCut configuration class. These cuts is employed before training the mva classifier."
 PreCutConfiguration.userCut.__doc__ = "The user cut is passed directly to the ParticleCombiner."\
                                       " Particles which do not pass this cut are immediately discarded."
@@ -84,6 +84,7 @@ PreCutConfiguration.bestCandidateMode.__doc__ = "Either lowest or highest."
 PreCutConfiguration.noSignalSampling.__doc__ = "For channels with unknown br. frac., the signal sampling factor can be" \
                                                " overestimated and you loose signal samples in the training." \
                                                " This disables signal sampling."
+PreCutConfiguration.sigSamplingFactor.__doc__ = "Add additional multiplicative sig. sampling factor, less than 1.0 to reduce."
 PreCutConfiguration.bkgSamplingFactor.__doc__ = "Add additional multiplicative bkg. sampling factor, less than 1.0 to reduce."
 
 PostCutConfiguration = collections.namedtuple('PostCutConfiguration', 'value, bestCandidateCut')

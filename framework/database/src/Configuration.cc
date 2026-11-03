@@ -21,7 +21,7 @@
 #include <regex>
 
 // Current default globaltag when generating events.
-#define CURRENT_DEFAULT_TAG "prerelease-11-00-00b"
+#define CURRENT_DEFAULT_TAG "release-11-00-00"
 // Current upgrade default globaltag, prepended before CURRENT_DEFAULT_TAG so it takes precedence.
 // Can be pinned to a different tag, or disabled entirely, by setting the
 // BELLE2_UPGRADE_GLOBALTAG environment variable (empty or "NONE" disables it).

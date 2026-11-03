@@ -37,41 +37,90 @@ void RestOfEvent::addParticles(const std::vector<const Particle*>& particlesToAd
   }
 }
 
+const std::set<int>& RestOfEvent::getSourceIndices(const std::string& maskName) const
+{
+  if (maskName == RestOfEvent::c_defaultMaskName or maskName.empty()) {
+    // if no mask provided work with internal source
+    return m_particleIndices;
+  }
+  for (const auto& mask : m_masks) {
+    if (mask.getName() == maskName) return mask.getParticles();
+  }
+  B2FATAL("No '" << maskName << "' mask defined in current ROE!");
+  static const std::set<int> empty; // not reached, B2FATAL aborts
+  return empty;
+}
+
+unsigned int RestOfEvent::getNParticles(const std::string& maskName, bool unpackComposite) const
+{
+  if (m_particleIndices.size() == 0) return 0;
+
+  const std::set<int>& source = getSourceIndices(maskName);
+  if (!unpackComposite) return source.size();
+
+  StoreArray<Particle> allParticles;
+  unsigned int count = 0;
+  for (const int index : source) {
+    const Particle* particle = allParticles[index];
+    if (particle->getParticleSource() == Particle::EParticleSourceObject::c_Composite or
+        particle->getParticleSource() == Particle::EParticleSourceObject::c_V0)
+      count += particle->getFinalStateDaughters().size();
+    else
+      ++count;
+  }
+  return count;
+}
+
+const Particle* RestOfEvent::getParticle(unsigned int n, const std::string& maskName, bool unpackComposite) const
+{
+  if (m_particleIndices.size() == 0) {
+    B2DEBUG(10, "ROE contains no particles, masks are empty too");
+    return nullptr;
+  }
+
+  const std::set<int>& source = getSourceIndices(maskName);
+  StoreArray<Particle> allParticles;
+
+  unsigned int position = 0;
+  for (const int index : source) {
+    const Particle* particle = allParticles[index];
+    if (unpackComposite && (particle->getParticleSource() == Particle::EParticleSourceObject::c_Composite or
+                            particle->getParticleSource() == Particle::EParticleSourceObject::c_V0)) {
+      auto fsdaughters = particle->getFinalStateDaughters();
+      for (auto* daughter : fsdaughters) {
+        if (position == n) return daughter;
+        ++position;
+      }
+      continue;
+    }
+    if (position == n) return particle;
+    ++position;
+  }
+  return nullptr;
+}
+
 std::vector<const Particle*> RestOfEvent::getParticles(const std::string& maskName, bool unpackComposite) const
 {
   std::vector<const Particle*> result;
-  StoreArray<Particle> allParticles;
-  std::set<int> source;
   if (m_particleIndices.size() == 0) {
     B2DEBUG(10, "ROE contains no particles, masks are empty too");
     return result;
   }
-  if (maskName == RestOfEvent::c_defaultMaskName or maskName.empty()) {
-    // if no mask provided work with internal source
-    source = m_particleIndices;
-  } else {
-    bool maskFound = false;
-    for (const auto& mask : m_masks) {
-      if (mask.getName() == maskName) {
-        maskFound = true;
-        source = mask.getParticles();
-        break;
-      }
-    }
-    if (!maskFound) {
-      B2FATAL("No '" << maskName << "' mask defined in current ROE!");
-    }
-  }
+
+  const std::set<int>& source = getSourceIndices(maskName);
+  StoreArray<Particle> allParticles;
+
   for (const int index : source) {
-    if ((allParticles[index]->getParticleSource() == Particle::EParticleSourceObject::c_Composite or
-         allParticles[index]->getParticleSource() == Particle::EParticleSourceObject::c_V0) && unpackComposite) {
-      auto fsdaughters = allParticles[index]->getFinalStateDaughters();
+    const Particle* particle = allParticles[index];
+    if (unpackComposite && (particle->getParticleSource() == Particle::EParticleSourceObject::c_Composite or
+                            particle->getParticleSource() == Particle::EParticleSourceObject::c_V0)) {
+      auto fsdaughters = particle->getFinalStateDaughters();
       for (auto* daughter : fsdaughters) {
         result.push_back(daughter);
       }
       continue;
     }
-    result.push_back(allParticles[index]);
+    result.push_back(particle);
   }
   return result;
 }
@@ -114,7 +163,6 @@ std::vector<const Particle*> RestOfEvent::getChargedParticles(const std::string&
   }
   return charged;
 }
-
 
 bool RestOfEvent::hasParticle(const Particle* particle, const std::string& maskName) const
 {
@@ -298,6 +346,7 @@ bool RestOfEvent::hasMask(const std::string& name) const
   }
   return false;
 }
+
 ROOT::Math::PxPyPzEVector RestOfEvent::get4Vector(const std::string& maskName) const
 {
   ROOT::Math::PxPyPzEVector roe4Vector;
@@ -312,7 +361,6 @@ ROOT::Math::PxPyPzEVector RestOfEvent::get4Vector(const std::string& maskName) c
   }
   return roe4Vector;
 }
-
 
 RestOfEvent::Mask* RestOfEvent::findMask(const std::string& name)
 {
@@ -438,23 +486,10 @@ void RestOfEvent::printIndices(const std::string& maskName, bool unpackComposite
 Particle* RestOfEvent::convertToParticle(const std::string& maskName, int pdgCode, bool isSelfConjugated)
 {
   StoreArray<Particle> particles;
-  std::set<int> source;
-  if (maskName == RestOfEvent::c_defaultMaskName) {
-    // if no mask provided work with internal source
-    source = m_particleIndices;
-  } else {
-    bool maskFound = false;
-    for (const auto& mask : m_masks) {
-      if (mask.getName() == maskName) {
-        maskFound = true;
-        source = mask.getParticles();
-        break;
-      }
-    }
-    if (!maskFound) {
-      B2FATAL("No '" << maskName << "' mask defined in current ROE!");
-    }
-  }
+
+  if (maskName.empty()) B2FATAL("No '" << maskName << "' mask defined in current ROE!");
+  const std::set<int>& source = getSourceIndices(maskName);
+
   int particlePDG = (pdgCode == 0) ? getPDGCode() : pdgCode;
   auto isFlavored = (isSelfConjugated) ? Particle::EFlavorType::c_Unflavored : Particle::EFlavorType::c_Flavored;
   // By default, the ROE-based particles should have unspecified property to simplify the MC-matching

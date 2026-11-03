@@ -5153,6 +5153,28 @@ namespace {
     EXPECT_FLOAT_EQ(std::get<double>(var->function(KS)), 25);
   }
 
+  TEST_F(FlightInfoTest, vertexDistanceTreeFitterHead)
+  {
+    StoreArray<Particle> particles{};
+    // TreeFitter stores no production vertex covariance for the tree head
+    Particle KScopy(*particles[1]);
+    KScopy.removeExtraInfo();
+    Particle* KS = particles.appendNew(KScopy);
+    KS->addExtraInfo("prodVertexX", 1.0);
+    KS->addExtraInfo("prodVertexY", 1.0);
+    KS->addExtraInfo("prodVertexZ", 0.0);
+
+    const Manager::Var* var = Manager::Instance().getVariable("vertexDistance");
+    ASSERT_NE(var, nullptr);
+    EXPECT_FLOAT_EQ(std::get<double>(var->function(KS)), 5.0);
+    var = Manager::Instance().getVariable("vertexDistanceErr");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
+    var = Manager::Instance().getVariable("vertexDistanceSignificance");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
+  }
+
   TEST_F(FlightInfoTest, vertexDistanceOfDaughter)
   {
     StoreArray<Particle> particles{};

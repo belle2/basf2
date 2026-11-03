@@ -310,6 +310,12 @@ namespace Belle2 {
       TMatrixFSym decCov = daughter->getVertexErrorMatrix();
       TMatrixFSym prodCov = particle->getVertexErrorMatrix();
       if (particle == daughter || prodVertIsIP) {
+        // TreeFitter writes no production vertex covariance for the tree head:
+        // do not fall back to the decay vertex covariance
+        if (!std::isnan(particleProductionX(particle)) && !particle->hasExtraInfo("prodVertSxx")) {
+          vertexDistanceErr = Const::doubleNaN;
+          return lD;
+        }
         if (particle->hasExtraInfo("prodVertSxx")) prodCov[0][0] = particle->getExtraInfo("prodVertSxx");
         if (particle->hasExtraInfo("prodVertSxy")) prodCov[0][1] = particle->getExtraInfo("prodVertSxy");
         if (particle->hasExtraInfo("prodVertSxz")) prodCov[0][2] = particle->getExtraInfo("prodVertSxz");

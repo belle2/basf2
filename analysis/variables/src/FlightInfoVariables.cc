@@ -288,9 +288,19 @@ namespace Belle2 {
       double prodVtxZ = particle->getZ();
       if (particle == daughter || prodVertIsIP) {
         // accepts both prodVert[XYZ] (RAVE/KFit) and prodVertex[XYZ] (TreeFitter)
-        if (!std::isnan(particleProductionX(particle))) prodVtxX = particleProductionX(particle);
-        if (!std::isnan(particleProductionY(particle))) prodVtxY = particleProductionY(particle);
-        if (!std::isnan(particleProductionZ(particle))) prodVtxZ = particleProductionZ(particle);
+        const double pX = particleProductionX(particle);
+        const double pY = particleProductionY(particle);
+        const double pZ = particleProductionZ(particle);
+        const int nKnown = !std::isnan(pX) + !std::isnan(pY) + !std::isnan(pZ);
+        if (nKnown == 3) {
+          prodVtxX = pX;
+          prodVtxY = pY;
+          prodVtxZ = pZ;
+        } else if (nKnown > 0) {
+          // e.g. TreeFitter with originDimension=2 stores no Z: never mix with decay vertex
+          vertexDistanceErr = Const::doubleNaN;
+          return Const::doubleNaN;
+        }
       }
 
       // decay vertex

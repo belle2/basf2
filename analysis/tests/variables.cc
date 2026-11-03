@@ -5193,6 +5193,24 @@ namespace {
     EXPECT_TRUE(std::isnan(std::get<double>(var->function(newDp))));
   }
 
+  TEST_F(FlightInfoTest, vertexDistanceOfDaughterIncompleteProdVertex)
+  {
+    StoreArray<Particle> particles{};
+    // TreeFitter with originDimension=2 stores production X/Y but no Z
+    Particle DpCopy(*particles[2]);
+    DpCopy.removeExtraInfo();
+    Particle* Dp = particles.appendNew(DpCopy);
+    Dp->addExtraInfo("prodVertexX", 1.0);
+    Dp->addExtraInfo("prodVertexY", 1.0);
+
+    const Manager::Var* var = Manager::Instance().getVariable("vertexDistanceOfDaughter(1)");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(Dp))));
+    var = Manager::Instance().getVariable("vertexDistanceOfDaughterErr(1)");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(Dp))));
+  }
+
   TEST_F(FlightInfoTest, vertexDistanceOfDaughterError)
   {
     StoreArray<Particle> particles{};

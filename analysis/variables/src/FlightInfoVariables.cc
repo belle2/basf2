@@ -8,6 +8,7 @@
 
 // Own header.
 #include <analysis/variables/FlightInfoVariables.h>
+#include <analysis/variables/VertexVariables.h>
 
 // include VariableManager
 #include <analysis/VariableManager/Manager.h>
@@ -286,9 +287,10 @@ namespace Belle2 {
       double prodVtxY = particle->getY();
       double prodVtxZ = particle->getZ();
       if (particle == daughter || prodVertIsIP) {
-        if (particle->hasExtraInfo("prodVertX")) prodVtxX = particle->getExtraInfo("prodVertX");
-        if (particle->hasExtraInfo("prodVertY")) prodVtxY = particle->getExtraInfo("prodVertY");
-        if (particle->hasExtraInfo("prodVertZ")) prodVtxZ = particle->getExtraInfo("prodVertZ");
+        // accepts both prodVert[XYZ] (RAVE/KFit) and prodVertex[XYZ] (TreeFitter)
+        if (!std::isnan(particleProductionX(particle))) prodVtxX = particleProductionX(particle);
+        if (!std::isnan(particleProductionY(particle))) prodVtxY = particleProductionY(particle);
+        if (!std::isnan(particleProductionZ(particle))) prodVtxZ = particleProductionZ(particle);
       }
 
       // decay vertex
@@ -354,7 +356,7 @@ namespace Belle2 {
     double vertexDistance(const Particle* part)
     {
       double vertexDistanceError = Const::doubleNaN;
-      if (!part->hasExtraInfo("prodVertX") || !part->hasExtraInfo("prodVertY") || !part->hasExtraInfo("prodVertZ")) {
+      if (std::isnan(particleProductionX(part)) || std::isnan(particleProductionY(part)) || std::isnan(particleProductionZ(part))) {
         return Const::doubleNaN;
       }
       return getVertexDistance(part, part, vertexDistanceError);
@@ -363,7 +365,7 @@ namespace Belle2 {
     double vertexDistanceErr(const Particle* part)
     {
       double vertexDistanceError = Const::doubleNaN;
-      if (!part->hasExtraInfo("prodVertX") || !part->hasExtraInfo("prodVertY") || !part->hasExtraInfo("prodVertZ")) {
+      if (std::isnan(particleProductionX(part)) || std::isnan(particleProductionY(part)) || std::isnan(particleProductionZ(part))) {
         return Const::doubleNaN;
       }
       getVertexDistance(part, part, vertexDistanceError);
@@ -373,7 +375,7 @@ namespace Belle2 {
     double vertexDistanceSignificance(const Particle* part)
     {
       double vertexDistanceError = Const::doubleNaN;
-      if (!part->hasExtraInfo("prodVertX") || !part->hasExtraInfo("prodVertY") || !part->hasExtraInfo("prodVertZ")) {
+      if (std::isnan(particleProductionX(part)) || std::isnan(particleProductionY(part)) || std::isnan(particleProductionZ(part))) {
         return Const::doubleNaN;
       }
       return getVertexDistance(part, part, vertexDistanceError) / vertexDistanceError;

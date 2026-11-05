@@ -797,8 +797,15 @@ clone_rate - ratio of clones divided the number of tracks that are related to a 
 
         if make_hist:
             # Histogram of the quantity
-            histogram = ValidationPlot(plot_name_prefix, self.referenceFileName)
-            histogram.hist(xs, weights=weights)
+            if is_asymmetry:
+                # The entries are exactly -1 or +1, so use one bin per charge.
+                # Do not take the binning from the reference file: its range
+                # may not contain +-1 and then the histogram stays empty.
+                histogram = ValidationPlot(plot_name_prefix)
+                histogram.hist(xs, weights=weights, bins=[-1.5, 0.0, 1.5])
+            else:
+                histogram = ValidationPlot(plot_name_prefix, self.referenceFileName)
+                histogram.hist(xs, weights=weights)
 
             histogram.xlabel = quantity_name
             histogram.description = 'Not a serious plot yet.'

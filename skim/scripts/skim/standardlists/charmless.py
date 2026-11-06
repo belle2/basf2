@@ -9,7 +9,6 @@
 ##########################################################################
 
 import modularAnalysis as ma
-from vertex import kFit
 import stdPi0s
 
 
@@ -70,9 +69,8 @@ def loadStdPi0ForBToCharmless(path):
     the neutral group (avoiding ECL timing cuts) for May 2020. In addition, we require the mass to be
     :math:`105 < M < 160~{\\rm MeV}/c^2` and a massKFit to converge.
     """
-    stdPi0s.stdPi0s(listtype='eff60_May2020', path=path)
-    ma.cutAndCopyList('pi0:charmlessFit', 'pi0:eff60_May2020', 'M > 0.105 and M < 0.160', path=path)
-    kFit('pi0:charmlessFit', -1, fit_type='mass', path=path)
+    stdPi0s.stdPi0s(listtype='eff40_May2020', path=path)
+    ma.cutAndCopyList('pi0:charmlessFit', 'pi0:eff40_May2020', 'M > 0.105 and M < 0.160', path=path)
 
 
 def loadStdVeryLooseKstarPlus(path):

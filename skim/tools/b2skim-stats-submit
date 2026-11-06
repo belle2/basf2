@@ -13,7 +13,7 @@ read by ``b2skim-stats-print``.
 """
 
 import argparse
-from datetime import datetime as dt
+from datetime import datetime, UTC
 from functools import lru_cache
 from getpass import getuser
 import json
@@ -164,6 +164,12 @@ def getArgumentParser():
         ),
     )
     parser.add_argument(
+        "-q",
+        "--queue",
+        default="l",
+        help="LSF queue to be used: default l.",
+    )
+    parser.add_argument(
         "--dry-run",
         "--dry",
         action="store_true",
@@ -211,7 +217,7 @@ def write_stats_metadata(logDirectory, samples, CombinedSkimDefinitions={}):
     UserInfo = {
         "user": getuser(),
         "site": gethostname(),
-        "datetime_UTC": str(dt.utcnow()),
+        "datetime_UTC": str(datetime.now(UTC))
     }
 
     ReleaseDirectory = getenv("BELLE2_RELEASE_DIR")
@@ -279,7 +285,7 @@ def verify_combined_skims(CombinedSkimDefinitions, SkimsToRun, filename, flagged
             )
 
 
-def submit_jobs(skims, samples, nEventsPerSample, DryRun, *, CombinedSkimDefinitions={}, analysisGlobaltag=None, pidGlobaltag=None):
+def submit_jobs(skims, samples, nEventsPerSample, DryRun, Queue, *, CombinedSkimDefinitions={}, analysisGlobaltag=None, pidGlobaltag=None):
     """Submit ``bsub`` jobs for each skim and for each test sample.
 
     Warns if any of the ``bsub`` submissions returned a non-zero exit code.
@@ -333,7 +339,7 @@ def submit_jobs(skims, samples, nEventsPerSample, DryRun, *, CombinedSkimDefinit
             nTestEvents = min(nEventsPerSample, get_cached_eventN(sampleFile))
 
             bsub_arguments = [
-                "bsub", "-q", "l", "-oo", logFile, "-e", errFile, "-J", f"{skim} {sample}",
+                "bsub", "-q", Queue, "-oo", logFile, "-e", errFile, "-J", f"{skim} {sample}",
             ]
             if CombinedSkimDefinitions:
                 if args.flagged:
@@ -441,7 +447,7 @@ if __name__ == "__main__":
         elif "all" in skims:
             raise ValueError("Cannot pass both 'all' and a list of skim names.")
 
-        submit_jobs(skims, samples, args.nEventsPerSample, args.dry_run,
+        submit_jobs(skims, samples, args.nEventsPerSample, args.dry_run, args.queue,
                     analysisGlobaltag=args.analysis_globaltag,
                     pidGlobaltag=args.pid_globaltag)
     else:
@@ -454,7 +460,7 @@ if __name__ == "__main__":
             raise ValueError("Cannot pass both 'all' and a list of skim names.")
 
         verify_combined_skims(CombinedSkimDefinitions, skims, filename=args.combined[0], flagged=args.flagged)
-        submit_jobs(skims, samples, args.nEventsPerSample, args.dry_run,
+        submit_jobs(skims, samples, args.nEventsPerSample, args.dry_run, args.queue,
                     CombinedSkimDefinitions=CombinedSkimDefinitions,
                     analysisGlobaltag=args.analysis_globaltag,
                     pidGlobaltag=args.pid_globaltag)

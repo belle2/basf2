@@ -9,6 +9,7 @@
 ##########################################################################
 
 import modularAnalysis as ma
+from vertex import kFit
 import stdPi0s
 
 
@@ -71,6 +72,7 @@ def loadStdPi0ForBToCharmless(path):
     """
     stdPi0s.stdPi0s(listtype='eff40_May2020', path=path)
     ma.cutAndCopyList('pi0:charmlessFit', 'pi0:eff40_May2020', 'M > 0.105 and M < 0.160', path=path)
+    kFit('pi0:charmlessFit', -1, fit_type='mass', path=path)
 
 
 def loadStdVeryLooseKstarPlus(path):

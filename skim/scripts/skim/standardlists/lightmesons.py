@@ -9,6 +9,7 @@
 ##########################################################################
 
 import modularAnalysis as ma
+from vertex import kFit
 from stdPi0s import stdPi0s
 
 # Creates list of neutral pions for hadronic B skims following the recommendations of the neutral group
@@ -25,6 +26,7 @@ def loadStdPi0ForBToHadrons(persistent=True, path=None):
     """
     stdPi0s('eff40_May2020', path)
     ma.copyList(outputListName='pi0:bth_skim', inputListName='pi0:eff40_May2020', path=path)
+    kFit('pi0:bth_skim', 0.0, 'mass', path=path)
 
 
 def loadStdSkimHighEffTracks(particletype, path):

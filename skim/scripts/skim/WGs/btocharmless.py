@@ -64,7 +64,7 @@ class BtoPi0Pi0(BaseSkim):
         Bcuts = '5.20 < Mbc < 5.29 and abs(deltaE) < 0.5'
         BsigList = []
         ma.reconstructDecay('B0:Pi0Pi0 -> pi0:charmlessFit pi0:charmlessFit', Bcuts,
-                            candidate_limit=10,
+                            candidate_limit=1,
                             ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
                             path=path)
         BsigList.append('B0:Pi0Pi0')
@@ -105,11 +105,11 @@ class BtoPi0Eta(BaseSkim):
         Bcuts = '5.20 < Mbc < 5.29 and abs(deltaE) < 0.5'
         BsigList = []
         ma.reconstructDecay('B0:Pi0Eta -> pi0:charmlessFit eta:SkimHighEff', Bcuts,
-                            candidate_limit=10,
+                            candidate_limit=1,
                             ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
                             path=path)
         ma.reconstructDecay('B0:Pi0Etap -> pi0:charmlessFit eta\':SkimHighEff', Bcuts,
-                            candidate_limit=10,
+                            candidate_limit=1,
                             ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
                             path=path)
         BsigList.append('B0:Pi0Eta')
@@ -360,7 +360,7 @@ class BtoRhopRhom(BaseSkim):
         ma.reconstructDecay(
             'B0:Charmless_b2rr -> rho+:veryLoose rho-:veryLoose',
             Bcuts,
-            candidate_limit=10,
+            candidate_limit=1,
             ignoreIfTooManyCandidates=False,   # keep the first, discard the rest
             path=path,
         )

@@ -818,7 +818,7 @@ class B0toDstarRho_D0pi_Kpipipi_Kpipi0(BaseSkim):
         BsigList = []
         for chID, channel in enumerate(BsigChannels):
             ma.reconstructDecay("B+:B0toDstarRho" + str(chID) + " -> " + channel, Bcuts, chID,
-                                candidate_limit=10,
+                                candidate_limit=1,
                                 ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
                                 path=path, allowChargeViolation=True)
             BsigList.append("B+:B0toDstarRho" + str(chID))

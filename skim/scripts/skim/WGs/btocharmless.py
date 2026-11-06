@@ -27,12 +27,11 @@ from skim.standardlists.lightmesons import (
     loadStdSkimHighEffTracks,
     loadStdSkimHighEffEtaPrime,
     loadStdSkimHighEffEta,
-    loadStdAllEta,
+    loadStdLooseEta,
     loadStdAllOmega)
 from stdPi0s import stdPi0s
 from stdCharged import stdPi
 from stdPhotons import stdPhotons
-from vertex import kFit
 __liaison__ = "Benedikt Wach <benedikt.wach@desy.de>"
 _VALIDATION_SAMPLE = "mdst16.root"
 
@@ -64,7 +63,10 @@ class BtoPi0Pi0(BaseSkim):
     def build_lists(self, path):
         Bcuts = '5.20 < Mbc < 5.29 and abs(deltaE) < 0.5'
         BsigList = []
-        ma.reconstructDecay('B0:Pi0Pi0 -> pi0:charmlessFit pi0:charmlessFit', Bcuts, path=path)
+        ma.reconstructDecay('B0:Pi0Pi0 -> pi0:charmlessFit pi0:charmlessFit', Bcuts,
+                            candidate_limit=10,
+                            ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
+                            path=path)
         BsigList.append('B0:Pi0Pi0')
         return BsigList
 
@@ -102,8 +104,14 @@ class BtoPi0Eta(BaseSkim):
     def build_lists(self, path):
         Bcuts = '5.20 < Mbc < 5.29 and abs(deltaE) < 0.5'
         BsigList = []
-        ma.reconstructDecay('B0:Pi0Eta -> pi0:charmlessFit eta:SkimHighEff', Bcuts, path=path)
-        ma.reconstructDecay('B0:Pi0Etap -> pi0:charmlessFit eta\':SkimHighEff', Bcuts, path=path)
+        ma.reconstructDecay('B0:Pi0Eta -> pi0:charmlessFit eta:SkimHighEff', Bcuts,
+                            candidate_limit=10,
+                            ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
+                            path=path)
+        ma.reconstructDecay('B0:Pi0Etap -> pi0:charmlessFit eta\':SkimHighEff', Bcuts,
+                            candidate_limit=10,
+                            ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
+                            path=path)
         BsigList.append('B0:Pi0Eta')
         BsigList.append('B0:Pi0Etap')
         return BsigList
@@ -337,20 +345,25 @@ class BtoRhopRhom(BaseSkim):
 
     def load_standard_lists(self, path):
         loadStdVeryLooseTracks('pi', path=path)
-        stdPi0s(listtype='eff60_May2020', path=path)
+        stdPi0s(listtype='eff40_May2020', path=path)
         ma.cutAndCopyList(
             'pi0:charmlessFit',
-            'pi0:eff60_May2020',
+            'pi0:eff40_May2020',
             'M > 0.105 and M < 0.160 and daughter(0, abs(clusterTiming))<200 and daughter(1, abs(clusterTiming))<200',
             path=path)
-        kFit('pi0:charmlessFit', -1, fit_type='mass', path=path)
 
         loadStdVeryLooseRhoPlus(path=path)
 
     def build_lists(self, path):
         Bcuts = '5.20 < Mbc < 5.29 and abs(deltaE) < 0.5'
         BsigList = []
-        ma.reconstructDecay('B0:Charmless_b2rr -> rho+:veryLoose rho-:veryLoose', Bcuts, path=path)
+        ma.reconstructDecay(
+            'B0:Charmless_b2rr -> rho+:veryLoose rho-:veryLoose',
+            Bcuts,
+            candidate_limit=10,
+            ignoreIfTooManyCandidates=False,   # keep the first, discard the rest
+            path=path,
+        )
         BsigList.append('B0:Charmless_b2rr')
         path = self.skim_event_cuts("nTracks >= 2", path=path)
         return BsigList
@@ -537,16 +550,15 @@ class BtoEtaOmega(BaseSkim):
     NoisyModules = ["ParticleLoader", "RootOutput"]
 
     def load_standard_lists(self, path):
-        stdPhotons('all', path=path)
         stdPi0s("eff40_May2020", path=path)
-        stdPi('all', path=path)
-        loadStdAllEta(path=path)
+        stdPi('loose', path=path)
+        loadStdLooseEta(path=path)
         loadStdAllOmega(path=path)
 
     def build_lists(self, path):
         Bcuts = '5.20 < Mbc < 5.29 and abs(deltaE) < 0.5'
         BsigList = []
-        ma.reconstructDecay("B0:Charmless_b2omegaeta -> eta:all omega:all", Bcuts, path=path)
+        ma.reconstructDecay("B0:Charmless_b2omegaeta -> eta:loose omega:all", Bcuts, path=path)
         BsigList.append('B0:Charmless_b2omegaeta')
         return BsigList
 

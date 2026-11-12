@@ -15,7 +15,11 @@
 #include <geometry/utilities.h>
 #include <framework/gearbox/Unit.h>
 
+#include <algorithm>
+#include <array>
+#include <cstdlib>
 #include <cmath>
+#include <vector>
 #include <boost/algorithm/string.hpp>
 
 #include <G4LogicalVolume.hh>
@@ -31,6 +35,8 @@
 #include <G4UnionSolid.hh>
 #include <G4IntersectionSolid.hh>
 #include <G4SubtractionSolid.hh>
+#include <G4TessellatedSolid.hh>
+#include <G4TriangularFacet.hh>
 #include <G4UserLimits.hh>
 
 using namespace std;
@@ -59,6 +65,248 @@ namespace Belle2 {
         }
       }
       return solid;
+    }
+
+    static G4TessellatedSolid* makeEllipticalLoft(const std::string& name, const std::vector<std::array<double, 3>>& rings,
+                                                  int nPhi = 180)
+    {
+      auto* solid = new G4TessellatedSolid(name);
+      auto pt = [&](size_t k, int i) {
+        double t = 2 * M_PI * (i % nPhi) / nPhi;
+        return G4ThreeVector(rings[k][1] * cos(t), rings[k][2] * sin(t), rings[k][0]);
+      };
+      const size_t last = rings.size() - 1;
+      for (size_t k = 0; k < last; ++k) {
+        for (int i = 0; i < nPhi; ++i) {
+          solid->AddFacet(new G4TriangularFacet(pt(k, i), pt(k, i + 1), pt(k + 1, i + 1), ABSOLUTE));
+          solid->AddFacet(new G4TriangularFacet(pt(k, i), pt(k + 1, i + 1), pt(k + 1, i), ABSOLUTE));
+        }
+      }
+      const G4ThreeVector c0(0, 0, rings[0][0]), c1(0, 0, rings[last][0]);
+      for (int i = 0; i < nPhi; ++i) {
+        solid->AddFacet(new G4TriangularFacet(c0, pt(0, i + 1), pt(0, i), ABSOLUTE));
+        solid->AddFacet(new G4TriangularFacet(c1, pt(last, i), pt(last, i + 1), ABSOLUTE));
+      }
+      solid->SetSolidClosed(true);
+      return solid;
+    }
+
+    static G4TessellatedSolid* makeEllipticalShell(const std::string& name, const std::vector<std::array<double, 3>>& rings,
+                                                   double t, int nPhi = 120)
+    {
+      auto* solid = new G4TessellatedSolid(name);
+      auto pt = [&](size_t k, int i, double d) {
+        double a = 2 * M_PI * (i % nPhi) / nPhi;
+        return G4ThreeVector((rings[k][1] + d) * cos(a), (rings[k][2] + d) * sin(a), rings[k][0]);
+      };
+      const size_t last = rings.size() - 1;
+      for (size_t k = 0; k < last; ++k) {
+        for (int i = 0; i < nPhi; ++i) {
+          solid->AddFacet(new G4TriangularFacet(pt(k, i, t), pt(k, i + 1, t), pt(k + 1, i + 1, t), ABSOLUTE));
+          solid->AddFacet(new G4TriangularFacet(pt(k, i, t), pt(k + 1, i + 1, t), pt(k + 1, i, t), ABSOLUTE));
+          solid->AddFacet(new G4TriangularFacet(pt(k, i + 1, 0), pt(k, i, 0), pt(k + 1, i + 1, 0), ABSOLUTE));
+          solid->AddFacet(new G4TriangularFacet(pt(k + 1, i + 1, 0), pt(k, i, 0), pt(k + 1, i, 0), ABSOLUTE));
+        }
+      }
+      for (int i = 0; i < nPhi; ++i) {
+        solid->AddFacet(new G4TriangularFacet(pt(0, i, 0), pt(0, i + 1, 0), pt(0, i + 1, t), ABSOLUTE));
+        solid->AddFacet(new G4TriangularFacet(pt(0, i, 0), pt(0, i + 1, t), pt(0, i, t), ABSOLUTE));
+        solid->AddFacet(new G4TriangularFacet(pt(last, i + 1, 0), pt(last, i, 0), pt(last, i, t), ABSOLUTE));
+        solid->AddFacet(new G4TriangularFacet(pt(last, i + 1, 0), pt(last, i, t), pt(last, i + 1, t), ABSOLUTE));
+      }
+      solid->SetSolidClosed(true);
+      return solid;
+    }
+
+    static G4TessellatedSolid* makeBackingSolid(const std::string& name, const std::vector<std::array<double, 4>>& rings,
+                                                int nPhi = 120)
+    {
+      auto* solid = new G4TessellatedSolid(name);
+      auto in = [&](size_t k, int i) {
+        double a = 2 * M_PI * (i % nPhi) / nPhi;
+        return G4ThreeVector(rings[k][1] * cos(a), rings[k][2] * sin(a), rings[k][0]);
+      };
+      auto out = [&](size_t k, int i) {
+        double a = 2 * M_PI * (i % nPhi) / nPhi;
+        return G4ThreeVector(rings[k][3] * cos(a), rings[k][3] * sin(a), rings[k][0]);
+      };
+      const size_t last = rings.size() - 1;
+      for (size_t k = 0; k < last; ++k) {
+        for (int i = 0; i < nPhi; ++i) {
+          solid->AddFacet(new G4TriangularFacet(out(k, i), out(k, i + 1), out(k + 1, i + 1), ABSOLUTE));
+          solid->AddFacet(new G4TriangularFacet(out(k, i), out(k + 1, i + 1), out(k + 1, i), ABSOLUTE));
+          solid->AddFacet(new G4TriangularFacet(in(k, i + 1), in(k, i), in(k + 1, i + 1), ABSOLUTE));
+          solid->AddFacet(new G4TriangularFacet(in(k + 1, i + 1), in(k, i), in(k + 1, i), ABSOLUTE));
+        }
+      }
+      for (int i = 0; i < nPhi; ++i) {
+        solid->AddFacet(new G4TriangularFacet(in(0, i), in(0, i + 1), out(0, i + 1), ABSOLUTE));
+        solid->AddFacet(new G4TriangularFacet(in(0, i), out(0, i + 1), out(0, i), ABSOLUTE));
+        solid->AddFacet(new G4TriangularFacet(in(last, i + 1), in(last, i), out(last, i), ABSOLUTE));
+        solid->AddFacet(new G4TriangularFacet(in(last, i + 1), out(last, i), out(last, i + 1), ABSOLUTE));
+      }
+      solid->SetSolidClosed(true);
+      return solid;
+    }
+
+    static void placeLERSleeveBore(const std::string& name, G4LogicalVolume* sleeve, int side, double zFlatEnd, double zTaperEnd)
+    {
+      G4Material* vac = Materials::get("Vacuum");
+      auto ring = [&](double z, double H, double V) { return std::array<double, 3> {side * z, H, V}; };
+      auto ordered = [&](std::array<double, 3> r1, std::array<double, 3> r2) {
+        return side > 0 ? std::vector<std::array<double, 3>> {r1, r2} : std::vector<std::array<double, 3>> {r2, r1};
+      };
+      double hF = 10.5, vF = 15.5, dST = 60.0;
+      const char* sidesEnv = std::getenv("LER_QC1_BORE_SIDES");
+      if (!sidesEnv || std::string(sidesEnv).find(side > 0 ? 'R' : 'L') != std::string::npos) {
+        if (const char* e = std::getenv("LER_QC1_BORE_HF")) hF = atof(e);
+        if (const char* e = std::getenv("LER_QC1_BORE_VF")) vF = atof(e);
+        if (const char* e = std::getenv("LER_QC1_BORE_DST")) dST = atof(e);
+      }
+      if (hF != 10.5 || vF != 15.5 || dST != 60.0)
+        B2WARNING("GeoCryostatCreator: " << name << " LER QC1 bore " << hF << " x " << vF << " mm, H-taper start moved by "
+                  << dST << " mm towards the IP");
+      G4VSolid* ipTaper = makeEllipticalLoft("geo_elp_" + name + "_ipTaper", ordered(ring(334.26, 8.0, 8.0), ring(642.0, hF, vF)), 120);
+      const char* stepEnv = std::getenv("LER_QC1_HSTEP");
+      const bool hStep = stepEnv && std::string(stepEnv) == "1";
+      const double zHFlatEnd = zFlatEnd - dST;
+      const double zFlat = hStep ? zTaperEnd : zHFlatEnd;
+      G4VSolid* flat = new G4EllipticalTube("geo_elp_" + name + "_flat", hF, vF, (zFlat - 642.0) / 2.);
+      std::vector<std::pair<G4VSolid*, double>> parts = {{ipTaper, 0.0}, {flat, side* (zFlat + 642.0) / 2.}};
+      if (hStep) {
+        B2WARNING("GeoCryostatCreator: LER_QC1_HSTEP=1 -> " << name << " outer H-taper replaced by a step at |z|=" << zTaperEnd << " mm");
+      } else {
+        const char* q2Env = std::getenv("LER_Q2_TAPER");
+        const bool clean = side > 0 && q2Env && atof(q2Env) == -1.0 &&
+                           (!sidesEnv || std::string(sidesEnv).find('R') != std::string::npos);
+        std::vector<std::array<double, 3>> rings = {ring(zHFlatEnd, hF, vF)};
+        if (clean) {
+          auto hLine = [&](double z) { return hF + (22.4 - hF) * (z - zHFlatEnd) / (1262.0 - zHFlatEnd); };
+          auto vProf = [&](double z) { return z <= zFlatEnd ? vF : vF + (15.0 - vF) * (z - zFlatEnd) / (zTaperEnd - zFlatEnd); };
+          std::vector<double> zs = {zFlatEnd, zTaperEnd};
+          const double knots[3] = {zHFlatEnd, zFlatEnd, zTaperEnd};
+          for (int k = 0; k < 2; ++k) {
+            const double a = knots[k], b = knots[k + 1], fa = hLine(a) - vProf(a), fb = hLine(b) - vProf(b);
+            if (b > a && fa < 0 && fb > 0) zs.push_back(a + (b - a) * (-fa) / (fb - fa));
+          }
+          std::sort(zs.begin(), zs.end());
+          for (double z : zs)
+            if (z > zHFlatEnd) rings.push_back(ring(z, hLine(z), std::max(vProf(z), hLine(z))));
+          B2WARNING("GeoCryostatCreator: " << name << " clean taper (LER_Q2_TAPER=-1): H " << hF << " -> 22.4 mm from |z|="
+                    << zHFlatEnd << " to 1262 mm, " << hLine(zTaperEnd) << " mm round at |z|=" << zTaperEnd << " mm");
+        } else {
+          if (dST > 0.0)
+            rings.push_back(ring(zFlatEnd, hF + (15.0 - hF) * (zFlatEnd - zHFlatEnd) / (zTaperEnd - zHFlatEnd), vF));
+          rings.push_back(ring(zTaperEnd, 15.0, 15.0));
+        }
+        if (side < 0) std::reverse(rings.begin(), rings.end());
+        parts.push_back({makeEllipticalLoft("geo_elp_" + name + "_outTaper", rings, 120), 0.0});
+      }
+      for (const auto& [solid, zc] : parts) {
+        auto* logi = new G4LogicalVolume(solid, vac, "logi_" + solid->GetName());
+        new G4PVPlacement(0, G4ThreeVector(0, 0, zc), logi, "phys_" + solid->GetName(), sleeve, false, 0);
+      }
+
+      std::vector<std::array<double, 3>> bore = {{334.26, 8.0, 8.0}, {642.0, hF, vF}, {zHFlatEnd, hF, vF}};
+      if (dST > 0.0) bore.push_back({zFlatEnd, hF + (15.0 - hF) * (zFlatEnd - zHFlatEnd) / (zTaperEnd - zHFlatEnd), vF});
+      bore.push_back({zTaperEnd, 15.0, 15.0});
+      const char* surfEnv = std::getenv("LER_QC1_SURF_T");
+      if (side > 0 && surfEnv && atof(surfEnv) > 0.0 && !hStep) {
+        const double tS = atof(surfEnv), gapFlat = 2e-3,
+                     gapTaper = 40e-3;
+        const char* z0Env = std::getenv("LER_QC1_SURF_Z0");
+        const char* z1Env = std::getenv("LER_QC1_SURF_Z1");
+        const double z0 = z0Env ? atof(z0Env) : 642.0, z1 = z1Env ? atof(z1Env) : zTaperEnd - 1e-3;
+        const char* smEnv = std::getenv("LER_QC1_SURF_MAT");
+        std::vector<double> zs = {z0, z1};
+        for (const auto& b : bore) if (b[0] > z0 && b[0] < z1) zs.push_back(b[0]);
+        if (zHFlatEnd + 0.5 > z0 && zHFlatEnd + 0.5 < z1) zs.push_back(zHFlatEnd + 0.5);
+        std::sort(zs.begin(), zs.end());
+        std::vector<std::array<double, 3>> rings;
+        for (double z : zs) {
+          std::array<double, 3> b = bore.back();
+          for (size_t k = 0; k + 1 < bore.size(); ++k)
+            if (z >= bore[k][0] && z <= bore[k + 1][0]) {
+              const double f = (z - bore[k][0]) / (bore[k + 1][0] - bore[k][0]);
+              b = {z, bore[k][1] + f* (bore[k + 1][1] - bore[k][1]), bore[k][2] + f* (bore[k + 1][2] - bore[k][2])};
+              break;
+            }
+          const double gap = z > zHFlatEnd ? gapTaper : gapFlat;
+          rings.push_back({z, b[1] + gap, b[2] + gap});
+        }
+        auto* surf = makeEllipticalShell("geo_elp_" + name + "_surf", rings, tS, 360);
+        auto* logi = new G4LogicalVolume(surf, Materials::get(smEnv && *smEnv ? smEnv : "W"), "logi_geo_elp_" + name + "_surf");
+        new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi, "phys_geo_elp_" + name + "_surf", sleeve, false, 0);
+        B2WARNING("GeoCryostatCreator: " << name << " inner " << tS << " mm of the wall in " << logi->GetMaterial()->GetName()
+                  << ", |z| = " << z0 << " - " << z1 << " mm");
+      }
+
+      const char* backEnv = std::getenv("LER_QC1_BACK_SKIN");
+      const char* backSidesEnv = std::getenv("LER_QC1_BACK_SIDES");
+      const bool backHere = side > 0 || (backSidesEnv && std::string(backSidesEnv).find('L') != std::string::npos);
+      if (backHere && backEnv && atof(backEnv) > 0.0 && !hStep) {
+        const double skin = atof(backEnv), gap = 5e-3;
+        const char* z0Env = std::getenv("LER_QC1_BACK_Z0");
+        const double z0 = z0Env ? atof(z0Env) : 642.0;
+        const char* bmEnv = std::getenv("LER_QC1_BACK_MAT");
+        const std::vector<std::array<double, 2>> outer = {{395.8, 12.5}, {457.0, 13.99}, {518.0, 15.48}, {579.0, 16.96}, {642.0, 18.5},
+          {1082.0, 18.5}, {1115.0, 18.32}, {1148.5, 18.13}, {1172.0, 18.0}
+        };
+        std::vector<double> zs = {z0, zTaperEnd - gap};
+        for (const auto& b : bore) if (b[0] > z0 && b[0] < zTaperEnd - gap) zs.push_back(b[0]);
+        for (const auto& o : outer) if (o[0] > z0 && o[0] < zTaperEnd - gap) zs.push_back(o[0]);
+        std::sort(zs.begin(), zs.end());
+        zs.erase(std::unique(zs.begin(), zs.end()), zs.end());
+        std::vector<std::array<double, 4>> rings;
+        for (double z : zs) {
+          std::array<double, 3> b = bore.back();
+          for (size_t k = 0; k + 1 < bore.size(); ++k)
+            if (z >= bore[k][0] && z <= bore[k + 1][0]) {
+              const double f = (bore[k + 1][0] > bore[k][0]) ? (z - bore[k][0]) / (bore[k + 1][0] - bore[k][0]) : 0.0;
+              b = {z, bore[k][1] + f* (bore[k + 1][1] - bore[k][1]), bore[k][2] + f* (bore[k + 1][2] - bore[k][2])};
+              break;
+            }
+          double R = outer.back()[1];
+          for (size_t k = 0; k + 1 < outer.size(); ++k)
+            if (z >= outer[k][0] && z <= outer[k + 1][0]) {
+              R = outer[k][1] + (outer[k + 1][1] - outer[k][1]) * (z - outer[k][0]) / (outer[k + 1][0] - outer[k][0]);
+              break;
+            }
+          if (b[1] + skin >= R - gap
+              || b[2] + skin >= R - gap) B2FATAL("LER_QC1_BACK_SKIN " << skin << " mm leaves no room at |z|=" << z << " mm");
+          rings.push_back({z, b[1] + skin, b[2] + skin, R - gap});
+        }
+        if (side < 0) {
+          std::reverse(rings.begin(), rings.end());
+          for (auto& r : rings) r[0] = -r[0];
+        }
+        auto* backing = makeBackingSolid("geo_elp_" + name + "_back", rings);
+        auto* logi = new G4LogicalVolume(backing, Materials::get(bmEnv && *bmEnv ? bmEnv : "W"), "logi_geo_elp_" + name + "_back");
+        new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi, "phys_geo_elp_" + name + "_back", sleeve, false, 0);
+        B2WARNING("GeoCryostatCreator: " << name << " steel skin " << skin << " mm + " << logi->GetMaterial()->GetName()
+                  << " backing behind the QC1 bore, |z| = " << z0 << " - " << zTaperEnd << " mm");
+      }
+
+      const char* linerEnv = std::getenv("LER_QC1_W_LINER");
+      const double tLiner = linerEnv ? atof(linerEnv) : 0.0;
+      if (tLiner > 0.0 && !hStep) {
+        const char* regEnv = std::getenv("LER_QC1_W_REGION");
+        const std::string region = regEnv ? regEnv : "taper";
+        const char* linMatEnv = std::getenv("LER_QC1_W_MAT");
+        G4Material* linerMat = Materials::get(linMatEnv && *linMatEnv ? linMatEnv : "W");
+        std::vector<std::array<double, 3>> rings;
+        if (region == "taper") rings = {ring(zFlatEnd, 10.5, 15.5), ring(zTaperEnd, 15.0, 15.0)};
+        else if (region == "flat") rings = {ring(642.0, 10.5, 15.5), ring(zFlatEnd, 10.5, 15.5)};
+        else if (region == "all") rings = {ring(642.0, 10.5, 15.5), ring(zFlatEnd, 10.5, 15.5), ring(zTaperEnd, 15.0, 15.0)};
+        else if (region == "iptaper") rings = {ring(334.26, 8.0, 8.0), ring(642.0, 10.5, 15.5)};
+        else B2FATAL("LER_QC1_W_REGION must be taper|flat|all|iptaper, got " << region);
+        if (side < 0) std::reverse(rings.begin(), rings.end());
+        auto* shell = makeEllipticalShell("geo_elp_" + name + "_wliner", rings, tLiner);
+        auto* logi = new G4LogicalVolume(shell, linerMat, "logi_geo_elp_" + name + "_wliner");
+        new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi, "phys_geo_elp_" + name + "_wliner", sleeve, false, 0);
+        B2WARNING("GeoCryostatCreator: " << name << " bore lined with " << tLiner << " mm of "
+                  << logi->GetMaterial()->GetName() << " over region '" << region << "'");
+      }
     }
 
     //-----------------------------------------------------------------
@@ -932,6 +1180,13 @@ namespace Belle2 {
 
         // define logical volume
         string strMat_polycone = m_config.getParameterStr(prep + "Material");
+        if ((name == "B2Ta" || name == "E2Ta")) {
+          const char* matEnv = std::getenv("LER_QC1_SLEEVE_MAT");
+          if (matEnv && *matEnv) {
+            strMat_polycone = matEnv;
+            B2WARNING("GeoCryostatCreator: " << name << " material overridden to " << strMat_polycone);
+          }
+        }
         G4Material* mat_polycone = Materials::get(strMat_polycone);
         string logi_polycone_name = "logi_" + name + "_name";
         polycone.logi =  new G4LogicalVolume(polycone.geo, mat_polycone, logi_polycone_name);
@@ -1037,32 +1292,18 @@ namespace Belle2 {
       //G4LogicalVolume* logi_rvcL = new G4LogicalVolume(geo_rvcL, Materials::get("SUS316L"), "logi_rvcL_name");
       //new G4PVPlacement(0, G4ThreeVector(0, 0, (-620 - 560) / 2.), logi_rvcL, "phys_rvcL_name", &topVolume, false, 0);
 
-      // Added 10 Nov 2018
-      // Elliptical inner surface around QC1LE
       G4EllipticalTube* geo_elp_QC1LEx = new G4EllipticalTube("geo_elp_QC1LEx", 10.5, 13.5, (-300 - (-1225)) / 2.); //in mm
       G4IntersectionSolid* geo_elp_QC1LE = new G4IntersectionSolid("geo_elp_QC1LE", elements["D2Ta"].geo, geo_elp_QC1LEx,
           G4Translate3D(0, 0, (-300 - 1225) / 2.));
       G4LogicalVolume* logi_elp_QC1LE = new G4LogicalVolume(geo_elp_QC1LE, Materials::get("Vacuum"), "logi_elp_QC1LE_name");
       new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi_elp_QC1LE, "phys_elp_QC1LE_name", elements["D2Ta"].logi, false, 0);
-      // Elliptical inner surface around QC1LP
-      G4EllipticalTube* geo_elp_QC1LPx = new G4EllipticalTube("geo_elp_QC1LPx", 8.5, 8.5, (-300 - (-1225)) / 2.); //in mm
-      G4IntersectionSolid* geo_elp_QC1LP = new G4IntersectionSolid("geo_elp_QC1LP", elements["E2Ta"].geo, geo_elp_QC1LPx,
-          G4Translate3D(0, 0, (-300 - 1225) / 2.));
-      G4LogicalVolume* logi_elp_QC1LP = new G4LogicalVolume(geo_elp_QC1LP, Materials::get("Vacuum"), "logi_elp_QC1LP_name");
-      new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi_elp_QC1LP, "phys_elp_QC1LP_name", elements["E2Ta"].logi, false, 0);
-      // Elliptical inner surface around QC1RE
-      G4EllipticalTube* geo_elp_QC1REx = new G4EllipticalTube("geo_elp_QC1REx", 8.0, 8.0, (1225 - 300) / 2.); //in mm
+      placeLERSleeveBore("QC1LP", elements["E2Ta"].logi, -1, 1081.85, 1171.85);
+      G4EllipticalTube* geo_elp_QC1REx = new G4EllipticalTube("geo_elp_QC1REx", 10.5, 13.5, (1225 - 300) / 2.);
       G4IntersectionSolid* geo_elp_QC1RE = new G4IntersectionSolid("geo_elp_QC1RE", elements["A2Ta"].geo, geo_elp_QC1REx,
           G4Translate3D(0, 0, (1225 + 300) / 2.));
       G4LogicalVolume* logi_elp_QC1RE = new G4LogicalVolume(geo_elp_QC1RE, Materials::get("Vacuum"), "logi_elp_QC1RE_name");
       new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi_elp_QC1RE, "phys_elp_QC1RE_name", elements["A2Ta"].logi, false, 0);
-      // Elliptical inner surface around QC1RP
-      G4EllipticalTube* geo_elp_QC1RPx = new G4EllipticalTube("geo_elp_QC1RPx", 8.5, 8.5, (1225 - 300) / 2.); //in mm
-      G4IntersectionSolid* geo_elp_QC1RP = new G4IntersectionSolid("geo_elp_QC1RP", elements["B2Ta"].geo, geo_elp_QC1RPx,
-          G4Translate3D(0, 0, (1225 + 300) / 2.));
-      G4LogicalVolume* logi_elp_QC1RP = new G4LogicalVolume(geo_elp_QC1RP, Materials::get("Vacuum"), "logi_elp_QC1RP_name");
-      new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi_elp_QC1RP, "phys_elp_QC1RP_name", elements["B2Ta"].logi, false, 0);
-
+      placeLERSleeveBore("QC1RP", elements["B2Ta"].logi, +1, 1082.0, 1172.0);
 
       //---------------------------
       // for dose simulation

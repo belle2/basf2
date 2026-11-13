@@ -811,7 +811,7 @@ Decay B0
 
 0.000052310   anti-D0  K0                                  PHSP; #[BF update - PG 09/2020]
 0.000036000   anti-D*0  K0                                 PHSP;
-0.002718500   D*0  pi+  pi+  pi-  pi-                      PHSP; #[BF update - PG 09/2020]
+0.002718500   anti-D*0  pi+  pi+  pi-  pi-                 PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 0.000170000   K0  D0  anti-D0  pi0                         PHSP;
 
 0.000103560   anti-D0  p+  anti-p-                         PHSP; #[BF update - PG 09/2020]
@@ -1007,7 +1007,7 @@ Decay B0
 0.000003140   p+  anti-Lambda0  pi-                        PHSP;
 0.000004760   anti-Lambda0  Lambda0  K0                    PHSP; #[BF update - PG 09/2020]
 0.000002460   anti-Lambda0  Lambda0  K*0                   PHSP; #[BF update - PG 09/2020]
-0.000010010   anti-Lambda0  Lambda0  D0                    PHSP; #[BF update - PG 09/2020]
+0.000010010   anti-Lambda0  Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'
@@ -2621,7 +2621,7 @@ Decay anti-B0
 
 0.000052310   D0  anti-K0                                  PHSP; #[BF update - PG 09/2020]
 0.000036000   D*0  anti-K0                                 PHSP;
-0.002718500   anti-D*0  pi-  pi-  pi+  pi+                 PHSP; #[BF update - PG 09/2020]
+0.002718500   D*0  pi-  pi-  pi+  pi+                      PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 0.000170000   anti-K0  anti-D0  D0  pi0                    PHSP;
 
 0.000103560   D0  anti-p-  p+                              PHSP; #[BF update - PG 09/2020]
@@ -2817,7 +2817,7 @@ Decay anti-B0
 0.000003140   anti-p-  Lambda0  pi+                        PHSP;
 0.000004760   Lambda0  anti-Lambda0  anti-K0               PHSP; #[BF update - PG 09/2020]
 0.000002460   Lambda0  anti-Lambda0  anti-K*0              PHSP; #[BF update - PG 09/2020]
-0.000010010   Lambda0  anti-Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020]
+0.000010010   Lambda0  anti-Lambda0  D0                    PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body by John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'
@@ -5895,9 +5895,9 @@ Decay B-
 0.000900000   D*0  D_s0*-                                  SVS;  #[BF update - VG 2025] Based on PDG 2025, D_s0*- == D_s0-
 0.003091320   D_s1-  D0                                    SVS;  #[BF update - PG 09/2020]
 0.011960470   D*0  D_s1-                                   SVV_HELAMP 0.4904 0.0 0.7204 0.0 0.4904 0.0;  #[BF update - PG 09/2020]
-0.000550000   D0  K-  anti-K0                              PHSP;
-0.000525000   D0  K-  anti-K*0                             PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D0 a_1- component, BR(R+NR)=0.00075]
-0.000590000   D*0  K-  anti-K*0                            PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D*0 a_1- component, BR(R+NR)=0.00153]
+0.000550000   D0  K-  K0                                   PHSP; #[K flavour fix 11/2026]
+0.000525000   D0  K-  K*0                                  PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D0 a_1- component, BR(R+NR)=0.00075, K flavour fix 11/2026]
+0.000590000   D*0  K-  K*0                                 PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D*0 a_1- component, BR(R+NR)=0.00153, K flavour fix 11/2026]
 0.000450000   D0  D'_s1-                                   PHSP;
 0.000940000   D*0  D'_s1-                                  PHSP;
 

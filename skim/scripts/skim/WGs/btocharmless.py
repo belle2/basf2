@@ -552,6 +552,7 @@ class BtoEtaOmega(BaseSkim):
     def load_standard_lists(self, path):
         stdPi0s("eff40_May2020", path=path)
         stdPi('loose', path=path)
+        stdPhotons('loose', path=path)
         loadStdLooseEta(path=path)
         loadStdAllOmega(path=path)
 

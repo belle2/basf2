@@ -264,8 +264,6 @@ def loadD0_Kspipipi0(path):
     @param path     modules are added to this path
     """
     ma.reconstructDecay('D0:Kspipipi0 -> K_S0:merged pi+:GoodTrack pi-:GoodTrack pi0:bth_skim', '1.8 < M < 1.9',
-                        candidate_limit=100,
-                        ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
                         path=path)
     return ['D0:Kspipipi0']
 
@@ -404,8 +402,6 @@ def loadStdDstar0_D0pi0_Kpipipi(path=None):
     @param path     modules are added to this path
     """
     ma.reconstructDecay(decayString='D*0:D0_Kpipipi -> D0:Kpipipi pi0:bth_skim', cut='massDifference(0) < 0.16', dmID=2,
-                        candidate_limit=100,
-                        ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
                         path=path)
     return ['D*0:D0_Kpipipi']
 
@@ -418,8 +414,6 @@ def loadStdDstar0_D0pi0_Kpipi0(path=None):
     @param path     modules are added to this path
     """
     ma.reconstructDecay(decayString='D*0:D0_Kpipi0 -> D0:Kpipi0 pi0:bth_skim', cut='massDifference(0) < 0.16', dmID=3,
-                        candidate_limit=100,
-                        ignoreIfTooManyCandidates=False,   # keep the first candidate, discard the rest
                         path=path)
     return ['D*0:D0_Kpipi0']
 

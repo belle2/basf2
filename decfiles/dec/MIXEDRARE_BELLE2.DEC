@@ -204,7 +204,7 @@ Decay B0Rare
 0.000003140   p+  anti-Lambda0  pi-                        PHSP;
 0.000004760   anti-Lambda0  Lambda0  K0                    PHSP; #[BF update - PG 09/2020]
 0.000002460   anti-Lambda0  Lambda0  K*0                   PHSP; #[BF update - PG 09/2020]
-0.000010010   anti-Lambda0  Lambda0  D0                    PHSP; #[BF update - PG 09/2020]
+0.000010010   anti-Lambda0  Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'
@@ -1515,7 +1515,7 @@ Decay anti-B0Rare
 0.000003140   anti-p-  Lambda0  pi+                        PHSP;
 0.000004760   Lambda0  anti-Lambda0  anti-K0               PHSP; #[BF update - PG 09/2020]
 0.000002460   Lambda0  anti-Lambda0  anti-K*0              PHSP; #[BF update - PG 09/2020]
-0.000010010   Lambda0  anti-Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020]
+0.000010010   Lambda0  anti-Lambda0  D0                    PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body by John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'

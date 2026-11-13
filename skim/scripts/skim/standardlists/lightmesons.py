@@ -309,8 +309,7 @@ def loadStdAllOmega(persistent=True, path=None):
         dmID=1,
         writeOut=persistent,
         path=path,
-        candidate_limit=100,
-        ignoreIfTooManyCandidates=False)
+        )
     return 'omega:all'
 
 
@@ -327,9 +326,7 @@ def loadStdSkimHighEffOmega(persistent=True, path=None):
         cut='0.73 < M < 0.83',
         dmID=1,
         writeOut=persistent,
-        path=path,
-        candiadte_limit=100,
-        ignoreIfTooManyCandidates=False)
+        path=path,)
     return 'omega:SkimHighEff'
 
 
@@ -450,8 +447,6 @@ def loadStdSkimHighEffEtaPrime(persistent=True, path=None):
         cut='0.8 < M < 1.1',
         dmID=2,
         writeOut=persistent,
-        candidate_limit=100,
-        ignoreIfTooManyCandidates=False,   # discard the rest
         path=path)
     ma.copyLists('eta\':SkimHighEff', ['eta\':SkimHighEff1', 'eta\':SkimHighEff2'], persistent, path)
     return 'eta\':SkimHighEff'

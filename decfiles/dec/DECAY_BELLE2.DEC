@@ -4356,7 +4356,6 @@ Decay B+
 0.000450000   anti-D0  D'_s1+                              PHSP;
 0.000940000   anti-D*0  D'_s1+                             PHSP;
 
-0.001500000   anti-D*0  K+  K*0                            PHSP;
 0.005700000   anti-D*0  pi+  pi+  pi+  pi-  pi-            PHSP;
 0.002560000   D*-  pi+  pi+  pi+  pi-                      PHSP; #[BF update - PG 09/2020]
 0.000180230   D_s-  pi+  K+                                PHSP; #[BF update - PG 09/2020]
@@ -5901,7 +5900,6 @@ Decay B-
 0.000450000   D0  D'_s1-                                   PHSP;
 0.000940000   D*0  D'_s1-                                  PHSP;
 
-0.001500000   D*0  K-  K*0                                 PHSP;
 0.005700000   D*0  pi-  pi-  pi-  pi+  pi+                 PHSP;
 0.002560000   D*+  pi-  pi-  pi-  pi+                      PHSP; #[BF update - PG 09/2020]
 0.000180230   D_s+  pi-  K-                                PHSP; #[BF update - PG 09/2020]

@@ -486,8 +486,6 @@ void RestOfEvent::printIndices(const std::string& maskName, bool unpackComposite
 Particle* RestOfEvent::convertToParticle(const std::string& maskName, int pdgCode, bool isSelfConjugated)
 {
   StoreArray<Particle> particles;
-
-  if (maskName.empty()) B2FATAL("No '" << maskName << "' mask defined in current ROE!");
   const std::set<int>& source = getSourceIndices(maskName);
 
   int particlePDG = (pdgCode == 0) ? getPDGCode() : pdgCode;

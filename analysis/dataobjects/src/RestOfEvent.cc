@@ -51,54 +51,6 @@ const std::set<int>& RestOfEvent::getSourceIndices(const std::string& maskName) 
   return empty;
 }
 
-unsigned int RestOfEvent::getNParticles(const std::string& maskName, bool unpackComposite) const
-{
-  if (m_particleIndices.size() == 0) return 0;
-
-  const std::set<int>& source = getSourceIndices(maskName);
-  if (!unpackComposite) return source.size();
-
-  StoreArray<Particle> allParticles;
-  unsigned int count = 0;
-  for (const int index : source) {
-    const Particle* particle = allParticles[index];
-    if (particle->getParticleSource() == Particle::EParticleSourceObject::c_Composite or
-        particle->getParticleSource() == Particle::EParticleSourceObject::c_V0)
-      count += particle->getFinalStateDaughters().size();
-    else
-      ++count;
-  }
-  return count;
-}
-
-const Particle* RestOfEvent::getParticle(unsigned int n, const std::string& maskName, bool unpackComposite) const
-{
-  if (m_particleIndices.size() == 0) {
-    B2DEBUG(10, "ROE contains no particles, masks are empty too");
-    return nullptr;
-  }
-
-  const std::set<int>& source = getSourceIndices(maskName);
-  StoreArray<Particle> allParticles;
-
-  unsigned int position = 0;
-  for (const int index : source) {
-    const Particle* particle = allParticles[index];
-    if (unpackComposite && (particle->getParticleSource() == Particle::EParticleSourceObject::c_Composite or
-                            particle->getParticleSource() == Particle::EParticleSourceObject::c_V0)) {
-      auto fsdaughters = particle->getFinalStateDaughters();
-      for (auto* daughter : fsdaughters) {
-        if (position == n) return daughter;
-        ++position;
-      }
-      continue;
-    }
-    if (position == n) return particle;
-    ++position;
-  }
-  return nullptr;
-}
-
 std::vector<const Particle*> RestOfEvent::getParticles(const std::string& maskName, bool unpackComposite) const
 {
   std::vector<const Particle*> result;
@@ -123,6 +75,18 @@ std::vector<const Particle*> RestOfEvent::getParticles(const std::string& maskNa
     result.push_back(particle);
   }
   return result;
+}
+
+unsigned int RestOfEvent::getNParticles(const std::string& maskName, bool unpackComposite) const
+{
+  return getParticles(maskName, unpackComposite).size();
+}
+
+const Particle* RestOfEvent::getParticle(unsigned int n, const std::string& maskName, bool unpackComposite) const
+{
+  auto particles = getParticles(maskName, unpackComposite);
+  if (n >= particles.size()) return nullptr;
+  return particles[n];
 }
 
 std::vector<const Particle*> RestOfEvent::getPhotons(const std::string& maskName, bool unpackComposite) const

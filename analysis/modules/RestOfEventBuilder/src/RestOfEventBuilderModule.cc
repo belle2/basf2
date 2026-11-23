@@ -74,7 +74,8 @@ void RestOfEventBuilderModule::terminate()
 {
   if (m_nSkipped > 0) {
     B2INFO(m_nSkipped << " particles in " << m_particleListName
-           << " already had a ROE from a previous RestOfEventBuilder call. They keep that ROE and the settings of this call are not applied to them.");
+           << " already had a ROE from a previous RestOfEventBuilder call. They keep that ROE and the settings of this call are not applied to them."
+           << " To build independent ROEs, use distinct Particle objects (e.g. a separate fillParticleList).");
   }
 }
 

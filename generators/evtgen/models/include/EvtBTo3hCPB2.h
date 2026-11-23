@@ -130,31 +130,28 @@ private:
   EvtComplex m_Nat_S3; /**< B0bar coefficient of rho-. */
   EvtComplex m_Nat_S4; /**< B0bar coefficient of rho+. */
   EvtComplex m_Nat_S5; /**< Twice the B0bar coefficient of rho0 (compute3pi multiplies by 0.5). */
-  //double m_betaCP = 0.362;
-  //double m_MA2 = 27.927981186;
-  double m_MB2 = 27.929242450; /**< m_B^2 + m_pi+^2 + m_pi-^2 + m_pi0^2, the sum of the three Dalitz invariants [GeV^2]. */
-  //double m_MC2 = 28.153482608;
+  double m_MB2 =
+    27.929242450; /**< m_B^2 + m_pi+^2 + m_pi-^2 + m_pi0^2, the sum of the three Dalitz invariants [GeV^2] (calculated from other masses in the code) */
   double m_pi = M_PI; /**< pi. */
   // rho lineshape parameters; defaults match the previous hardcoded
   // Gounaris-Sakurai values and are overridden by the dec file (see
   // setConstants(const EvtBTo3hCPpars&)).
-  double m_Mass_rho = 0.7757;     /**< rho(770) mass [GeV], shared by rho+, rho- and rho0. */
-  double m_Gam_rho = 0.1508;      /**< rho(770) width [GeV], shared by rho+, rho- and rho0. */
-  double m_Mass_rhoP = 1.448;     /**< rho(1450) mass [GeV]. */
-  double m_Gam_rhoP = 0.503;      /**< rho(1450) width [GeV]. */
-  double m_Mass_rhoPP = 1.757;    /**< rho(1700) mass [GeV]. */
-  double m_Gam_rhoPP = 0.237;     /**< rho(1700) width [GeV]. */
-  double m_beta_rho = -0.161;     /**< rho(1450) admixture coefficient in EvtCRhoF_W. */
-  double m_gamma_rho = 0.076;     /**< rho(1700) admixture coefficient in EvtCRhoF_W. */
+  double m_Mass_rho =
+    0.7757;     /**< rho(770) mass [GeV], shared by rho+, rho- and rho0 (value taken from the decay file, the default value is given here) */
+  double m_Gam_rho =
+    0.1508;      /**< rho(770) width [GeV], shared by rho+, rho- and rho0 (value taken from the decay file, the default value is given here) */
+  double m_Mass_rhoP = 1.448;     /**< rho(1450) mass [GeV] (value taken from the decay file, the default value is given here) */
+  double m_Gam_rhoP = 0.503;      /**< rho(1450) width [GeV] (value taken from the decay file, the default value is given here) */
+  double m_Mass_rhoPP = 1.757;    /**< rho(1700) mass [GeV] (value taken from the decay file, the default value is given here) */
+  double m_Gam_rhoPP = 0.237;     /**< rho(1700) width [GeV] (value taken from the decay file, the default value is given here) */
+  double m_beta_rho =
+    -0.161;     /**< rho(1450) admixture coefficient in EvtCRhoF_W (value taken from the decay file, the default value is given here) */
+  double m_gamma_rho =
+    0.076;     /**< rho(1700) admixture coefficient in EvtCRhoF_W (value taken from the decay file, the default value is given here) */
   double m_M_B = 5.2794;          /**< B0 mass [GeV] (set from EvtPDL in Evt3pi). */
   double m_M_pip = 0.13957;       /**< pi+ mass [GeV] (set from EvtPDL in Evt3pi). */
   double m_M_pim = 0.13957;       /**< pi- mass [GeV] (set from EvtPDL in Evt3pi). */
   double m_M_pi0 = 0.134976;      /**< pi0 mass [GeV] (set from EvtPDL in Evt3pi). */
-  //double m_M_Kp = 0.49368;
-  //double m_Mass_Kstarp = 0.8916;
-  //double m_Mass_Kstar0 = 0.8961;
-  //double m_Gam_Kstarp = 0.0498;
-  //double m_Gam_Kstar0 = 0.0505;
 
   double m_rotMatrix[3][3]; /**< Current random rotation matrix (see rotation()). */
   double m_factor_max = 1; /**< Amplitude normalisation from the initProbMax scan, 1/sqrt(4 F_max). */

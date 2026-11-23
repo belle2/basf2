@@ -574,14 +574,14 @@ EvtComplex EvtBTo3hCPB2::EvtRBW(double s, double Am2, double Gam, double Am2Min)
 EvtComplex EvtBTo3hCPB2::EvtcBW_KS(double s, double Am2, double Gam)
 {
   EvtComplex result(0, 0);
-  const double AmPi2 = square(0.13956995);
+  const double AmPi2 = square(m_M_pip);
   return EvtRBW(s, Am2, Gam, 4. * AmPi2);
 }
 
 EvtComplex EvtBTo3hCPB2::EvtcBW_GS(double s, double Am2, double Gam)
 {
   EvtComplex result(0, 0);
-  const double AmPi2 = square(0.13956995);
+  const double AmPi2 = square(m_M_pip);
 
   if (s < 4. * AmPi2) {
     return result;
@@ -605,7 +605,7 @@ EvtComplex EvtBTo3hCPB2::EvtcBW_GS(double s, double Am2, double Gam)
 
 double EvtBTo3hCPB2::d(double AmRho2)
 {
-  const double AmPi = 0.13956995;
+  const double AmPi = m_M_pip;
   const double AmPi2 = square(AmPi);
   double AmRho = sqrt(AmRho2);
   double k_AmRho2 = k(AmRho2);
@@ -618,7 +618,7 @@ double EvtBTo3hCPB2::d(double AmRho2)
 
 double EvtBTo3hCPB2::k(double s)
 {
-  const double AmPi2 = square(0.13956995);
+  const double AmPi2 = square(m_M_pip);
   return 0.5 * sqrt(s - 4. * AmPi2);
 }
 
@@ -634,7 +634,7 @@ double EvtBTo3hCPB2::Evtfs(double s, double AmRho2, double GamRho)
 
 double EvtBTo3hCPB2::h(double s)
 {
-  const double AmPi = 0.13956995;
+  const double AmPi = m_M_pip;
   double sqrts = sqrt(s);
   double k_s = k(s);
   return 2. / m_pi * (k_s / sqrts) *

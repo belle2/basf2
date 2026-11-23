@@ -47,65 +47,6 @@
  * is duplicated and how to simplify it).
  */
 
-void EvtBTo3hCPB2::setConstants(double balpha, double bbeta)
-{
-  m_alphaCP = balpha;
-  double calpha = cos(m_alphaCP);
-  double salpha = sin(m_alphaCP);
-
-  m_MB2 = square(m_M_B) + square(m_M_pip) + square(m_M_pim) + square(m_M_pi0);
-
-  double StrongPhase = 0;
-  EvtComplex StrongExp(cos(StrongPhase), sin(StrongPhase));
-
-  EvtComplex Mat_Tp0(calpha, -salpha);
-  Mat_Tp0 *= 1.09;
-  EvtComplex Mat_Tm0(calpha, -salpha);
-  Mat_Tm0 *= 1.09;
-  EvtComplex Mat_T0p(calpha, -salpha);
-  Mat_T0p *= 0.66;
-  EvtComplex Mat_T0m(calpha, -salpha);
-  Mat_T0m *= 0.66;
-  EvtComplex Mat_Tpm(calpha, -salpha);
-  Mat_Tpm *= 1.00;
-  EvtComplex Mat_Tmp(calpha, -salpha);
-  Mat_Tmp *= 0.47;
-
-  EvtComplex Mat_Ppm(cos(-0.5), sin(-0.5));
-  Mat_Ppm *= -0.2;
-  EvtComplex Mat_Pmp(cos(2.), sin(2.));
-  Mat_Pmp *= 0.15;
-
-  EvtComplex Mat_P1 = 0.5 * (Mat_Ppm - Mat_Pmp);
-  EvtComplex Mat_P0 = 0.5 * (Mat_Ppm + Mat_Pmp);
-  EvtComplex Nat_Tp0(calpha, salpha);
-  Nat_Tp0 *= 1.09;
-  EvtComplex Nat_Tm0(calpha, salpha);
-  Nat_Tm0 *= 1.09;
-  EvtComplex Nat_T0p(calpha, salpha);
-  Nat_T0p *= 0.66;
-  EvtComplex Nat_T0m(calpha, salpha);
-  Nat_T0m *= 0.66;
-  EvtComplex Nat_Tpm(calpha, salpha);
-  Nat_Tpm *= 1.00;
-  EvtComplex Nat_Tmp(calpha, salpha);
-  Nat_Tmp *= 0.47;
-  EvtComplex Nat_P1 = Mat_P1;
-  EvtComplex Nat_P0 = Mat_P0;
-
-  Mat_Tpm = StrongExp * Mat_Tpm;
-  Nat_Tpm = StrongExp * Nat_Tpm;
-
-  m_Mat_S3 = Mat_Tpm + Mat_P1 + Mat_P0;
-  m_Mat_S4 = Mat_Tmp - Mat_P1 + Mat_P0;
-  m_Mat_S5 = -Mat_Tpm - Mat_Tmp + Mat_Tp0 + Mat_T0p - 2. * Mat_P0;
-
-  m_Nat_S3 = Nat_Tpm + Nat_P1 + Nat_P0;
-  m_Nat_S4 = Nat_Tmp - Nat_P1 + Nat_P0;
-  m_Nat_S5 = -Nat_Tpm - Nat_Tmp + Nat_Tp0 + Nat_T0p - 2. * Nat_P0;
-
-}
-
 void EvtBTo3hCPB2::setConstants(const EvtBTo3hCPpars& pars)
 {
 

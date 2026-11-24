@@ -3566,8 +3566,7 @@ def writePi0EtaVeto(
     path.for_each('RestOfEvent', 'RestOfEvents', roe_path)
 
 
-def lowEnergyPi0Identification(pi0List, gammaList, payloadNameSuffix,
-                               path=None):
+def lowEnergyPi0Identification(pi0List, gammaList, version=2, path=None):
     """
     Calculate low-energy pi0 identification.
     The result is stored as ExtraInfo ``lowEnergyPi0Identification`` for
@@ -3582,15 +3581,9 @@ def lowEnergyPi0Identification(pi0List, gammaList, payloadNameSuffix,
                          The maximum low-energy pi0 veto value is calculated for such photon pairs
                          and used as one of the input variables for the identification classifier.
 
-        payloadNameSuffix (str): Payload name suffix. The weight payloads are stored in the analysis global
-                                 tag and have the following names
-
-                                 * ``'LowEnergyPi0Veto' + payloadNameSuffix``
-                                 * ``'LowEnergyPi0Identification' + payloadNameSuffix``
-
-                                 The possible suffixes are:
-
-                                 * ``'Belle'`` for Belle data.
+        version (int): Contract version. Version 1 corresponds to release 5 or 6 input variables.
+                       Version 2 corresponds to release 8 input variables. Version only needs to be set
+                       if release 6 data are used.
 
         path (basf2.Path): Module path.
     """
@@ -3598,13 +3591,21 @@ def lowEnergyPi0Identification(pi0List, gammaList, payloadNameSuffix,
     # Select photons with higher energy for formation of veto combinations.
     gammaListVeto = f'{gammaList}_pi0veto'
     cutAndCopyList(gammaListVeto, gammaList, 'E > 0.2', path=path)
-    payload_name = 'LowEnergyPi0Veto' + payloadNameSuffix
-    path.add_module('LowEnergyPi0VetoExpert', identifier=payload_name,
+    veto_payload = 'LowEnergyPi0Veto'
+    identification_payload = 'LowEnergyPi0Identification'
+    if b2bii.isB2BII():
+        veto_payload += 'Belle'
+        identification_payload += 'Belle'
+    else:
+        veto_payload += '_perf'
+        identification_payload += '_perf'
+    veto_payload += f'_c{version}'
+    identification_payload += f'_c{version}'
+    path.add_module('LowEnergyPi0VetoExpert', identifier=veto_payload,
                     VetoPi0Daughters=True, GammaListName=gammaListVeto,
                     Pi0ListName=pi0List)
-    payload_name = 'LowEnergyPi0Identification' + payloadNameSuffix
     path.add_module('LowEnergyPi0IdentificationExpert',
-                    identifier=payload_name, Pi0ListName=pi0List)
+                    identifier=identification_payload, Pi0ListName=pi0List)
 
 
 def getNeutralHadronGeomMatches(

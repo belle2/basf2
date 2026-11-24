@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
-#include "framework/pcore/SeqFile.h"
+#include "daq/seqfile/SeqFile.h"
 #include "framework/pcore/RingBuffer.h"
 
 #define RBUFSIZE 100000000
@@ -71,7 +71,7 @@ int main(int argc, char** argv)
 
     // Put the message in ring buffer
     for (;;) {
-      int irb = rbuf->insq((int*)evbuf[bufno], (is - 1) / 4 + 1);
+      int irb = rbuf->insq(reinterpret_cast<int*>(evbuf[bufno]), (is - 1) / 4 + 1);
       if (irb >= 0) break;
       //      usleep(100);
       usleep(20);

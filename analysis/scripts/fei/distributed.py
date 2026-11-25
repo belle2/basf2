@@ -511,7 +511,13 @@ def job_is_running(args, i):
             return False  # purged from LSF history
         return True  # PEND, RUN, suspended, or LSF unreachable: be conservative
     if args.site == 'kitekp':
-        return subprocess.run(['qstat', '-j', jobid], capture_output=True).returncode == 0
+        res = subprocess.run(['qstat', '-j', jobid], capture_output=True, text=True)
+        if res.returncode == 0:
+            return True
+        output = (res.stdout + res.stderr).lower()
+        if 'do not exist' in output or 'does not exist' in output:
+            return False
+        return True  # Unknown scheduler error: be conservative
     if args.site == 'local':
         try:
             pid = int(jobid)
@@ -539,7 +545,12 @@ def find_lost_jobs(args):
     if not candidates:
         return []
     if not args.site.startswith('kekcc'):
-        return [i for i in candidates.values() if not job_is_running(args, i)]
+        lost = [i for i in candidates.values() if not job_is_running(args, i)]
+        return [
+            i for i in lost
+            if not os.path.isfile(f'jobs/{i}/basf2_finished_successfully')
+            and not os.path.isfile(f'jobs/{i}/basf2_job_error')
+        ]
 
     res = subprocess.run(['bjobs', '-noheader', '-o', 'jobid stat'] + list(candidates), capture_output=True, text=True)
     problems = [line for line in res.stderr.splitlines() if line.strip() and 'not found' not in line.lower()]

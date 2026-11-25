@@ -395,8 +395,8 @@ void MCMatcherParticlesModule::setCCbarTagMatch(const Particle* particle)
       second = p;
     }
   }
-  if (first) thisParticle->addExtraInfo("ccbarTagNleft1stPDG", first->getPDG());
-  if (second) thisParticle->addExtraInfo("ccbarTagNleft2ndPDG", second->getPDG());
+  thisParticle->addExtraInfo("ccbarTagNleft1stPDG", first ? first->getPDG() : 0);
+  thisParticle->addExtraInfo("ccbarTagNleft2ndPDG", second ? second->getPDG() : 0);
 
   // daughter and allmother checks
   int nWOmcParticles = 0;

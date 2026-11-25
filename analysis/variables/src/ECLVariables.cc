@@ -639,10 +639,10 @@ namespace Belle2 {
         return Const::doubleNaN;
       }
 
-      double numer = 0, denom = 0;
+      double numerator = 0, denom = 0;
       int numberOfClusterDaughters = 0;
 
-      auto weightedECLTimeAverage = [&numer, &denom, &numberOfClusterDaughters](const Particle * p) {
+      auto weightedECLTimeAverage = [&numerator, &denom, &numberOfClusterDaughters](const Particle * p) {
         const ECLCluster* cluster = p->getECLCluster();
         if (cluster and not cluster->hasFailedFitTime()) {
           numberOfClusterDaughters ++;
@@ -651,8 +651,8 @@ namespace Belle2 {
           B2DEBUG(10, "time[" << numberOfClusterDaughters << "] = " << time);
           double deltatime = cluster->getDeltaTime99();
           B2DEBUG(10, "deltatime[" << numberOfClusterDaughters << "] = " << deltatime);
-          numer += time / pow(deltatime, 2);
-          B2DEBUG(11, "numer[" << numberOfClusterDaughters << "] = " << numer);
+          numerator += time / pow(deltatime, 2);
+          B2DEBUG(11, "numerator[" << numberOfClusterDaughters << "] = " << numerator);
           denom += 1 / pow(deltatime, 2);
           B2DEBUG(11, "denom[" << numberOfClusterDaughters << "] = " << denom);
         }
@@ -670,8 +670,8 @@ namespace Belle2 {
         B2WARNING("The denominator of the weighted mean is zero!");
         return Const::doubleNaN;
       } else {
-        B2DEBUG(10, "numer/denom = " << numer / denom);
-        return numer / denom;
+        B2DEBUG(10, "numerator/denom = " << numerator / denom);
+        return numerator / denom;
       }
     }
 

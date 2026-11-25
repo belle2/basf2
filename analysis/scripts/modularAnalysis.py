@@ -4612,8 +4612,8 @@ def getAnalysisGlobaltag(timeout=180) -> str:
                 analysis_tag = tag
         return analysis_tag
     # In case of issues with git, b2conditionsdb-recommend may take too much time.
-    except subprocess.TimeoutExpired as te:
-        B2FATAL(f'A {te} exception was raised during the call of getAnalysisGlobaltag(). '
+    except subprocess.TimeoutExpired as exc:
+        B2FATAL(f'A {exc} exception was raised during the call of getAnalysisGlobaltag(). '
                 'The function took too much time to retrieve the requested information '
                 'from the versioning repository.\n'
                 'Please try to re-run your job. In case of persistent failures, there may '

@@ -15,7 +15,7 @@
 				<MapSizeHERleak>0</MapSizeHERleak>
 				<ApertFilenameHER>geometry/ApertHER_postLS2.dat</ApertFilenameHER>
 				<ApertFilenameLER>geometry/ApertLER_postLS2_sadmax.dat</ApertFilenameLER>
-				<ApertSizeHER>22</ApertSizeHER>
+				<ApertSizeHER>33</ApertSizeHER>
 				<ApertSizeLER>28</ApertSizeLER>
 				<CircumferenceHER unit="m">3016.314517</CircumferenceHER>
 				<CircumferenceLER unit="m">3016.305585</CircumferenceLER>

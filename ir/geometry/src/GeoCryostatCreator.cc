@@ -315,6 +315,32 @@ namespace Belle2 {
 
     geometry::CreatorFactory<GeoCryostatCreator> GeoCryostatFactory("CryostatCreator");
 
+    static void placeHERSleeveBore(const std::string& name, G4LogicalVolume* sleeve, int side)
+    {
+      G4Material* vac = Materials::get("Vacuum");
+      const double hF = 10.5, vF = 15.5, zTip = 380.0, rTip = 8.5, zFlat0 = 642.0, zHFlatEnd = 1022.0, zVFlatEnd = 1082.0,
+                   zTaperEnd = 1172.0;
+      auto ring = [&](double z, double H, double V) { return std::array<double, 3> {side * z, H, V}; };
+      std::vector<std::array<double, 3>> tip = {ring(zTip, rTip, rTip), ring(zFlat0, hF, vF)};
+      std::vector<std::array<double, 3>> out = {ring(zHFlatEnd, hF, vF),
+                                                ring(zVFlatEnd, hF + (15.0 - hF) * (zVFlatEnd - zHFlatEnd) / (zTaperEnd - zHFlatEnd), vF),
+                                                ring(zTaperEnd, 15.0, 15.0)
+                                               };
+      if (side < 0) {
+        std::reverse(tip.begin(), tip.end());
+        std::reverse(out.begin(), out.end());
+      }
+      std::vector<std::pair<G4VSolid*, double>> parts = {
+        {makeEllipticalLoft("geo_elp_" + name + "_ipTaper", tip, 120), 0.0},
+        {new G4EllipticalTube("geo_elp_" + name + "_flat", hF, vF, (zHFlatEnd - zFlat0) / 2.), side* (zHFlatEnd + zFlat0) / 2.},
+        {makeEllipticalLoft("geo_elp_" + name + "_outTaper", out, 120), 0.0}
+      };
+      for (const auto& [solid, zc] : parts) {
+        auto* logi = new G4LogicalVolume(solid, vac, "logi_" + solid->GetName());
+        new G4PVPlacement(0, G4ThreeVector(0, 0, zc), logi, "phys_" + solid->GetName(), sleeve, false, 0);
+      }
+    }
+
     //-----------------------------------------------------------------
     //                 Implementation
     //-----------------------------------------------------------------
@@ -1292,17 +1318,9 @@ namespace Belle2 {
       //G4LogicalVolume* logi_rvcL = new G4LogicalVolume(geo_rvcL, Materials::get("SUS316L"), "logi_rvcL_name");
       //new G4PVPlacement(0, G4ThreeVector(0, 0, (-620 - 560) / 2.), logi_rvcL, "phys_rvcL_name", &topVolume, false, 0);
 
-      G4EllipticalTube* geo_elp_QC1LEx = new G4EllipticalTube("geo_elp_QC1LEx", 10.5, 13.5, (-300 - (-1225)) / 2.); //in mm
-      G4IntersectionSolid* geo_elp_QC1LE = new G4IntersectionSolid("geo_elp_QC1LE", elements["D2Ta"].geo, geo_elp_QC1LEx,
-          G4Translate3D(0, 0, (-300 - 1225) / 2.));
-      G4LogicalVolume* logi_elp_QC1LE = new G4LogicalVolume(geo_elp_QC1LE, Materials::get("Vacuum"), "logi_elp_QC1LE_name");
-      new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi_elp_QC1LE, "phys_elp_QC1LE_name", elements["D2Ta"].logi, false, 0);
+      placeHERSleeveBore("QC1LE", elements["D2Ta"].logi, -1);
       placeLERSleeveBore("QC1LP", elements["E2Ta"].logi, -1, 1081.85, 1171.85);
-      G4EllipticalTube* geo_elp_QC1REx = new G4EllipticalTube("geo_elp_QC1REx", 10.5, 13.5, (1225 - 300) / 2.);
-      G4IntersectionSolid* geo_elp_QC1RE = new G4IntersectionSolid("geo_elp_QC1RE", elements["A2Ta"].geo, geo_elp_QC1REx,
-          G4Translate3D(0, 0, (1225 + 300) / 2.));
-      G4LogicalVolume* logi_elp_QC1RE = new G4LogicalVolume(geo_elp_QC1RE, Materials::get("Vacuum"), "logi_elp_QC1RE_name");
-      new G4PVPlacement(0, G4ThreeVector(0, 0, 0), logi_elp_QC1RE, "phys_elp_QC1RE_name", elements["A2Ta"].logi, false, 0);
+      placeHERSleeveBore("QC1RE", elements["A2Ta"].logi, +1);
       placeLERSleeveBore("QC1RP", elements["B2Ta"].logi, +1, 1082.0, 1172.0);
 
       //---------------------------

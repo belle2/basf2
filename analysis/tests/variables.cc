@@ -5147,10 +5147,10 @@ namespace {
     EXPECT_FLOAT_EQ(std::get<double>(var->function(KS)), 5.0);
     var = Manager::Instance().getVariable("vertexDistanceErr");
     ASSERT_NE(var, nullptr);
-    EXPECT_FLOAT_EQ(std::get<double>(var->function(KS)), 0.2);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
     var = Manager::Instance().getVariable("vertexDistanceSignificance");
     ASSERT_NE(var, nullptr);
-    EXPECT_FLOAT_EQ(std::get<double>(var->function(KS)), 25);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
   }
 
   TEST_F(FlightInfoTest, vertexDistanceTreeFitterHead)

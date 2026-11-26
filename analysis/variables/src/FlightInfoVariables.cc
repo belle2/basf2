@@ -320,9 +320,10 @@ namespace Belle2 {
       TMatrixFSym decCov = daughter->getVertexErrorMatrix();
       TMatrixFSym prodCov = particle->getVertexErrorMatrix();
       if (particle == daughter || prodVertIsIP) {
-        // TreeFitter writes no production vertex covariance for the tree head:
-        // do not fall back to the decay vertex covariance
-        if (!std::isnan(particleProductionX(particle)) && !particle->hasExtraInfo("prodVertSxx")) {
+        // no production vertex covariance, or TreeFitter (production and decay vertex correlated from same fit):
+        // do not fall back to the decay vertex covariance or treat them as independent
+        if (particle->hasExtraInfo("prodVertexX")
+            || (!std::isnan(particleProductionX(particle)) && !particle->hasExtraInfo("prodVertSxx"))) {
           vertexDistanceErr = Const::doubleNaN;
           return lD;
         }
@@ -779,10 +780,10 @@ namespace Belle2 {
                       "Returns the distance between the production and decay vertex of a particle. Returns NaN if particle has no production or decay vertex.\n\n",
                       "cm");
     REGISTER_VARIABLE("vertexDistanceErr", vertexDistanceErr,
-                      "Returns the uncertainty on the distance between the production and decay vertex of a particle. Returns NaN if particle has no production or decay vertex, or no production vertex covariance.\n\n",
+                      "Returns the uncertainty on the distance between the production and decay vertex of a particle. Returns NaN if particle has no production or decay vertex, or no production vertex covariance, or production vertex from TreeFitter (use extraInfo(decayLength)/extraInfo(decayLengthErr) instead).\n\n",
                       "cm");
     REGISTER_VARIABLE("vertexDistanceSignificance", vertexDistanceSignificance,
-                      "Returns the distance between the production and decay vertex of a particle in units of the uncertainty on this value, i.e. the significance of the vertex separation. Returns NaN if particle has no production or decay vertex, or no production vertex covariance.");
+                      "Returns the distance between the production and decay vertex of a particle in units of the uncertainty on this value, i.e. the significance of the vertex separation. Returns NaN if particle has no production or decay vertex, or no production vertex covariance, or production vertex from TreeFitter (use extraInfo(decayLength)/extraInfo(decayLengthErr) instead).");
     REGISTER_VARIABLE("vertexDistanceOfDaughter(daughterN[, option])", vertexDistanceOfDaughter,
                       "If any integer is provided as second argument it returns the distance between the decay vertices of the particle and of its daughter with index daughterN.\n"
                       "Otherwise (the default, when the optional second argument is omitted), it is assumed that the particle has a production vertex (typically the IP) which is used to calculate the distance to the daughter's decay vertex.\n"

@@ -34,8 +34,9 @@ SteerRootInputModule::~SteerRootInputModule() = default;
 
 void SteerRootInputModule::init(bool eventMixing, bool mergeSameFile)
 {
-  m_eventMixing = eventMixing;
-  m_mergeSameFile = mergeSameFile;
+  // set the values through the parameters, so that they are marked as set in the steering
+  getParam<bool>("eventMixing").setValue(eventMixing);
+  getParam<bool>("mergeSameFile").setValue(mergeSameFile);
 }
 
 void SteerRootInputModule::initialize()

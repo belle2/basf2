@@ -216,6 +216,11 @@ namespace Belle2 {
     void setPropertyFlags(unsigned int propertyFlags);
 
     /**
+     * Returns the properties of the module as an OR combination of EModulePropFlags.
+     */
+    unsigned int getPropertyFlags() const { return m_propertyFlags; }
+
+    /**
      * Returns the log system configuration.
      */
     LogConfig& getLogConfig() {return m_logConfig;}

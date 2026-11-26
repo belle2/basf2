@@ -30,9 +30,10 @@ SwitchDataStoreModule::SwitchDataStoreModule() : Module()
 SwitchDataStoreModule::~SwitchDataStoreModule() = default;
 void SwitchDataStoreModule::init(const std::string& to, bool doCopy, const std::vector<std::string>& mergeBack)
 {
-  m_to = to;
-  m_doCopy = doCopy;
-  m_mergeBack = mergeBack;
+  // set the values through the parameters, so that they are marked as set in the steering
+  getParam<std::string>("toID").setValue(to);
+  getParam<bool>("doCopy").setValue(doCopy);
+  getParam<std::vector<std::string>>("mergeBack").setValue(mergeBack);
 }
 
 void SwitchDataStoreModule::initialize()

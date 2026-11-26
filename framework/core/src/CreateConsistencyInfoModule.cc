@@ -21,17 +21,23 @@ REG_MODULE(CreateConsistencyInfo);
 
 CreateConsistencyInfoModule::CreateConsistencyInfoModule() : Module()
 {
-  setDescription("This module checks if events that will be merged are consistent (otherwise events will be skipped later).");
+  setDescription("Internal module used by Path.add_independent_merge_path(). This module checks if events that will be merged are consistent (otherwise events will be skipped later).");
 
   setPropertyFlags(c_ParallelProcessingCertified);
+
+  addParam("consistencyCheck", m_option,
+           "Consistency check to perform on the events to be merged: 'charge' or empty for no check at all.", m_option);
+  addParam("eventMixing", m_eventMixing,
+           "Merge each event of main path with each event of independent path (event mixing).", m_eventMixing);
 }
 
 CreateConsistencyInfoModule::~CreateConsistencyInfoModule() = default;
 
 void CreateConsistencyInfoModule::init(const std::string& option, bool eventMixing)
 {
-  m_option = option;
-  m_eventMixing = eventMixing;
+  // set the values through the parameters, so that they are marked as set in the steering
+  getParam<std::string>("consistencyCheck").setValue(option);
+  getParam<bool>("eventMixing").setValue(eventMixing);
 }
 
 void CreateConsistencyInfoModule::initialize()

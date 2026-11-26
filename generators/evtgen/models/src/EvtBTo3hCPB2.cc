@@ -17,6 +17,11 @@
  * along with EvtGen.  If not, see <https://www.gnu.org/licenses/>.     *
  ***********************************************************************/
 
+/* Modified for Belle II,
+ * Modified Breit-Wigner definition and particle properties moved as EvtGen parameters.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 // This is a modified version of EvtBTo3hCP.cpp: https://gitlab.cern.ch/evtgen/evtgen/-/blob/master/src/EvtGenModels/EvtBTo3hCP.cpp
 
 #include "generators/evtgen/models/EvtBTo3hCPB2.h"

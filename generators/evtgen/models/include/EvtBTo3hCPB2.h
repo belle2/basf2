@@ -18,6 +18,11 @@
 * along with EvtGen.  If not, see <https://www.gnu.org/licenses/>.     *
 ***********************************************************************/
 
+/* Modified for Belle II,
+ * Modified Breit-Wigner definition and particle properties moved as EvtGen parameters.
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 #ifndef EVTBTO3HCPB2_HH
 #define EVTBTO3HCPB2_HH
 

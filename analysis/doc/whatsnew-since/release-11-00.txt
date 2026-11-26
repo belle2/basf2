@@ -3,6 +3,7 @@ Changes in the analysis package in light-2611-m
 Variables
 +++++++++
 * Calculation of the converted-photon convertedPhotonZ and convertedPhotonDelZ variables is fixed to account for the 2pi repetition.
+* Added metavariable `convertedPhotonInvariantMassNested`, which is the same as `convertedPhotonInvariantMass` but takes generalized daughter indices (e.g. ``0:0:1``), which may have different depths.
 
 Vertex Fitting
 ++++++++++++++

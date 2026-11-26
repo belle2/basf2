@@ -14,14 +14,8 @@ Decay Upsilon(4S)
 1.0 B0sig anti-B0sig B0 anti-B0 VSS_BMIX dm;
 Enddecay
 
-Decay B0sig
-1.0   pi+ pi- pi0    BTO3PI_CPB2 dm  
-      # B0:       A+re        A+im        A-re        A-im        A0re        A0im
-                  1.000       0.000       0.6556      0.4153      -0.4129     -0.1758
-      # B0bar:    A+re        A+im        A-re        A-im        A0re        A0im
-                  -0.7929     0.0216      -0.9843     -0.5184     0.3140      0.2417
-      # beta    gamma    rho mass    rho width     rho(1450) mass   rho(1450) width   rho(1700) mass   rho(1700) width
-      -0.161    0.076    0.776       0.151         1.448            0.503             1.757            0.237;
+Decay B0sig                # B0:       A+re        A+im        A-re        A-im        A0re        A0im     B0bar:      A+re        A+im        A-re        A-im        A0re        A0im         beta      gamma    rho mass    rho width     rho(1450) mass   rho(1450) width   rho(1700) mass   rho(1700) width
+1.0   pi+ pi- pi0    BTO3PI_CPB2 dm    1.000       0.000       0.6556      0.4153      -0.4129     -0.1758              -0.7929     0.0216      -0.9843     -0.5184     0.3140      0.2417       -0.161    0.076    0.776       0.151         1.448            0.503             1.757            0.237;
 Enddecay
 CDecay anti-B0sig
 

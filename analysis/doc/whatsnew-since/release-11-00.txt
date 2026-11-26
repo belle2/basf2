@@ -3,6 +3,8 @@ Changes in the analysis package in light-2611-m
 Variables
 +++++++++
 * Calculation of the converted-photon convertedPhotonZ and convertedPhotonDelZ variables is fixed to account for the 2pi repetition.
+* Fixed `vertexDistance` returning NaN for TreeFitter candidates. For TreeFitter production vertices, `vertexDistanceErr` and `vertexDistanceSignificance` return NaN, as production and decay vertex are correlated: use ``extraInfo(decayLengthErr)`` instead.
+* The default mode of `vertexDistanceOfDaughter` now uses the TreeFitter production vertex instead of silently falling back to the mother's decay vertex, which changes its results.
 
 Vertex Fitting
 ++++++++++++++

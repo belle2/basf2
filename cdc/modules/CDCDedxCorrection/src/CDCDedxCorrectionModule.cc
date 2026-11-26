@@ -87,6 +87,17 @@ void CDCDedxCorrectionModule::initialize()
   B2INFO("Creating CDCGeometryPar object");
   const CDCGeometryPar& cdcgeo = CDCGeometryPar::Instance();
 
+  // The CDCDedxWireGain payload uses the dense wire numbering of the full CDC
+  // (0-14335, see CDCDedxWireGain.h). For a reduced CDC (e.g. CDCReducedNoSL0SL1)
+  // the removed inner layers have nWiresInLayer() == 0, so skip their full-CDC
+  // wire count here; otherwise all gains would be shifted by that many wires.
+  for (unsigned int il = 0; il < c_maxNSenseLayers; ++il) {
+    if (cdcgeo.nWiresInLayer(il) > 0) break;
+    const unsigned short sl = WireID(il, 0).getISuperLayer();
+    jwire += (sl == 0) ? 160 : 160 + 32 * (sl - 1);
+  }
+  if (jwire >= 0) B2DEBUG(20, "Reduced CDC: wire-gain index starts at " << jwire + 1);
+
   for (unsigned int il = 0; il < c_maxNSenseLayers; il++) {
     int activewires = 0;
     m_lgainavg[il] = 0.0;

@@ -1,0 +1,10 @@
+Changes in the framework package
+--------------------------------
+
+Path serialisation
+++++++++++++++++++
+
+* Paths saved with ``basf2 --dump-path`` (`basf2.pickle_path`) now keep the
+  logging settings of each module (log level, debug level, abort level and
+  log info) and all of its property flags. Before, these settings were lost
+  when the path was run with ``basf2 --execute-path``.

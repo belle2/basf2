@@ -50,6 +50,7 @@
   <xi:include href="../geometry/MagneticField2d.xml"/>
   <xi:include href="../geometry/MagneticField3dQuadBeamline.xml"/>
   <xi:include href="../geometry/MagneticField3dTotalVolume.xml"/>
+  <xi:include href="../geometry/MagneticField3dTotalVolumeQuadPostLS2.xml"/>
 
   <!-- Accelerator -->
   <xi:include href="SuperKEKB.xml"/>

@@ -102,8 +102,8 @@ namespace Belle2 {
     StoreArray<Particle> m_particles; /**< the array of Particles. */
 
     ROOT::Math::LorentzRotation m_labToCms; /**< CMS rotation. */
-    const MCParticle* m_allMother; /**< allMother in event. */
-    int m_nISR; /**< number of ISR in event. */
+    const MCParticle* m_allMother = nullptr; /**< allMother in event. */
+    int m_nISR = 0; /**< number of ISR in event. */
     double m_eISR = 0; /**< CMS energy of ISR in event. */
 
     bool m_looseMatching; /**< perform loose mc matching */
@@ -119,7 +119,7 @@ namespace Belle2 {
      * returns 1 if the eventParticle daughters were all caught in recParticles, 2 if partially and 0 if none.
      * it is used to check if a signal particle is still left on the signal side of the event (what is not caught by the tag side).
      */
-    int ccbarTagPartialHelper(
+    static int ccbarTagPartialHelper(
       const MCParticle* mcParticle,
       std::vector<const MCParticle*>& fspMC,
       std::vector<const MCParticle*>& missedParticles

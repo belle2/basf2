@@ -37,9 +37,16 @@ else:
     ma.inputMdst(filename=basf2.find_file("mdst16.root", "validation"),
                  path=analysis_path)
 
-# Reconstruction of photons.
+# Reconstruction of photons. Low-energy pi0 identifcation needs
+# beam-background and fake-photon probabilities.
 gamma_list = 'gamma:all'
 ma.fillParticleList(gamma_list, '', path=analysis_path)
+if (arguments.belle1):
+    weight = 'Belle'
+else:
+    weight = 'MC16rd'
+ma.getBeamBackgroundProbability(gamma_list, weight, path=analysis_path)
+ma.getFakePhotonProbability(gamma_list, weight, path=analysis_path)
 
 # Reconstruction of pi0.
 mass_window = 0.02
@@ -50,12 +57,12 @@ pi0_list = 'pi0:gamma'
 ma.reconstructDecay('pi0:gamma -> gamma:pi0 gamma:pi0', mass_cut,
                     path=analysis_path)
 if arguments.belle1:
-    tag = ma.getAnalysisGlobaltagB2BII()
+    tag = 'performance_belle_20261126'
 else:
-    tag = ma.getAnalysisGlobaltag()
+    tag = 'performance_release08_20261126'
 
-# lowEnergyPi0Identification requires a payload stored in the analysis global tag
-# It must be appended (or prepended) manually
+# Low-energy pi0 identification requires a payload stored in the performance
+# global tag. It must be appended (or prepended) manually.
 basf2.conditions.append_globaltag(tag)
 
 ma.lowEnergyPi0Identification(pi0_list, 'gamma:pi0', path=analysis_path)

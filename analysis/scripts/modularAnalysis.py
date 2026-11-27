@@ -3580,6 +3580,9 @@ def lowEnergyPi0Identification(pi0List, gammaList, version=2, path=None):
                          corresponding to the reconstructed pi0.
                          The maximum low-energy pi0 veto value is calculated for such photon pairs
                          and used as one of the input variables for the identification classifier.
+                         The photons in the list must have beam-background and fake-photon probabilities,
+                         please use the functions getBeamBackgroundProbability() and getFakePhotonProbability()
+                         or pass weight names to stdPhotons.stdPhotons() when creating the list.
 
         version (int): Contract version. Version 1 corresponds to release 5 or 6 input variables.
                        Version 2 corresponds to release 8 input variables. Version only needs to be set

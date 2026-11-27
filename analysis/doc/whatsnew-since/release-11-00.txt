@@ -5,6 +5,10 @@ Vertex Fitting
 ++++++++++++++
 * Fixed the extraInfo stored by the ``fourC`` fit of `vertex.kFit`: ``FourCFitProb`` contained the :math:`\chi^2` and ``FourCFitChi2`` the number of degrees of freedom. Now ``FourCFitProb`` holds the p-value of the fit, ``FourCFitChi2`` the :math:`\chi^2`, and the number of degrees of freedom is stored in the new ``FourCFitNDF``. A warning about this change is issued when the ``fourC`` fit is used.
 
+Modules and Modular Analysis
+++++++++++++++++++++++++++++
+* The arguments of the function `modularAnalysis.lowEnergyPi0Identification` have changed. Instead of payload-name suffix, the weight-file contract version is passed as the third argument. It is only necessary to specify it explicitly if release-6 data are used.
+
 Changes in the analysis package in light-2609-luna
 --------------------------------------------------
 

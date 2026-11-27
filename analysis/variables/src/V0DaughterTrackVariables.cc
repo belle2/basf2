@@ -29,13 +29,9 @@
 
 // framework aux
 #include <framework/logging/Logger.h>
-#include <framework/utilities/Conversion.h>
-
-#include <boost/algorithm/string.hpp>
 
 #include <algorithm>
 #include <cmath>
-#include <stdexcept>
 
 using namespace std;
 
@@ -349,55 +345,18 @@ namespace Belle2 {
       return convertedPhotonInvariantMassFromPair(gamma->getDaughter(daughterIndex1), gamma->getDaughter(daughterIndex2));
     }
 
-    /** parses a generalized daughter index such as 0:1:3 */
-    static std::vector<int> parseConvertedPhotonDaughterPath(const std::string& generalizedIndex)
-    {
-      std::vector<std::string> indexStrings;
-      boost::split(indexStrings, generalizedIndex, boost::is_any_of(":"));
-
-      std::vector<int> path;
-      for (const auto& indexString : indexStrings) {
-        int index = 0;
-        try {
-          index = convertString<int>(indexString);
-        } catch (std::logic_error&) {
-          B2FATAL("convertedPhotonInvariantMassNested: invalid daughter index '" << indexString
-                  << "' in generalized index '" << generalizedIndex << "'. Expected a colon-separated list of non-negative integers, e.g. 0:1:3.");
-        }
-        if (index < 0)
-          B2FATAL("convertedPhotonInvariantMassNested: negative daughter index " << index
-                  << " in generalized index '" << generalizedIndex << "'.");
-        path.push_back(index);
-      }
-      return path;
-    }
-
-    /** returns the daughter at the given path, or nullptr if it does not exist */
-    static const Particle* walkConvertedPhotonDaughterPath(const Particle* particle, const std::vector<int>& path)
-    {
-      for (int index : path) {
-        if (index >= int(particle->getNDaughters()))
-          return nullptr;
-        particle = particle->getDaughter(index);
-      }
-      return particle;
-    }
-
     Manager::FunctionPtr convertedPhotonInvariantMassNested(const std::vector<std::string>& arguments)
     {
       if (arguments.size() != 2)
         B2FATAL("Wrong number of arguments for meta function convertedPhotonInvariantMassNested: expected 2, got "
                 << arguments.size() << ". Usage: convertedPhotonInvariantMassNested(i, j), e.g. convertedPhotonInvariantMassNested(0:0:1, 1:0).");
 
-      const std::vector<int> path1 = parseConvertedPhotonDaughterPath(arguments[0]);
-      const std::vector<int> path2 = parseConvertedPhotonDaughterPath(arguments[1]);
-
-      auto func = [path1, path2](const Particle * particle) -> double {
+      auto func = [arguments](const Particle * particle) -> double {
         if (!particle)
           return Const::doubleNaN;
 
-        const Particle* track1 = walkConvertedPhotonDaughterPath(particle, path1);
-        const Particle* track2 = walkConvertedPhotonDaughterPath(particle, path2);
+        const Particle* track1 = particle->getParticleFromGeneralizedIndexString(arguments[0]);
+        const Particle* track2 = particle->getParticleFromGeneralizedIndexString(arguments[1]);
         if (!track1 || !track2)
           return Const::doubleNaN;
 
@@ -723,8 +682,9 @@ namespace Belle2 {
                        The unit of the invariant mass is GeV/:math:`\text{c}^2`.
 
                        .. note::
-                           Returns NaN, without a warning, if the two particles do not have opposite charges, if an index does
-                           not exist for the candidate, or if a track fit result is missing or has zero curvature.
+                           Returns NaN, without a warning, if the two particles do not have opposite charges or if a track fit
+                           result is missing or has zero curvature. Returns NaN with a warning if an index is malformed or does
+                           not exist for the candidate.
 
                       )DOC", Manager::VariableDataType::c_double);
     REGISTER_VARIABLE("convertedPhotonDelTanLambda(i,j)",       convertedPhotonDelTanLambda,

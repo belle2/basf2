@@ -22,6 +22,7 @@
 #include <Math/Vector4D.h>
 
 #include <cmath>
+#include <string>
 #include <vector>
 
 using namespace Belle2;
@@ -134,17 +135,17 @@ namespace {
     const Manager::Var* var = Manager::Instance().getVariable("convertedPhotonInvariantMassNested(0:5, 1)");
     ASSERT_NE(var, nullptr);
     double result = 0;
-    EXPECT_NO_B2WARNING(result = std::get<double>(var->function(m_mother)));
+    EXPECT_B2WARNING(result = std::get<double>(var->function(m_mother)));
     EXPECT_TRUE(std::isnan(result));
 
     var = Manager::Instance().getVariable("convertedPhotonInvariantMassNested(0:0:0:3, 1:0:0)");
     ASSERT_NE(var, nullptr);
-    EXPECT_NO_B2WARNING(result = std::get<double>(var->function(m_mother)));
+    EXPECT_B2WARNING(result = std::get<double>(var->function(m_mother)));
     EXPECT_TRUE(std::isnan(result));
 
     var = Manager::Instance().getVariable("convertedPhotonInvariantMassNested(0, 7)");
     ASSERT_NE(var, nullptr);
-    EXPECT_NO_B2WARNING(result = std::get<double>(var->function(m_gamma)));
+    EXPECT_B2WARNING(result = std::get<double>(var->function(m_gamma)));
     EXPECT_TRUE(std::isnan(result));
   }
 
@@ -158,8 +159,19 @@ namespace {
   {
     EXPECT_B2FATAL(Manager::Instance().getVariable("convertedPhotonInvariantMassNested(0)"));
     EXPECT_B2FATAL(Manager::Instance().getVariable("convertedPhotonInvariantMassNested(0, 1, 2)"));
-    EXPECT_B2FATAL(Manager::Instance().getVariable("convertedPhotonInvariantMassNested(a:1, 1)"));
-    EXPECT_B2FATAL(Manager::Instance().getVariable("convertedPhotonInvariantMassNested(0, -1)"));
-    EXPECT_B2FATAL(Manager::Instance().getVariable("convertedPhotonInvariantMassNested(0::1, 1)"));
+  }
+
+  TEST_F(ConvertedPhotonVariablesTest, InvalidIndex)
+  {
+    for (const std::string name : {
+           "convertedPhotonInvariantMassNested(a:1, 1)", "convertedPhotonInvariantMassNested(0, -1)",
+           "convertedPhotonInvariantMassNested(0::1, 1)"
+         }) {
+      const Manager::Var* var = Manager::Instance().getVariable(name);
+      ASSERT_NE(var, nullptr);
+      double result = 0;
+      EXPECT_B2WARNING(result = std::get<double>(var->function(m_mother)));
+      EXPECT_TRUE(std::isnan(result));
+    }
   }
 }

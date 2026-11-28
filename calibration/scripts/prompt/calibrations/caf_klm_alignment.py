@@ -269,6 +269,9 @@ def get_calibrations(input_data, **kwargs):
                 segment, ipar)
         index.increment()
 
+    # The collectors write many Mille binary files: do not let Pede keep all of them open.
+    millepede.set_command('closeandreopen')
+
     cal_klm = millepede.create('KLMAlignment', [])
     # Number of entries is set in algorithm strategy now.
     millepede.algo.ignoreUndeterminedParams(True)
@@ -367,14 +370,16 @@ def get_collector(input_data_name):
             'MillepedeCollector',
             components=['BKLMAlignment', 'EKLMAlignment',
                         'EKLMSegmentAlignment'],
-            useGblTree=True,
+            useGblTree=False,
+            absFilePaths=True,
             minPValue=1e-5)
     elif input_data_name == "raw_cosmic":
         return basf2.register_module(
             'MillepedeCollector',
             components=['BKLMAlignment', 'EKLMAlignment',
                         'EKLMSegmentAlignment'],
-            useGblTree=True,
+            useGblTree=False,
+            absFilePaths=True,
             minPValue=1e-5)
 
     raise Exception("Unknown input data name used when setting up collector")

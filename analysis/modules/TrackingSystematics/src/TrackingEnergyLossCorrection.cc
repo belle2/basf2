@@ -61,8 +61,8 @@ void TrackingEnergyLossCorrectionModule::initialize()
     B2FATAL("Neither a valid value for the scale parameter nor a non-empty table name was provided. Please set (exactly) one of the two options!");
   } else if (!m_payloadName.empty()) {
     // Let basf2 choose the appropriate (data or MC) payload
-    m_payloadName += Environment::Instance().isMC() ? "_MC" : "_data";
-    m_ParticleWeightingLookUpTable = std::make_unique<DBObjPtr<ParticleWeightingLookUpTable>>(m_payloadName);
+    std::string fullPayloadName =  m_payloadName + (Environment::Instance().isMC() ? "_MC" : "_data");
+    m_ParticleWeightingLookUpTable = std::make_unique<DBObjPtr<ParticleWeightingLookUpTable>>(fullPayloadName);
   }
 }
 
@@ -72,7 +72,7 @@ void TrackingEnergyLossCorrectionModule::beginRun()
     if (not(*m_ParticleWeightingLookUpTable.get()).isValid()) {
       StoreObjPtr<EventMetaData> evt;
       B2FATAL("There is no valid payload for this run!"
-              << LogVar("payload", m_payloadName)
+              << LogVar("payload", m_ParticleWeightingLookUpTable->getName())
               << LogVar("experiment", evt->getExperiment())
               << LogVar("run", evt->getRun())
              );

@@ -698,7 +698,7 @@ namespace Belle2 {
 
 
 
-    void NewFitterGSL::assembley(gsl_vector* vecy, const gsl_vector* vecx)
+    void NewFitterGSL::assembly(gsl_vector* vecy, const gsl_vector* vecx)
     {
       assert(vecy);
       assert(vecy->size == idim);
@@ -708,7 +708,7 @@ namespace Belle2 {
       // First, for the parameters
       for (auto fo : fitobjects) {
         assert(fo);
-//  B2INFO("In New assembley FitObject:  "<< fo->getName());
+//  B2INFO("In New assembly FitObject:  "<< fo->getName());
         fo->addToGlobalChi2DerVector(vecy->block->data, vecy->size);
       }
 
@@ -857,7 +857,7 @@ namespace Belle2 {
         if (!isfinite(MatM)) return 1;
 
         scaleM(MatMscal, MatM, vece);
-        assembley(vecy, vecx);
+        assembly(vecy, vecx);
         if (!isfinite(vecy)) return 2;
         scaley(vecyscal, vecy, vece);
 

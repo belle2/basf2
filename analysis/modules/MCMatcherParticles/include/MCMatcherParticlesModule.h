@@ -136,7 +136,7 @@ namespace Belle2 {
     );
 
     /**
-     * Investigates the composition of the tag and remaining signal side and saves the inforamtion to extraInfo.
+     * Investigates the composition of the tag and remaining signal side and saves the information to extraInfo.
      */
     void setCCbarTagMatch(const Particle* particle);
   };

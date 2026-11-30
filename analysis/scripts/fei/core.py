@@ -342,7 +342,7 @@ class PreReconstruction:
                     ma.reconstructDecay(channel.decayString, channel.preCutConfig.userCut, channel.decayModeID,
                                         writeOut=True, path=path)
 
-                # optionaly here we run custom modules, that users provide by themselves
+                # optionally here we run custom modules, that users provide by themselves
                 # in the channels list (useful for testing custom variables)
                 if channel.extraPathSpec is not None:
                     spec = channel.extraPathSpec

@@ -160,7 +160,7 @@ basf2 applyModeSelector.py -- [options]
 | `--main-model` | unset | Main MVA ONNX weightfile (`.root`, from `convert_to_onnx.py`). Omit to use payloads |
 | `--cat-payload-name` | derived | Conditions DB payload name for the category model; omit to use the name derived from the contract version |
 | `--main-payload-name` | derived | Conditions DB payload name for the main model; omit to use the name derived from the contract version |
-| `--globaltag` | unset | Additional globaltag holding the payloads, prepended to the analysis globaltag |
+| `--globaltag` | unset | Performance globaltag holding the payloads, prepended to the analysis globaltag. Required unless `--cat-model` / `--main-model` are given |
 | `--data` | off | Run on data: keep a fixed 10% `eventRandom` sample and drop MC-only output columns |
 
 **Output files:** `<output>.pq`, written via `VariablesToTable` from
@@ -230,13 +230,22 @@ the performance globaltag that is prepended, not by `--cat-payload-name` /
 supported by the module is loaded. See "conditions database payloads" in
 `analysis/scripts/modeSelector/README.md`.
 
-The script prepends `getAnalysisGlobaltag()`, which does not contain the
-ModeSelector payloads, so the performance globaltag serving them has to be
-given explicitly:
+The script prepends `getAnalysisGlobaltag()` for the FEI payloads. It does not contain
+the ModeSelector payloads, which are served by the performance globaltag, so the script
+also prepends the globaltag given with `--globaltag`. It has no default, since the
+recommended performance globaltag changes over time and a stale default would keep
+serving an old training without any error. Pass the current one explicitly:
 
 ```bash
-basf2 applyModeSelector.py -- --globaltag <tag holding the modeSelector payloads>
+basf2 applyModeSelector.py -- --globaltag <performance globaltag>
 ```
+
+Without `--globaltag` (and without local weightfiles) the payloads are not found and
+basf2 stops before processing any event.
+
+The payloads of the current `mc16rd_v3` training are valid for experiments 12 to 35, so
+the script needs run-dependent MC or data from these experiments as input (the default
+validation file is from experiment 26).
 
 Alternatively point `--cat-model` / `--main-model` at the local
 `modeSelector_cat.root` / `modeSelector_main.root` weightfiles produced by

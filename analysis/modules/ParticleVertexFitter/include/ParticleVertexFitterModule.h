@@ -202,11 +202,11 @@ namespace Belle2 {
      * update the map of daughter and tracks, find out which tracks belong to each daughter.
      * @param l represent the tracks ID
      * @param pars map of all parameters
-     * @param pard vector of parameters
+     * @param dauTracks vector of parameters
      * @param allparticles vector of all particles
      * @param daughter pointer to particle
      */
-    void updateMapOfTrackAndDaughter(unsigned& l, std::vector<std::vector<unsigned>>& pars, std::vector<unsigned>& pard,
+    void updateMapOfTrackAndDaughter(unsigned& l, std::vector<std::vector<unsigned>>& pars, std::vector<unsigned>& dauTracks,
                                      std::vector<Particle*>&  allparticles, const Particle* daughter);
 
     /**

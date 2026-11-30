@@ -270,10 +270,18 @@ Weightfiles exported before this (with placeholder variable names) still load:
 the module warns, treats them as contract version 1 (fatal if that version is no longer
 supported) and falls back to `config.HAS_INPUTS`.
 
-**Intervals of validity.** ModeSelector currently uses one training for all datasets (the
-experiment number is a network input), so its payloads have a single open-ended iov
-(`0,0,-1,-1`, the `convert_to_onnx.py` default). The module still looks up the payloads
-in `beginRun()` and, whenever the checksum of either one changes, reloads both and
+**Intervals of validity.** ModeSelector currently uses one training for all datasets in
+its range, so its payloads have a single iov. Because the experiment number is a network
+input, that iov should cover the experiments the training was made on rather than be
+open-ended: the current `mc16rd_v3` training uses run-dependent MC16rd from experiments
+12 to 35, so its payloads are valid for `exp 12-35, all runs`. Outside that range
+(run-independent MC with experiment 0 or 1003, or experiments after 35) no payload is
+found and basf2 stops before processing any event. This is intended, since the network
+would otherwise be evaluated on experiment values it never saw in training.
+`convert_to_onnx.py` writes an open-ended iov (`0,0,-1,-1`) by default, so pass the
+range explicitly when exporting payloads for upload (see below).
+
+The module looks up the payloads in `beginRun()` and, whenever the checksum of either one changes, reloads both and
 repeats all the checks above (contract version, same training, output classes, feature
 selection). Dataset-dependent trainings can therefore be uploaded as further revisions
 under the same name with different iovs, without changing the module. Local weightfiles
@@ -299,12 +307,13 @@ it for processing. Payloads are immutable, so replacing a model means deleting
 the old iovs (`b2conditionsdb iovs delete <tag>`, with the tag reopened to
 `OPEN`) and uploading again, which creates a new revision.
 
-The payloads are not in the official analysis globaltag yet, so
-`getAnalysisGlobaltag()` alone will not resolve them. Until they are, prepend the
-globaltag holding them in addition to the analysis globaltag:
+The payloads are served by the performance globaltag, not by the analysis globaltag, so
+`getAnalysisGlobaltag()` alone will not resolve them. Prepend the performance globaltag
+in addition to the analysis globaltag, which is still needed for the FEI:
 
 ```python
-basf2.conditions.prepend_globaltag('<tag holding the modeSelector payloads>')
+basf2.conditions.prepend_globaltag(ma.getAnalysisGlobaltag())
+basf2.conditions.prepend_globaltag('<performance globaltag>')
 ```
 
 ### `generatedDecayWeights.py` -- add generated-decay calibration weights
@@ -834,8 +843,10 @@ python3 training/convert_to_onnx.py --input-dir networks/ --output-dir onnx/ --a
   weightfile identifier and logged at inference time. Defaults to `unspecified`, so
   set it for anything that gets uploaded.
 - `--first-exp`, `--first-run`, `--final-exp`, `--final-run` control the
-  interval of validity for local payload entries. Keep the open-ended default: the module
-  does not reload payloads when the iov changes (see "Intervals of validity" above).
+  interval of validity for local payload entries. The default is open-ended
+  (`0,0,-1,-1`); for payloads that get uploaded, set it to the experiments the training
+  covers, for example `--first-exp 12 --final-exp 35` for `mc16rd_v3` (see
+  "Intervals of validity" above).
 
 For a practical end-to-end workflow using the example steering files, see
 `analysis/examples/modeSelector/README.md`.

@@ -59,7 +59,7 @@ MCMatcherParticlesModule::MCMatcherParticlesModule() : Module()
                  "- ccbarTagSignal: 1st digit is status of signal particle, 2nd digit is Nleft-1, 3rd digit is NextraFSP.\n"
                  "- ccbarTagMCpdg: PDG code of (charm) hadron outside tag (signal side).\n"
                  "- ccbarTagMCpdgMother: PDG code of the mother of the (charm) hadron outside tag (signal side).\n"
-                 "- ccbarTagNleft: number of particles (composites have priority) left outisde tag.\n"
+                 "- ccbarTagNleft: number of particles (composites have priority) left outside tag.\n"
                  "- ccbarTagNextraFSP: number of extra FSP particles attached to the tag.\n"
                  "- ccbarTagSignalStatus: status of the targeted signal side particle.\n"
                  "- ccbarTagNwoMC: number of daughters without MC match.\n"

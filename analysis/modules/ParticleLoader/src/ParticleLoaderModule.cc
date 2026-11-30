@@ -119,7 +119,7 @@ void ParticleLoaderModule::initialize()
             << ", loadChargedCluster: " << m_loadChargedCluster);
 
   m_particles.registerInDataStore();
-  // regsiter temporary StoreArray of Particles needed for matchedMC variable
+  // register temporary StoreArray of Particles needed for matchedMC variable
   StoreArray<Particle>("tempParticles").registerInDataStore(DataStore::c_DontWriteOut);
   m_particleExtraInfoMap.registerInDataStore();
   //register relations if these things exists

@@ -2544,7 +2544,7 @@ def matchTagTruth(list_name, path):
     - ccbarTagSignal: 1st digit is status of signal particle, 2nd digit is Nleft-1, 3rd digit is NextraFSP.
     - ccbarTagMCpdg: PDG code of (charm) hadron outside tag (signal side).
     - ccbarTagMCpdgMother: PDG code of the mother of the (charm) hadron outside tag (signal side).
-    - ccbarTagNleft: number of particles (composites have priority) left outisde tag.
+    - ccbarTagNleft: number of particles (composites have priority) left outside tag.
     - ccbarTagNextraFSP: number of extra FSP particles attached to the tag.
     - ccbarTagSignalStatus: status of the targeted signal side particle.
     - ccbarTagNwoMC: number of daughters without MC match.
@@ -4612,8 +4612,8 @@ def getAnalysisGlobaltag(timeout=180) -> str:
                 analysis_tag = tag
         return analysis_tag
     # In case of issues with git, b2conditionsdb-recommend may take too much time.
-    except subprocess.TimeoutExpired as te:
-        B2FATAL(f'A {te} exception was raised during the call of getAnalysisGlobaltag(). '
+    except subprocess.TimeoutExpired as exc:
+        B2FATAL(f'A {exc} exception was raised during the call of getAnalysisGlobaltag(). '
                 'The function took too much time to retrieve the requested information '
                 'from the versioning repository.\n'
                 'Please try to re-run your job. In case of persistent failures, there may '

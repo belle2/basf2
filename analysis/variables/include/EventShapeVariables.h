@@ -92,7 +92,7 @@ namespace Belle2 {
     double cleoConeThrust1(const Particle* particle);
 
     /**
-     * Returns the 2-nd order cleo cone, calculated w/ respect to the thrust axis
+     * Returns the 2nd order cleo cone, calculated w/ respect to the thrust axis
      */
     double cleoConeThrust2(const Particle* particle);
 

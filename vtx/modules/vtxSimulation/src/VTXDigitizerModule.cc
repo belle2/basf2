@@ -59,6 +59,11 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("ToTCoefficientC", m_totCalibrationC, "ToT calibration coefficient C in ToT = A*Q + B - C/(Q-T) ", float(1.4e2));
   addParam("ToTCoefficientT", m_totCalibrationT, "ToT calibration coefficient T in ToT = A*Q + B - C/(Q-T) ", float(4e1));
   addParam("ChargeCollectionEfficiency", m_cce, "Fraction CE of deposited charge that is collected", float(1.0));
+  addParam("ApplyTDC", m_applyTDC, "Apply synthetic per-pixel TDC leading-edge timestamp", true);
+  addParam("TDCBinWidth", m_tdcBinWidth, "TDC clock bin width in ns (placeholder until ASIC spec)", float(5.0));
+  addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns, sets time-walk (placeholder until ASIC spec)",
+           float(10.0));
+  addParam("TDCJitter", m_tdcJitter, "Additional clock TDC jitter in ns (placeholder until ASIC spec)", float(1.0));
 
 
 
@@ -302,6 +307,39 @@ inline double pol3(double x, const double* c)
   return c[0] + x * (c[1] + x * (c[2] + x * c[3]));
 };
 
+double VTXDigitizerModule::driftTime(const ROOT::Math::XYZVector& r)
+{
+  const SensorInfo& info = *m_currentSensorInfo;
+  double distToReadout = 0.5 * info.getThickness() - r.z();
+  if (distToReadout <= 0) return 0;
+  // Integrate dz / v_z(z) to the readout plane (3 midpoint steps).
+  double time = 0;
+  const int nSteps = 3;
+  for (int i = 0; i < nSteps; ++i) {
+    double zMid = r.z() + (i + 0.5) / nSteps * distToReadout;
+    ROOT::Math::XYZVector E = info.getEField(ROOT::Math::XYZVector(r.x(), r.y(), zMid));
+    ROOT::Math::XYZVector v = info.getDriftVelocity(E, m_currentBField);
+    if (v.Z() <= 0) return 0; // no drift field at this depth: do not invent a time
+    time += (distToReadout / nSteps) / v.Z();
+  }
+  return time; // cm / (cm/ns) = ns
+}
+
+double VTXDigitizerModule::tdcTime(const SensorInfo& info, double arrivalTime, double chargeElectrons)
+{
+  if (!m_applyTDC || chargeElectrons <= 0) return 0;
+  double threshold = info.getApplyBinaryReadout() ? info.getBinaryHitThreshold()
+                     : info.getChargeThreshold() * info.getElectronToADU();
+  double q = std::max(chargeElectrons, threshold);
+  // Leading-edge crossing of a pulse rising with time constant m_tdcRiseTime:
+  // delay = rise * threshold / amplitude, jitter = noise / slope (+ clock jitter).
+  double walk = m_tdcRiseTime * threshold / q;
+  double jitter = sqrt(pow(info.getElectronicNoise() * m_tdcRiseTime / q, 2) + pow(m_tdcJitter, 2));
+  double t = arrivalTime + walk + gRandom->Gaus(0., jitter);
+  double binWidth = std::max<double>(m_tdcBinWidth, 1e-6);
+  return (floor(t / binWidth) + 0.5) * binWidth; // bin centre, bin 0 at t=0
+}
+
 void VTXDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double electrons)
 {
 
@@ -313,6 +351,8 @@ void VTXDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double elec
   // Two configurations: with default B field (B~1.5T) and B=0T
   double lorentzShift = fabs(m_currentBField.y()) > Unit::T ? info.getTanLorentzAngle() * distAlongEfield : 0;
   double sigmaDiffus = sqrt(info.getCloudSize() *  distAlongEfield);
+  // Arrival time at the readout plane; diffusion spread folds into TDC jitter.
+  double arrivalTime = m_currentHit->getGlobalTime() + driftTime(r);
 
   int nGroups = (int)(electrons / info.getElectronGroupSize()) + 1;
   double groupCharge = electrons / nGroups;
@@ -323,7 +363,7 @@ void VTXDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double elec
 
     // Cloud is not trapped, save it anyway into the closest pixel
     int iu = info.getUCellID(uPos, vPos, 1), iv = info.getVCellID(vPos, 1);
-    sensor[Digit(iu, iv)].add(groupCharge, m_currentParticle, m_currentTrueHit);
+    sensor[Digit(iu, iv)].add(groupCharge, m_currentParticle, m_currentTrueHit, arrivalTime);
   }
 
 }
@@ -400,7 +440,6 @@ void VTXDigitizerModule::saveDigits()
     auto sensorID = sensor.first;
     const SensorInfo& info =
       dynamic_cast<const SensorInfo&>(VXD::GeoCache::getInstance().getSensorInfo(sensorID));
-    double m_chargeThreshold = info.getChargeThreshold();
     for (Sensor::value_type& digitAndValue : sensor.second) {
       const Digit& d = digitAndValue.first;
       const DigitValue& v = digitAndValue.second;
@@ -413,6 +452,9 @@ void VTXDigitizerModule::saveDigits()
 
       //Add Noise where applicable
       double charge = addNoise(info, v.charge());
+      // TDC timestamp from the (noisy) collected charge, before ADC/binary scaling;
+      // noise-only digits (no collected charge) get no timestamp
+      double time = v.charge() > 0 ? tdcTime(info, v.time(), charge) : 0;
 
       //Signal processing
       if (info.getApplyBinaryReadout()) {
@@ -442,7 +484,7 @@ void VTXDigitizerModule::saveDigits()
       //Add the digit to datastore
       int digIndex = storeDigits.getEntries();
       storeDigits.appendNew(
-        VTXDigit(sensorID, d.u(), d.v(), charge));
+        VTXDigit(sensorID, d.u(), d.v(), charge, time));
 
       //If the digit has any relations to MCParticles, add the Relation
       if (v.particles().size() > 0) {

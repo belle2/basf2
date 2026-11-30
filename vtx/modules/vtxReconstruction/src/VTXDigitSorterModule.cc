@@ -143,9 +143,11 @@ void VTXDigitSorterModule::event()
         if (m_mergeDuplicates) {
           //Merge the two pixels. As the VTXDigit does not have setters we have to create a new object.
           const VTXDigit& old = *storeDigits[index - 1];
+          float dupTime = m_digitcopy[px.getIndex()].getTime();
+          float mergedTime = old.getTime() != 0 && (dupTime == 0 || old.getTime() < dupTime) ? old.getTime() : dupTime;
           // FIXME: Does it really make sense to add the charge of duplicate pixels?
           *storeDigits[index - 1] = VTXDigit(old.getSensorID(), old.getUCellID(), old.getVCellID(),
-                                             old.getCharge() + m_digitcopy[px.getIndex()].getCharge());
+                                             old.getCharge() + m_digitcopy[px.getIndex()].getCharge(), mergedTime);
           relationIndices[px.getIndex()] = std::make_pair(index - 1, false);
         } else {
           //Otherwise delete the second pixel by omitting it here and removing relation elements on consolidation

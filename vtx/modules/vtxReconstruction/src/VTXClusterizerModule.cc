@@ -289,8 +289,15 @@ void VTXClusterizerModule::writeClusters(VxdID sensorID)
     digit_weights.reserve(cls.size());
 
     const Pixel& seed = cls.getSeed();
+    // Charge-weighted mean/RMS of the pixel TDC times (uncorrected for time-walk)
+    double timeWeight(0), timeSum(0), timeSumSq(0);
 
     for (const VTX::Pixel& px : cls.pixels()) {
+      if (px.getTime() != 0 && px.getCharge() > 0) {
+        timeWeight += px.getCharge();
+        timeSum += px.getCharge() * px.getTime();
+        timeSumSq += px.getCharge() * px.getTime() * px.getTime();
+      }
       //Add the Pixel information to the two projections
       projU.add(px.getU(), info.getUCellPosition(px.getU()), px.getCharge());
       projV.add(px.getV(), info.getVCellPosition(px.getV()), px.getCharge());
@@ -364,12 +371,15 @@ void VTXClusterizerModule::writeClusters(VxdID sensorID)
                             projV.getMinCell(), projV.getSize(), +1.0, -1.0);
 
 
+    double clsTime = timeWeight > 0 ? timeSum / timeWeight : 0;
+    double clsTimeSigma = timeWeight > 0 ? sqrt(std::max(0., timeSumSq / timeWeight - clsTime * clsTime)) : 0;
+
     //Store Cluster into Datastore ...
     int clsIndex = storeClusters.getEntries();
     storeClusters.appendNew(sensorID, projU.getPos(), projV.getPos(), projU.getError(), projV.getError(),
                             rho, cls.getCharge(), seed.getCharge(),
                             cls.size(), projU.getSize(), projV.getSize(), projU.getMinCell(), projV.getMinCell(), clusterkind,
-                            sectorEtaValues, sectorShapeIndices
+                            sectorEtaValues, sectorShapeIndices, clsTime, clsTimeSigma
                            );
 
     //Create Relations to this Digit

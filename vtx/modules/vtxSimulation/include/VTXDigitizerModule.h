@@ -51,19 +51,24 @@ namespace Belle2 {
       /** Type to store contributions to pixel charge by different particles */
       typedef std::map<RelationElement::index_type, RelationElement::weight_type> relations_map;
       /** Constructor */
-      DigitValue(): m_charge(0) {}
+      DigitValue(): m_charge(0), m_timeCharge(0) {}
       /** Add charge to the pixel
        * @param charge charge in electrons to be added
        * @param particle Index of the particle contributing the charge, -1 for no particle/noise
+       * @param time Arrival time of this charge in ns (charge-weighted
+       *             into the pixel mean; ignored for charge <= 0)
        */
-      void add(double charge, int particle = -1, int truehit = -1)
+      void add(double charge, int particle = -1, int truehit = -1, double time = 0)
       {
         if (particle >= 0) m_particles[particle] += charge;
         if (truehit >= 0) m_truehits[truehit] += charge;
+        if (charge > 0) m_timeCharge += charge * time;
         m_charge += charge;
       }
       /** Return the charge collected in the pixel */
       double charge() const { return m_charge; }
+      /** Return the charge-weighted mean arrival time in ns (0 if no charge) */
+      double time() const { return m_charge > 0 ? m_timeCharge / m_charge : 0; }
       /** Return the map containing all particle contributions to the pixel charge */
       const relations_map& particles() const { return m_particles; }
       /** Return the map containing all truehit contributions to the pixel charge */
@@ -71,6 +76,8 @@ namespace Belle2 {
     protected:
       /** charge of the pixel */
       double m_charge;
+      /** sum of charge * arrival time, for the charge-weighted mean time */
+      double m_timeCharge;
       /** particle contributions to the charge */
       relations_map m_particles;
       /** truehit contributions to the charge */
@@ -109,6 +116,12 @@ namespace Belle2 {
        * @return the new charge of the pixel.
        */
       double addNoise(const SensorInfo& info, double charge);
+      /** Drift time in ns for charge deposited at position r, integrating
+       * 1/v_z along the E field to the readout plane. */
+      double driftTime(const ROOT::Math::XYZVector& r);
+      /** Synthetic TDC timestamp in ns: arrival + time-walk + jitter,
+       * quantized to the TDC bin (bin centre). 0 if disabled or no charge. */
+      double tdcTime(const SensorInfo& info, double arrivalTime, double chargeElectrons);
       /** Save all digits to the datastore */
       void saveDigits();
 
@@ -152,6 +165,14 @@ namespace Belle2 {
       float m_cce;
       /** ToT to DAC conversion factor*/
       float m_tot2Dac;
+      /** Apply synthetic per-pixel TDC timestamp */
+      bool m_applyTDC;
+      /** TDC clock bin width in ns */
+      float m_tdcBinWidth;
+      /** Front-end pulse rise-time constant in ns; sets time-walk and jitter */
+      float m_tdcRiseTime;
+      /** Additional (clock) TDC jitter in ns, added in quadrature */
+      float m_tdcJitter;
 
       /** Structure containing all existing sensors */
       Sensors m_sensors;

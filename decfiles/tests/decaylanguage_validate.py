@@ -25,6 +25,7 @@ from b2test_utils import check_error_free, is_ci, skip_test
 # Pin the version so the set of diagnostics applied to the decfiles cannot
 # change by itself; bump it deliberately when a new decaylanguage is wanted.
 VALIDATE_COMMAND = ["uvx", "-q", "--from", "decaylanguage==1.1.4", "decaylanguage-validate"]
+ADDITIONAL_DECAY_MODELS = ["BTO3PI_CPB2"]
 
 
 def changed_decfiles():
@@ -76,7 +77,8 @@ if __name__ == "__main__":
             "DLW005",
             "--ignore",
             "DLW011",
-        ],
+            "--additional-decay-model",
+        ] + ADDITIONAL_DECAY_MODELS,
     )
     # Run validate again in generic decfile where missing CDecay is not allowed
     check_error_free(

@@ -131,9 +131,9 @@ def channelT0_calibration(sroot=False):
     #   define calibration
     cal = Calibration(name='TOP_channelT0', collector=collector,
                       algorithms=algorithm, input_files=inputFiles)
-    for globalTag in reversed(globalTags):
+    for globalTag in globalTags:
         cal.use_central_database(globalTag)
-    for localDB in reversed(localDBs):
+    for localDB in localDBs:
         cal.use_local_database(localDB)
     cal.pre_collector_path = main
     cal.max_files_per_collector_job = 1

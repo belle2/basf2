@@ -62,7 +62,7 @@ def main(uniqueIdentifier, inputfile='', working_dir='', is_belle=False, sampler
         b2.conditions.prepend_globaltag(ma.getAnalysisGlobaltag())
         ma.inputMdstList(environmentType="default", filelist='', path=path)
     else:
-        # Set Belle enviroment
+        # Set Belle environment
         os.environ['USE_GRAND_REPROCESS_DATA'] = '1'
         os.environ['PGUSER'] = 'g0db'
 

@@ -253,7 +253,7 @@ namespace Belle2 {
 
       // chi2's, step size, # iterations
       double chinew = 0, chit = 0, chik = 0;
-      double alph = 1.;
+      double alpha = 1.;
       nit = 0;
       // convergence criteria (as in WWINIT)
       int nitmax = 200;
@@ -408,19 +408,19 @@ namespace Belle2 {
 
           // calculate shift of unmeasured parameters
 
-          // dxi = -alph*W1^-1 * Fxi^T*Sinv*r
-          // => dxi is solution of W1*dxi = -alph*Fxi^T*Sinv*r
+          // dxi = -alpha*W1^-1 * Fxi^T*Sinv*r
+          // => dxi is solution of W1*dxi = -alpha*Fxi^T*Sinv*r
           // Compute rights hand side first
           // Sinv*r was already calculated and is stored in lambda
-          // dxi = -alph*Fxi^T*lambda + 0*dxi
+          // dxi = -alpha*Fxi^T*lambda + 0*dxi
 
-          B2DEBUG(11, "alph = " << alph);
+          B2DEBUG(11, "alpha = " << alpha);
           if (debug > 1) {
             debug_print(lambda, "lambda");
             debug_print(&(Fxi.matrix), "Fxi");
           }
 
-          gsl_blas_dgemv(CblasTrans, -alph, &Fxi.matrix, lambda, 0, dxi);
+          gsl_blas_dgemv(CblasTrans, -alpha, &Fxi.matrix, lambda, 0, dxi);
 
           if (debug > 1) {
             debug_print(dxi, "dxi0");
@@ -572,24 +572,24 @@ namespace Belle2 {
           ierr = 2;
         } else if ((sbad && nit > 1) || !updatesuccess) {
 // *-- ChiK increased, try smaller step
-          if (alph == almin) {
+          if (alpha == almin) {
             repeat = true;   // false;
             ierr = 3;
           } else {
-            alph  =  std::max(almin, 0.5 * alph);
+            alpha  =  std::max(almin, 0.5 * alpha);
             scut  =  true;
             repeat = true;
             ierr = 4;
           }
         } else {
 // *-- Keep going..
-          alph  =  std::min(alph + 0.1, 1.);
+          alpha  =  std::min(alpha + 0.1, 1.);
           repeat = true;
           ierr = 5;
         }
 
         B2DEBUG(10, "======== NIT = " << nit << ",  CHI2 = " << chinew
-                << ",  ierr = " << ierr << ", alph=" << alph);
+                << ",  ierr = " << ierr << ", alpha=" << alpha);
 
         for (unsigned int i = 0; i < fitobjects.size(); ++i)
           B2DEBUG(10, "fitobject " << i << ": " << *fitobjects[i]);

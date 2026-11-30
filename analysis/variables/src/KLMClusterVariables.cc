@@ -565,7 +565,7 @@ Returns the std deviation of the 2nd axis from a PCA of the KLMCluster associate
 
 )DOC","cm");
   REGISTER_VARIABLE("klmClusterShapeStdDev3", klmClusterShapeStdDev3, R"DOC(
-Returns the std deviation of the 3nd axis from a PCA of the KLMCluster associated to this Particle. This variable returns 0 if this KLMCluster has all the 2D hits lying on a 2D plane.
+Returns the std deviation of the 3rd axis from a PCA of the KLMCluster associated to this Particle. This variable returns 0 if this KLMCluster has all the 2D hits lying on a 2D plane.
 
 .. warning::
   This variable only works on mdsts created with release-10 and onwards. For mdsts created with a previous release this variable would

@@ -205,7 +205,7 @@ def get_tflat_model(parameters, number_of_features):
         name="ClassifierMLP",
     )(features)
 
-    # Add a sigmoid as a binary classifer.
+    # Add a sigmoid as a binary classifier.
     outputs = keras.layers.Dense(units=1, activation="sigmoid", name="sigmoid")(features)
     model = keras.Model(inputs=inputs, outputs=outputs)
     return model

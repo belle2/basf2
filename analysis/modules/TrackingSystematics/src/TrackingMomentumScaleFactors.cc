@@ -49,7 +49,8 @@ The module modifies the input particleLists by scaling track momenta as given by
   addParam("scale", m_scale, "scale factor to be applied to 3-momentum", nan(""));
   addParam("payloadName", m_payloadName,
            "Base name of the table used for reweighing. The suffix '_data' or '_MC' is appended automatically "
-           "depending on whether the module runs on data or MC.", std::string(""));
+           "depending on whether the module runs on data or MC. Note if smearingFactorName is not \"\" you have to provide the full payload name!",
+           std::string(""));
   addParam("scalingFactorName", m_scalingFactorName, "Label for the scale factor in the look up table", std::string(""));
   addParam("smearingFactorName", m_smearingFactorName, "Label for the smearing factor in the look up table", std::string(""));
 }
@@ -79,14 +80,8 @@ void TrackingMomentumScaleFactorsModule::beginRun()
     if (not(*m_ParticleWeightingLookUpTable.get()).isValid()) {
       StoreObjPtr<EventMetaData> evt;
 
-      std::string fullPayloadName = m_payloadName;
-      // For the smearing no suffix is added.
-      if (!m_scalingFactorName.empty()) {
-        fullPayloadName += Environment::Instance().isMC() ? "_MC" : "_data";
-      }
-
       B2FATAL("There is no valid payload for this run!"
-              << LogVar("payload", fullPayloadName)
+              << LogVar("payload", m_ParticleWeightingLookUpTable->getName())
               << LogVar("experiment", evt->getExperiment())
               << LogVar("run", evt->getRun())
              );

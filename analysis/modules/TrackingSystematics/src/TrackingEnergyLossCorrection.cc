@@ -71,9 +71,8 @@ void TrackingEnergyLossCorrectionModule::beginRun()
   if (m_ParticleWeightingLookUpTable != nullptr) {
     if (not(*m_ParticleWeightingLookUpTable.get()).isValid()) {
       StoreObjPtr<EventMetaData> evt;
-      std::string fullPayloadName =  m_payloadName + (Environment::Instance().isMC() ? "_MC" : "_data");
       B2FATAL("There is no valid payload for this run!"
-              << LogVar("payload", fullPayloadName)
+              << LogVar("payload", m_ParticleWeightingLookUpTable->getName())
               << LogVar("experiment", evt->getExperiment())
               << LogVar("run", evt->getRun())
              );

@@ -708,13 +708,15 @@ def update_pickle(args, cache=None, roundMode=None):
 
 def get_training_cache(args):
     """
-    Checks if the FEI training is still ongoing.
-    The training is finished if the FEI reached stage 7
+    Returns (cache, roundMode) of the current training.
+    Returns (-1, 0) if no Summary.pickle exists yet (training not started).
+    Raises RuntimeError if the pickle has cache=None, which indicates a corrupt state.
     """
     if not os.path.isfile(f'{args.directory}/collection/Summary.pickle'):
         return -1, 0
     particles, configuration = pickle.load(open(f'{args.directory}/collection/Summary.pickle', 'rb'))
-    # return configuration.cache != 7
+    if configuration.cache is None:
+        raise RuntimeError('FEI-distributed: Summary.pickle has cache=None, the training state is corrupt')
     return configuration.cache, configuration.roundMode
 
 
@@ -765,9 +767,8 @@ if __name__ == '__main__':
             print('Submitting jobs')
             # if not resubmit also retrain BDTs if needed
             if start == 5:
-                if get_training_cache(args)[0] is None or get_training_cache(
-                        args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
-                    print('FEI-distributed: no training, because cache is None or <= 0, or roundMode is 3 or 1')
+                if get_training_cache(args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
+                    print('FEI-distributed: no training, because cache is <= 0, or roundMode is 3 or 1')
                 else:
                     print('FEI-distributed: (train) Do available trainings for stage: ', get_training_cache(args))
                     do_trainings(args)
@@ -853,7 +854,7 @@ if __name__ == '__main__':
         if start == -2:
             print('FEI-distributed: Attempting to start a retraining')
             if args.retrain >= 0:
-                if get_training_cache(args)[0] is None:
+                if get_training_cache(args)[0] < 0:
                     raise RuntimeError(
                         f'FEI-REtrain: Cannot retrain! No training data found in {args.directory}/collection/Summary.pickle')
                 if args.retrain-1 > get_training_cache(args)[0]:
@@ -885,14 +886,13 @@ if __name__ == '__main__':
     # 5. We merge the output of the jobs
     # 6. We update the inputs of the jobs (input of next stage is the output of the current stage)
     # 7. We clean the job directories so they can be used during the next stage again.
-    if get_training_cache(args)[0] is not None and get_training_cache(args)[0] > args.end:
+    if get_training_cache(args)[0] > args.end:
         raise RuntimeError(
             f"FEI-distributed: Check args.end this doesn't make sense: {args.end}, training is at {get_training_cache(args)}")
 
     while get_training_cache(args)[1] != 2 and get_training_cache(args)[0] <= args.end:
-        if get_training_cache(args)[0] is None or get_training_cache(
-                args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
-            print('FEI-distributed: no training, because cache is None or <= 0, or roundMode is 3 or 1')
+        if get_training_cache(args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
+            print('FEI-distributed: no training, because cache is <= 0, or roundMode is 3 or 1')
         else:
             print('FEI-distributed: (train) Do available trainings for stage: ', get_training_cache(args))
             do_trainings(args)

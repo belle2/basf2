@@ -108,8 +108,3 @@ TBranch: p, 0.2437
 TBranch: E, 0.2804
 TBranch: InvM, 0.1387
 TBranch: identification, 0.03751
-.
-----------------------------------------------------------------------
-Ran 1 test in 19.410s
-
-OK

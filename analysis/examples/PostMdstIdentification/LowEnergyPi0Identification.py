@@ -57,13 +57,18 @@ pi0_list = 'pi0:gamma'
 ma.reconstructDecay('pi0:gamma -> gamma:pi0 gamma:pi0', mass_cut,
                     path=analysis_path)
 if arguments.belle1:
-    tag = 'performance_belle_20261126'
+    analysis_tag = ma.getAnalysisGlobaltagB2BII()
+    performance_tag = 'performance_belle_20261126'
 else:
-    tag = 'performance_release08_20261126'
+    analysis_tag = ma.getAnalysisGlobaltag()
+    performance_tag = 'performance_release08_20261126'
 
-# Low-energy pi0 identification requires a payload stored in the performance
-# global tag. It must be appended (or prepended) manually.
-basf2.conditions.append_globaltag(tag)
+# Analysis global tag for beamBackgroundMVA_MC16rd and FakePhotonMVA_MC16rd
+# payloads.
+basf2.conditions.prepend_globaltag(analysis_tag)
+
+# Performance global tag for low-energy pi0 identification payloads.
+basf2.conditions.prepend_globaltag(performance_tag)
 
 ma.lowEnergyPi0Identification(pi0_list, 'gamma:pi0', path=analysis_path)
 

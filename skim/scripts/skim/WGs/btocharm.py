@@ -226,8 +226,6 @@ class BtoDstarpipipi0_D0pi_Kpi(BaseSkim):
         Bcuts = "5.2 < Mbc and abs(deltaE) < 0.3"
 
         ma.reconstructDecay("B+:Dstarpipipi0_D0pi_Kpi -> D*-:D0_Kpi pi+:GoodTrack pi+:GoodTrack pi0:bth_skim", Bcuts,
-                            candidate_limit=100,
-                            ignoreIfTooManyCandidates=False,
                             path=path)
 
         return ["B+:Dstarpipipi0_D0pi_Kpi"]
@@ -586,8 +584,6 @@ class B0toDstarPi_D0pi_Kpipipi_Kpipi0(BaseSkim):
         BsigList = []
         for chID, channel in enumerate(BsigChannels):
             ma.reconstructDecay("B0:Dstarpi_Kpipipi_Kpipi0" + str(chID) + " -> " + channel, Bcuts, chID,
-                                candidate_limit=100,
-                                ignoreIfTooManyCandidates=False,
                                 path=path)
             BsigList.append("B0:Dstarpi_Kpipipi_Kpipi0" + str(chID))
 
@@ -1405,11 +1401,11 @@ class B0toDs1D(BaseSkim):
         ma.copyLists(outputListName="D_s+:all_B0toDs1D", inputListNames=DsList, path=path)
 
         ma.reconstructDecay(decayString="D_s*+:Ds1D_B0toDs1D -> D_s+:all_B0toDs1D gamma:loose",
-                            cut="[2.062 < M < 2.131] and [0.072 < massDifference(0) < 0.179]", candidate_limit=100, path=path)
+                            cut="[2.062 < M < 2.131] and [0.072 < massDifference(0) < 0.179]", path=path)
         ma.reconstructDecay(decayString="D_s1+:Ds1D_B0toDs1D -> D_s*+:Ds1D_B0toDs1D pi0:bth_skim",
-                            cut="[2.288 < M < 2.507] and [0.247 < massDifference(0) < 0.378]", candidate_limit=100, path=path)
+                            cut="[2.288 < M < 2.507] and [0.247 < massDifference(0) < 0.378]", path=path)
         ma.reconstructDecay(decayString="B0:B0toDs1D -> D_s1+:Ds1D_B0toDs1D D-:Kpipi",
-                            cut="[5.2 < Mbc < 5.3] and [-0.5 < deltaE < 0.5]", candidate_limit=100, path=path)
+                            cut="[5.2 < Mbc < 5.3] and [-0.5 < deltaE < 0.5]", path=path)
 
         return ["B0:B0toDs1D"]
 
@@ -1449,15 +1445,11 @@ class B0toDomegapi_Kpipi_pipipi0(BaseSkim):
         ma.reconstructDecay(
             decayString="omega:B0toDomegapi_Kpipi_pipipi0 -> pi-:GoodTrack pi+:GoodTrack pi0:eff40_May2020Fit",
             cut=omegacuts,
-            candidate_limit=100,
-            ignoreIfTooManyCandidates=False,
             path=path)
         ma.reconstructDecay("D-:B0toDomegapi_Kpipi_pipipi0 -> K+:GoodTrack pi-:GoodTrack pi-:GoodTrack", Dcuts, path=path)
         ma.reconstructDecay(
             "B0:B0toDomegapi_Kpipi_pipipi0 -> D-:B0toDomegapi_Kpipi_pipipi0 omega:B0toDomegapi_Kpipi_pipipi0 pi+:GoodTrack",
             cut=Bcuts,
-            candidate_limit=100,
-            ignoreIfTooManyCandidates=False,
             path=path)
 
         return ["B0:B0toDomegapi_Kpipi_pipipi0"]
@@ -1498,15 +1490,11 @@ class B0toDomegapi_Kspi_pipipi0(BaseSkim):
         ma.reconstructDecay(
             "omega:B0toDomegapi_Kspi_pipipi0 -> pi-:GoodTrack pi+:GoodTrack pi0:eff40_May2020Fit",
             omegacuts,
-            candidate_limit=100,
-            ignoreIfTooManyCandidates=False,
             path=path)
         ma.reconstructDecay("D-:B0toDomegapi_Kspi_pipipi0 -> K_S0:merged pi-:GoodTrack", Dcuts, path=path)
         ma.reconstructDecay(
             "B0:B0toDomegapi_Kspi_pipipi0 -> D-:B0toDomegapi_Kspi_pipipi0 omega:B0toDomegapi_Kspi_pipipi0 pi+:GoodTrack",
             Bcuts,
-            candidate_limit=100,
-            ignoreIfTooManyCandidates=False,
             path=path)
 
         return ["B0:B0toDomegapi_Kspi_pipipi0"]
@@ -1547,14 +1535,10 @@ class BtoD0pi_Kpiomega_pipipi0(BaseSkim):
         ma.reconstructDecay(
             "omega:BtoD0pi_Kpiomega_pipipi0 -> pi-:GoodTrack pi+:GoodTrack pi0:eff40_May2020Fit",
             omegacuts,
-            candidate_limit=100,
-            ignoreIfTooManyCandidates=False,
             path=path)
         ma.reconstructDecay(
             "anti-D0:BtoD0pi_Kpiomega_pipipi0 -> K+:GoodTrack pi-:GoodTrack omega:BtoD0pi_Kpiomega_pipipi0",
             Dcuts,
-            candidate_limit=100,
-            ignoreIfTooManyCandidates=False,
             path=path)
         ma.reconstructDecay("B+:BtoD0pi_Kpiomega_pipipi0 -> anti-D0:BtoD0pi_Kpiomega_pipipi0 pi+:GoodTrack", Bcuts, path=path)
 

@@ -34,7 +34,8 @@ if arguments.belle1:
         basf2.find_file('analysis/mdstBelle1_exp65_charged.root', 'validation'),
         path=analysis_path)
 else:
-    ma.inputMdst(filename=basf2.find_file("mdst16.root", "validation"),
+    ma.inputMdst(filename=basf2.find_file('udst16_feiHadronic.root',
+                                          'validation'),
                  path=analysis_path)
 
 # Reconstruction of photons. Low-energy pi0 identifcation needs

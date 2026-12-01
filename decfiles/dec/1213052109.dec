@@ -20,18 +20,12 @@ Enddecay
 Decay B-sig
   1.00 D0sig K- PHSP;
 Enddecay
-
-Decay B+sig
-  1.00 anti-D0sig K+ PHSP;
-Enddecay
+CDecay B+sig
 
 Decay D0sig
   1.00 K_S0sig pi+ pi- pi0sig PHSP;
 Enddecay
-
-Decay anti-D0sig
-  1.00 K_S0sig pi+ pi- pi0sig PHSP;
-Enddecay
+CDecay anti-D0sig
 
 Decay pi0sig
   1 gamma gamma PHSP;

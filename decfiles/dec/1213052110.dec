@@ -21,19 +21,13 @@ Decay B-sig
   0.00491 D0sig pi- PHSP;
   # 0.00037 D0sig K-                       PHSP;
 Enddecay
-
-Decay B+sig
-  0.00491 anti-D0sig pi+ PHSP;
-Enddecay
+CDecay B+sig
 
 Decay D0sig
   0.006000000 K_S0sig pi+ pi- pi0sig PHSP;
   # 0.0018    pi+ pi- pi0sig                   D_DALITZ;
 Enddecay
-
-Decay anti-D0sig
-  0.006000000 K_S0sig pi+ pi- pi0sig PHSP;
-Enddecay
+CDecay anti-D0sig
 
 Decay pi0sig
   1 gamma gamma PHSP;

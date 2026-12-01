@@ -651,15 +651,16 @@ class CombinedSkim(BaseSkim):
         Parameters:
             path (basf2.Path): Skim path to be processed.
         """
-        ModulesAndParams = []
+        ModulesAndParams = {}
         for skim in self:
             DummyPath = b2.Path()
             skim.load_standard_lists(DummyPath)
 
-            # Create a hashable data object to store the information about which
-            # standard lists have been added to the path.
-            ModulesAndParams.extend(tuple([
-                (
+            # Create a hashable key for the module+parameter combination and remember
+            # the module instance name so it can be restored below. The name is not part
+            # of the key, so the deduplication behaviour stays the same.
+            for module in DummyPath.modules():
+                key = (
                     module.type(),
                     tuple(sorted(
                         (param.name, _hashable_list(param.values) if isinstance(param.values, list) else param.values)
@@ -667,15 +668,12 @@ class CombinedSkim(BaseSkim):
                         if param.values != param.default
                     )),
                 )
-                for module in DummyPath.modules()
-            ]))
-
-        # Take this data structure and convert it to a dict. This removes any duplicate entries.
-        ModulesAndParams = dict.fromkeys(ModulesAndParams)
+                ModulesAndParams.setdefault(key, module.name())
 
         # Add the (now unique) module+param combinations to the main path
-        for module, params in ModulesAndParams:
-            path.add_module(module, **dict(params))
+        for (module, params), name in ModulesAndParams.items():
+            new_module = path.add_module(module, **dict(params))
+            new_module.set_name(name)
 
     def additional_setup(self, path):
         """Run the `BaseSkim.additional_setup` function of each skim.

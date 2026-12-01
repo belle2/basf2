@@ -38,7 +38,7 @@ else:
                                           'validation'),
                  path=analysis_path)
 
-# Reconstruction of photons. Low-energy pi0 identifcation needs
+# Reconstruction of photons. Low-energy pi0 identification needs
 # beam-background and fake-photon probabilities.
 gamma_list = 'gamma:all'
 ma.fillParticleList(gamma_list, '', path=analysis_path)

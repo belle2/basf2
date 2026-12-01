@@ -178,7 +178,7 @@ _RegisteredSkims = [
     ("14141003", "btocharm", "B0toDstarD"),
     ("14121300", "btocharm", "B0toD0Kpipi0_pi0"),
     ("14160200", "btocharm", "B0toDs1D_invalid"),  # deprecated
-    ("14160201", "btocharm", "B0toDs1D"),
+    ("14160202", "btocharm", "B0toDs1D"),
     ("14160201", "btocharm", "B0toDDs0star"),
     ("14141701", "btocharm", "B0toDomegapi_Kpipi_pipipi0_invalid"),  # deprecated
     ("14141702", "btocharm", "B0toDomegapi_Kpipi_pipipi0"),

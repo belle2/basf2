@@ -146,7 +146,7 @@ _RegisteredSkims = [
     # B0 -> D-(k+ ""- pi-)pi+
     ("14140500", "btocharm", "BtoD0h_Kspi0pi0_invalid"),  # deprecated
     # Add when skim script is ready
-    ("14161400", "btocharm", "BtoDstarpipipi0_D0pi_Kpi"),
+    ("14161401", "btocharm", "BtoDstarpipipi0_D0pi_Kpi"),
     ("14120600", "btocharm", "B0toDpi_Kpipi"),
     ("14120602", "btocharm", "B0toDpi_KpipiLooseDelE"),
     ("14120601", "btocharm", "B0toDpi_Kspi"),   # B0 -> D-(Ks pi-)pi+
@@ -155,11 +155,11 @@ _RegisteredSkims = [
     ("14120700", "btocharm", "B0toDstarPi_D0pi_Kpi"),
     # merge  B0 -> D*-(anti-D0 pi-)pi+ with anti-D0 -> k- pi+ pi+ pi-
     # and anti-D0 -> K- pi+ pi0
-    ("14120800", "btocharm", "B0toDstarPi_D0pi_Kpipipi_Kpipi0"),
+    ("14120801", "btocharm", "B0toDstarPi_D0pi_Kpipipi_Kpipi0"),
     ("14121100", "btocharm", "B0toDrho_Kpipi"),
     ("14121101", "btocharm", "B0toDrho_Kspi"),
     ("14121200", "btocharm", "B0toDstarRho_D0pi_Kpi"),
-    ("14121201", "btocharm", "B0toDstarRho_D0pi_Kpipipi_Kpipi0"),
+    ("14121202", "btocharm", "B0toDstarRho_D0pi_Kpipipi_Kpipi0"),
     ("14121600", "btocharm", "BptoD0etapi_Kpi"),
     ("14121601", "btocharm", "BptoD0pipi0_Kpi"),
     ("14140100", "btocharm", "BtoD0h_hh"),
@@ -174,11 +174,11 @@ _RegisteredSkims = [
     ("14141002", "btocharm", "B0toDD_Kpipi_Kspi"),
     ("14141003", "btocharm", "B0toDstarD"),
     ("14121300", "btocharm", "B0toD0Kpipi0_pi0"),
-    ("14160200", "btocharm", "B0toDs1D"),
+    ("14160201", "btocharm", "B0toDs1D"),
     ("14160201", "btocharm", "B0toDDs0star"),
-    ("14141701", "btocharm", "B0toDomegapi_Kpipi_pipipi0"),
-    ("14141702", "btocharm", "B0toDomegapi_Kspi_pipipi0"),
-    ("14141703", "btocharm", "BtoD0pi_Kpiomega_pipipi0"),
+    ("14141702", "btocharm", "B0toDomegapi_Kpipi_pipipi0"),
+    ("14141703", "btocharm", "B0toDomegapi_Kspi_pipipi0"),
+    ("14141704", "btocharm", "BtoD0pi_Kpiomega_pipipi0"),
     ("14141805", "btocharm", "antiB0toDstar0pipi_Kpi"),
     ("14121401", "btocharm", "BtoDstpipi_D0pi_Kpi"),
     ("14121402", "btocharm", "BtoDpipi_Kpipi"),
@@ -276,16 +276,16 @@ _RegisteredSkims = [
     ("18570900", "taupair", "TauToMuMuMu"),
 
     # --- WG9: Charmless B decays ---
-    ("19120100", "btocharmless", "BtoPi0Pi0"),
+    ("19120101", "btocharmless", "BtoPi0Pi0"),
     ("19120400", "btocharmless", "BtoRhopRhom_invalid"),
-    ("19120401", "btocharmless", "BtoRhopRhom"),
+    ("19120402", "btocharmless", "BtoRhopRhom"),
     ("19130201", "btocharmless", "BtoHadTracks"),
     ("19130300", "btocharmless", "BtoHad1Pi0"),
     ("19130310", "btocharmless", "BtoHad3Tracks1Pi0"),
-    ("19130600", "btocharmless", "BtoPi0Eta"),
+    ("19130601", "btocharmless", "BtoPi0Eta"),
     ("19140100", "btocharmless", "BtoEtaRhop"),
     ("19140200", "btocharmless", "BtoEtapRhop"),
-    ("19140300", "btocharmless", "BtoEtaOmega"),
+    ("19140301", "btocharmless", "BtoEtaOmega"),
     ("19140400", "btocharmless", "BtoEtapOmega"),
     ("19140500", "btocharmless", "BtoEtapKstp"),
 ]

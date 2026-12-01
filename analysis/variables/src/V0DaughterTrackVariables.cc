@@ -262,13 +262,13 @@ namespace Belle2 {
     }
 
 
-    int convertedPhotonLoadHelixParams(const Particle* gamma, int daughterIndex1, int daughterIndex2, double& Phi01, double& D01,
+    int convertedPhotonLoadHelixParams(const Particle* track1, const Particle* track2, double& Phi01, double& D01,
                                        double& Omega1, double& Z01, double& TanLambda1, double& Phi02, double& D02, double& Omega2, double& Z02,
                                        double& TanLambda2)
     {
       //Get helix parameters
       //Electron/track 1
-      const TrackFitResult* e1TrackFit = gamma->getDaughter(daughterIndex1)->getTrackFitResult();
+      const TrackFitResult* e1TrackFit = track1->getTrackFitResult();
       if (!e1TrackFit) return -1;
       Helix e1Helix = e1TrackFit->getHelix();
 
@@ -279,7 +279,7 @@ namespace Belle2 {
       TanLambda1 = e1Helix.getTanLambda();
 
       //Electron/track 2
-      const TrackFitResult* e2TrackFit = gamma->getDaughter(daughterIndex2)->getTrackFitResult();
+      const TrackFitResult* e2TrackFit = track2->getTrackFitResult();
       if (!e2TrackFit) return -2;
       Helix e2Helix = e2TrackFit->getHelix();
 
@@ -296,18 +296,20 @@ namespace Belle2 {
 
     }
 
-    double convertedPhotonInvariantMass(const Particle* gamma, const std::vector<double>& daughterIndices)
+    int convertedPhotonLoadHelixParams(const Particle* gamma, int daughterIndex1, int daughterIndex2, double& Phi01, double& D01,
+                                       double& Omega1, double& Z01, double& TanLambda1, double& Phi02, double& D02, double& Omega2, double& Z02,
+                                       double& TanLambda2)
     {
-      //Do basic checks
-      int errFlag = convertedPhotonErrorChecks(gamma, daughterIndices);
-      if (errFlag == -1) {return Const::doubleNaN;}
+      return convertedPhotonLoadHelixParams(gamma->getDaughter(daughterIndex1), gamma->getDaughter(daughterIndex2),
+                                            Phi01, D01, Omega1, Z01, TanLambda1, Phi02, D02, Omega2, Z02, TanLambda2);
+    }
 
+    double convertedPhotonInvariantMassFromPair(const Particle* track1, const Particle* track2)
+    {
       //Load helix parameters
       double Phi01, D01, Omega1, Z01, TanLambda1, Phi02, D02, Omega2, Z02, TanLambda2;
-      int daughterIndex1 = int(daughterIndices[0]);
-      int daughterIndex2 = int(daughterIndices[1]);
-      errFlag = convertedPhotonLoadHelixParams(gamma, daughterIndex1, daughterIndex2, Phi01, D01, Omega1, Z01, TanLambda1, Phi02, D02,
-                                               Omega2, Z02, TanLambda2);
+      int errFlag = convertedPhotonLoadHelixParams(track1, track2, Phi01, D01, Omega1, Z01, TanLambda1, Phi02, D02,
+                                                   Omega2, Z02, TanLambda2);
       if (errFlag != 0) return Const::doubleNaN;
 
       //Calculating invariant mass
@@ -319,17 +321,51 @@ namespace Belle2 {
 
       //Transverse and longitudinal momentum components; energy with electron mass hypothesis
       //electron 1
-      double p1  = gamma->getDaughter(daughterIndex1)->getMomentumMagnitude();
+      double p1  = track1->getMomentumMagnitude();
       double pt1 = p1 * coslam1, pz1 =  p1 * sinlam1;
       double e1 = sqrt((p1 * p1) + (Const::electronMass * Const::electronMass));
       //electron 2
-      double p2  = gamma->getDaughter(daughterIndex2)->getMomentumMagnitude();
+      double p2  = track2->getMomentumMagnitude();
       double pt2 = p2 * coslam2, pz2 =  p2 * sinlam2;
       double e2 = sqrt((p2 * p2) + (Const::electronMass * Const::electronMass));
 
       //Invariant mass of the two track system
       double vtxMass = sqrt(pow(e1 + e2, 2.0) - pow(pt1 + pt2, 2.0)  - pow(pz1 + pz2, 2.0));
       return vtxMass;
+    }
+
+    double convertedPhotonInvariantMass(const Particle* gamma, const std::vector<double>& daughterIndices)
+    {
+      //Do basic checks
+      int errFlag = convertedPhotonErrorChecks(gamma, daughterIndices);
+      if (errFlag == -1) {return Const::doubleNaN;}
+
+      int daughterIndex1 = int(daughterIndices[0]);
+      int daughterIndex2 = int(daughterIndices[1]);
+      return convertedPhotonInvariantMassFromPair(gamma->getDaughter(daughterIndex1), gamma->getDaughter(daughterIndex2));
+    }
+
+    Manager::FunctionPtr convertedPhotonInvariantMassNested(const std::vector<std::string>& arguments)
+    {
+      if (arguments.size() != 2)
+        B2FATAL("Wrong number of arguments for meta function convertedPhotonInvariantMassNested: expected 2, got "
+                << arguments.size() << ". Usage: convertedPhotonInvariantMassNested(i, j), e.g. convertedPhotonInvariantMassNested(0:0:1, 1:0).");
+
+      auto func = [arguments](const Particle * particle) -> double {
+        if (!particle)
+          return Const::doubleNaN;
+
+        const Particle* track1 = particle->getParticleFromGeneralizedIndexString(arguments[0]);
+        const Particle* track2 = particle->getParticleFromGeneralizedIndexString(arguments[1]);
+        if (!track1 || !track2)
+          return Const::doubleNaN;
+
+        if (track1->getCharge() * track2->getCharge() >= 0)
+          return Const::doubleNaN;
+
+        return convertedPhotonInvariantMassFromPair(track1, track2);
+      };
+      return func;
     }
 
     double convertedPhotonDelTanLambda(const Particle* gamma, const std::vector<double>& daughterIndices)
@@ -640,6 +676,17 @@ namespace Belle2 {
     REGISTER_VARIABLE("convertedPhotonInvariantMass(i,j)",       convertedPhotonInvariantMass,
                       "Invariant mass of the i-j daughter system as defined in https://indico.belle2.org/event/3644/contributions/18622/attachments/9401/14443/Photon_vertexin_B2GM.pdf, assuming it's a converted photon\n\n",
                       "GeV/:math:`\\text{c}^2`");
+    REGISTER_METAVARIABLE("convertedPhotonInvariantMassNested(i, j)", convertedPhotonInvariantMassNested, R"DOC(
+                       Same as `convertedPhotonInvariantMass`, but ``i`` and ``j`` are generalized daughter indices
+                       (colon-separated lists of daughter indices, e.g. ``0:0:1``), which may have different depths.
+                       The unit of the invariant mass is GeV/:math:`\text{c}^2`.
+
+                       .. note::
+                           Returns NaN, without a warning, if the two particles do not have opposite charges or if a track fit
+                           result is missing or has zero curvature. Returns NaN with a warning if an index is malformed or does
+                           not exist for the candidate.
+
+                      )DOC", Manager::VariableDataType::c_double);
     REGISTER_VARIABLE("convertedPhotonDelTanLambda(i,j)",       convertedPhotonDelTanLambda,
                       "Discriminating variable Delta-TanLambda calculated for daughters (i,j) as defined in https://indico.belle2.org/event/3644/contributions/18622/attachments/9401/14443/Photon_vertexin_B2GM.pdf, assuming it's a converted photon");
     REGISTER_VARIABLE("convertedPhotonDelR(i,j)",       convertedPhotonDelR,

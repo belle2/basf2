@@ -422,23 +422,88 @@ class Chi2Test(PvalueTest):
         #: number of degrees of freedom
         self._ndf = None
 
+    @staticmethod
+    def _has_content_without_error(hist, ibin) -> bool:
+        """
+        Check whether a bin quotes a value but no usable uncertainty for it.
+
+        An empty bin claims nothing and keeps the Chi2 finite, as every
+        unfilled bin of an unweighted histogram does. A non-zero value with a
+        vanishing uncertainty claims that value with infinite precision and
+        makes the Chi2 explode.
+
+        @param hist: TH1-like object
+        @param ibin: Bin number
+        @return: True if the bin has content but no usable uncertainty
+        """
+        if hist.GetBinContent(ibin) == 0.0:
+            return False
+
+        if hist.GetBinError(ibin) <= 0.0:
+            return True
+
+        # A TProfile quotes the spread of the y values divided by the square
+        # root of the number of effective entries. Below two of them that
+        # spread is undefined: exactly zero, or a leftover such as 1e-9.
+        if hist.InheritsFrom("TProfile"):
+            if hist.GetBinEffectiveEntries(ibin) < 2.0:
+                return True
+
+        return False
+
+    @staticmethod
+    def _disable_bin(hist, ibin) -> None:
+        """
+        Empty a single bin, so that ROOT's Chi2Test ignores it and reduces the
+        number of degrees of freedom accordingly.
+
+        ``SetBinContent`` alone does not empty a TProfile bin: the number of
+        entries and the sum of the squares survive it, and ``GetBinError``
+        recomputes a non-zero uncertainty from those.
+
+        @param hist: TH1-like object
+        @param ibin: Bin number
+        @return: None
+        """
+        if hist.InheritsFrom("TProfile"):
+            hist.SetBinEntries(ibin, 0.0)
+            bin_sumw2 = hist.GetBinSumw2()
+            if bin_sumw2.fN:
+                bin_sumw2.SetAt(0.0, ibin)
+
+        hist.SetBinContent(ibin, 0.0)
+
+        # An unweighted histogram has no sum of squares; there the error
+        # follows from the (now vanishing) content.
+        sumw2 = hist.GetSumw2()
+        if sumw2.fN:
+            sumw2.SetAt(0.0, ibin)
+
     def _ensure_zero_error_has_no_content(self, a, b):
         """
-        Ensure there are no bins which have a content set, but 0 error
-        This bin content will be set to 0 to disable this bin completely during
-        the comparison
+        Disable every bin in which at least one of the two objects quotes a
+        non-zero value without a usable uncertainty for it.
+
+        The vanishing uncertainty sits in the denominator of the Chi2, so a
+        single such bin is enough to push the p-value to 0. One side suffices:
+        ``0.2 +/- 0.0`` against ``0.02 +/- 0.03`` keeps the Chi2 finite, but
+        demands that the other revision reproduce ``0.2`` exactly.
+
+        @param a: First TH1-like object
+        @param b: Second TH1-like object
+        @return: None
         """
-        nbins = a.GetNbinsX()
-        for ibin in range(1, nbins + 1):
-            if a.GetBinError(ibin) <= 0.0 and b.GetBinError(ibin) <= 0.0:
-                # set the bin content of the profile plots to zero so ROOT
-                # will ignore this bin in its comparison
-                a.SetBinContent(ibin, 0.0)
-                b.SetBinContent(ibin, 0.0)
+        for ibin in range(1, a.GetNbinsX() + 1):
+            if self._has_content_without_error(
+                a, ibin
+            ) or self._has_content_without_error(b, ibin):
+                self._disable_bin(a, ibin)
+                self._disable_bin(b, ibin)
                 if self.debug:
                     print(
-                        f"DEBUG: Warning: Setting bin content of bin {ibin} to zero for both histograms, because both " +
-                        "histograms have vanishing errors there.")
+                        f"DEBUG: Warning: Disabling bin {ibin}: content "
+                        "without a usable uncertainty."
+                    )
 
     def _compute(self) -> None:
         """
@@ -493,8 +558,10 @@ class Chi2Test(PvalueTest):
         else:
             comp_options += "UU"
 
-        if comp_weight_a and comp_weight_b:
-            self._ensure_zero_error_has_no_content(first_obj, second_obj)
+        # Bins quoting content without an uncertainty would dominate the Chi2.
+        # A no-op for unweighted histograms, where a vanishing error implies a
+        # vanishing content.
+        self._ensure_zero_error_has_no_content(first_obj, second_obj)
 
         # use numpy arrays to support ROOT's pass-by-reference interface here
         res_chi2 = numpy.array([1], numpy.float64)

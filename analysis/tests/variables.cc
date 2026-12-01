@@ -733,10 +733,10 @@ namespace {
     ASSERT_NE(var, nullptr);
     EXPECT_TRUE(std::get<bool>(var->function(p1)));
     EXPECT_TRUE(std::get<bool>(var->function(p2)));
-    const Manager::Var* varN = Manager::Instance().getVariable("isNotContinuumEvent");
-    ASSERT_NE(varN, nullptr);
-    EXPECT_FALSE(std::get<bool>(varN->function(p1)));
-    EXPECT_FALSE(std::get<bool>(varN->function(p2)));
+    const Manager::Var* varNotContinuum = Manager::Instance().getVariable("isNotContinuumEvent");
+    ASSERT_NE(varNotContinuum, nullptr);
+    EXPECT_FALSE(std::get<bool>(varNotContinuum->function(p1)));
+    EXPECT_FALSE(std::get<bool>(varNotContinuum->function(p2)));
   }
 
   TEST_F(EventVariableTest, TestIfContinuumEvent_ForUpsilon4SEvent)

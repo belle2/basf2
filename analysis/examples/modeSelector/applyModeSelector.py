@@ -45,7 +45,8 @@ parser.add_argument('--cat-payload-name', default=None,
 parser.add_argument('--main-payload-name', default=None,
                     help='Conditions DB payload name for the main model (default: derived from the contract version)')
 parser.add_argument('--globaltag', default=None,
-                    help='Additional globaltag holding the ModeSelector payloads, prepended to the analysis globaltag')
+                    help='Performance globaltag holding the ModeSelector payloads, prepended to the analysis globaltag. '
+                    'Required when loading the models from the conditions database')
 parser.add_argument('--data', action='store_true',
                     help='Run in data mode: keep 10% of events with eventRandom and drop MC-only output variables')
 args = parser.parse_args()
@@ -73,12 +74,11 @@ ma.inputMdstList(
     path=my_path
 )
 
-# analysis globaltag for accessing payloads
+# analysis globaltag for the FEI payloads
 b2.conditions.prepend_globaltag(ma.getAnalysisGlobaltag())
 
-# The ModeSelector payloads are not in the analysis globaltag yet, so the
-# globaltag holding them has to be given explicitly when loading from the
-# conditions database.
+# The ModeSelector payloads are served by the performance globaltag, not by the
+# analysis globaltag, so both are needed when loading from the conditions database.
 if args.globaltag:
     b2.conditions.prepend_globaltag(args.globaltag)
 

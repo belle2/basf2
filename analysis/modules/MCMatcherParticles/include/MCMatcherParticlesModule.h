@@ -53,7 +53,7 @@ namespace Belle2 {
    * - ccbarTagSignal: 1st digit is status of signal particle, 2nd digit is Nleft-1, 3rd digit is NextraFSP.
    * - ccbarTagMCpdg: PDG code of (charm) hadron outside tag (signal side).
    * - ccbarTagMCpdgMother: PDG code of the mother of the (charm) hadron outside tag (signal side).
-   * - ccbarTagNleft: number of particles (composites have priority) left outisde tag.
+   * - ccbarTagNleft: number of particles (composites have priority) left outside tag.
    * - ccbarTagNextraFSP: number of extra FSP particles attached to the tag.
    * - ccbarTagSignalStatus: status of the targeted signal side particle.
    * - ccbarTagNwoMC: number of daughters without MC match.
@@ -123,7 +123,7 @@ namespace Belle2 {
     );
 
     /**
-     * Investigates the composition of the tag and remaining signal side and saves the inforamtion to extraInfo.
+     * Investigates the composition of the tag and remaining signal side and saves the information to extraInfo.
      */
     void setCCbarTagMatch(const Particle* particle);
   };

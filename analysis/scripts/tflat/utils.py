@@ -29,7 +29,7 @@ def get_variables(particle_list, ranked_variable, variables=None, particleNumber
 def load_config(uniqueIdentifier):
     """
     Loads the correct yaml config file for the specified TFlaT uniqueIdentifier.
-    All dynamic alterations of the config are handeled in this function.
+    All dynamic alterations of the config are handled in this function.
     The final config is returned as a dict.
     """
     with open(find_file(f'analysis/data/{uniqueIdentifier}.yaml')) as f:

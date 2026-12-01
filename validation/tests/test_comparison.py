@@ -256,6 +256,126 @@ class TestComparison(unittest.TestCase):
         # should still be only 49 ndf
         self.assertEqual(c._ndf, 49)
 
+    @staticmethod
+    def create_profile_with_single_entry_bin(name, value=0.2):
+        """
+        Create a TProfile whose last bin holds a single entry, so that the
+        spread -- and therefore the quoted uncertainty -- of that bin
+        vanishes while its content does not.
+        """
+        p = ROOT.TProfile(name, name, 50, 0, 50.0)
+        p.Sumw2()
+        for i in range(0, 49):
+            for _ in range(0, 100):
+                p.Fill(i + 0.5, random.gauss(10, 0.3))
+        p.Fill(49.5, value)
+        return p
+
+    def test_single_entry_bin_has_vanishing_error(self):
+        """
+        Make sure the bin the tests below rely on really does quote content
+        without an uncertainty.
+
+        It has to be built from a single entry: SetBinError does not produce
+        one, because a TProfile recomputes the error from the number of
+        entries and the sum of the squares.
+        """
+        p = self.create_profile_with_single_entry_bin(
+            self.root_name("profileSingleEntry_check")
+        )
+        self.assertNotEqual(p.GetBinContent(50), 0.0)
+        self.assertEqual(p.GetBinError(50), 0.0)
+
+    def test_compare_profiles_with_content_but_no_error(self):
+        """
+        A bin that quotes content without an uncertainty must be dropped from
+        the comparison instead of dominating the Chi2. The uncertainty
+        vanishes on one side only, which is enough.
+        """
+        a = self.create_profile_with_single_entry_bin(
+            self.root_name("profileSingleEntryA")
+        )
+        b = self.create_profile(
+            self.root_name("profileSingleEntryB"), max_fill=49
+        )
+
+        self.assertNotEqual(a.GetBinContent(50), 0.0)
+        self.assertEqual(a.GetBinError(50), 0.0)
+
+        c = validationcomparison.Chi2Test(a, b)
+        self.assertTrue(c.can_compare())
+        c.ensure_compute()
+
+        # the bin is removed, so it does not count towards the ndf either
+        self.assertEqual(c._ndf, 48)
+        self.assertNotEqual(c.comparison_result, "error")
+
+    def test_compare_profiles_does_not_modify_inputs(self):
+        """
+        The comparison works on clones, so the objects handed in must come out
+        unchanged even though bins get disabled internally.
+        """
+        a = self.create_profile_with_single_entry_bin(
+            self.root_name("profileUntouchedA")
+        )
+        b = self.create_profile(
+            self.root_name("profileUntouchedB"), max_fill=49
+        )
+        content, error = a.GetBinContent(50), a.GetBinError(50)
+
+        validationcomparison.Chi2Test(a, b).ensure_compute()
+
+        self.assertEqual(a.GetBinContent(50), content)
+        self.assertEqual(a.GetBinError(50), error)
+
+    def test_disable_bin_empties_profile_bin(self):
+        """
+        Disabling a bin has to empty it completely.
+
+        SetBinContent alone is not enough for a TProfile: the error is
+        recomputed from the surviving entries and sum of squares, turning a
+        bin of 0.2 +/- 0.0 into 0.0 +/- 0.2.
+        """
+        p = self.create_profile_with_single_entry_bin(
+            self.root_name("profileDisableBin")
+        )
+
+        # SetBinContent on its own leaves a non-zero error behind
+        naive = p.Clone(self.root_name("profileDisableBinNaive"))
+        naive.SetBinContent(50, 0.0)
+        self.assertEqual(naive.GetBinContent(50), 0.0)
+        self.assertNotEqual(naive.GetBinError(50), 0.0)
+
+        validationcomparison.Chi2Test._disable_bin(p, 50)
+        self.assertEqual(p.GetBinContent(50), 0.0)
+        self.assertEqual(p.GetBinError(50), 0.0)
+        self.assertEqual(p.GetBinEntries(50), 0.0)
+
+    def test_empty_bins_are_kept(self):
+        """
+        An empty bin has a vanishing uncertainty too, but claims nothing and
+        must not be dropped: every unfilled bin of an unweighted histogram
+        looks like that.
+        """
+        a = self.histogramA
+        b = self.histogramB
+
+        empty = [
+            i for i in range(1, a.GetNbinsX() + 1)
+            if a.GetBinContent(i) == 0.0
+        ]
+        self.assertTrue(empty)
+        self.assertEqual(a.GetBinError(empty[0]), 0.0)
+        self.assertFalse(
+            validationcomparison.Chi2Test._has_content_without_error(
+                a, empty[0]
+            )
+        )
+
+        c = validationcomparison.Chi2Test(a, b)
+        c.ensure_compute()
+        self.assertEqual(c._ndf, 40)
+
     def test_compare_histograms(self):
         """
         Test comparison of regular histograms

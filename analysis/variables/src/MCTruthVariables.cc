@@ -1015,7 +1015,7 @@ and :math:`p_{d_{i,j,...}}` are the daughter particles with indices :math:`i, j,
 The ordering of daughters is as defined in the ``DECAY_BELLE2.DEC``
 file used in the generation, with the numbering starting at :math:`n=0`. 
 
-Returns ``NaN`` if no related MC particle could be found ot if any of the given indices are larger than the number of daughters of
+Returns ``NaN`` if no related MC particle could be found or if any of the given indices are larger than the number of daughters of
 the given particle. 
 
 .. admonition:: Remember

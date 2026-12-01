@@ -49,7 +49,8 @@ The module modifies the input particleLists by scaling track momenta as given by
   addParam("scale", m_scale, "scale factor to be applied to 3-momentum", nan(""));
   addParam("payloadName", m_payloadName,
            "Base name of the table used for reweighing. The suffix '_data' or '_MC' is appended automatically "
-           "depending on whether the module runs on data or MC.", std::string(""));
+           "depending on whether the module runs on data or MC. Note if smearingFactorName is not \"\" you have to provide the full payload name!",
+           std::string(""));
   addParam("scalingFactorName", m_scalingFactorName, "Label for the scale factor in the look up table", std::string(""));
   addParam("smearingFactorName", m_smearingFactorName, "Label for the smearing factor in the look up table", std::string(""));
 }
@@ -64,11 +65,12 @@ void TrackingMomentumScaleFactorsModule::initialize()
     B2FATAL("It's not allowed to provide both a valid value for the scalingFactorName and smearingFactorName. Please set (exactly) one of the two options!");
   } else if (!m_payloadName.empty()) {
     // For the momentum scaling, let basf2 choose the appropriate (data or MC) payload.
+    std::string fullPayloadName = m_payloadName;
     // For the smearing no suffix is added.
     if (!m_scalingFactorName.empty()) {
-      m_payloadName += Environment::Instance().isMC() ? "_MC" : "_data";
+      fullPayloadName += Environment::Instance().isMC() ? "_MC" : "_data";
     }
-    m_ParticleWeightingLookUpTable = std::make_unique<DBObjPtr<ParticleWeightingLookUpTable>>(m_payloadName);
+    m_ParticleWeightingLookUpTable = std::make_unique<DBObjPtr<ParticleWeightingLookUpTable>>(fullPayloadName);
   }
 }
 
@@ -77,8 +79,9 @@ void TrackingMomentumScaleFactorsModule::beginRun()
   if (m_ParticleWeightingLookUpTable != nullptr) {
     if (not(*m_ParticleWeightingLookUpTable.get()).isValid()) {
       StoreObjPtr<EventMetaData> evt;
+
       B2FATAL("There is no valid payload for this run!"
-              << LogVar("payload", m_payloadName)
+              << LogVar("payload", m_ParticleWeightingLookUpTable->getName())
               << LogVar("experiment", evt->getExperiment())
               << LogVar("run", evt->getRun())
              );

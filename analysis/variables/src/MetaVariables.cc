@@ -3814,7 +3814,7 @@ Specifying the lab frame is useful in some corner-cases. For example:
     REGISTER_METAVARIABLE("nParticlesInList(particleListName)", nParticlesInList,
                       "[Eventbased] Returns number of particles in the given particle List.", Manager::VariableDataType::c_int);
     REGISTER_METAVARIABLE(
-      "nParticlesInCone(particleListName, halfAngleDegrees, cut='')",
+      "nParticlesInCone(particleListName, halfAngleDegrees[, cut])",
       nParticlesInCone,
       R"DOC(
 Counts distinct reconstructed final-state particles from Tracks, ECLClusters,

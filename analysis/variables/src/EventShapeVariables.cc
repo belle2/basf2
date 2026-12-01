@@ -603,7 +603,7 @@ Evaluates a variable value in the thrust reference frame.
 .. seealso:: :ref:`analysis_eventshape` and `modularAnalysis.buildEventShape`.
 )DOC");
     REGISTER_VARIABLE("foxWolframR2", foxWolframR2, R"DOC(
-[Eventbased]  Ratio of the 2-nd to the 0-th order Fox Wolfram moments. This is just an alias of foxWolframR(2) defined for the user's convenience.
+[Eventbased]  Ratio of the 2nd to the 0-th order Fox Wolfram moments. This is just an alias of foxWolframR(2) defined for the user's convenience.
 
 .. warning:: You have to run the Event Shape builder module for this variable to be meaningful.
 .. seealso:: :ref:`analysis_eventshape` and `modularAnalysis.buildEventShape`.

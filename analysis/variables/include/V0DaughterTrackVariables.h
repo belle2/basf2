@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include <analysis/VariableManager/Manager.h>
 #include <framework/gearbox/Const.h>
 
 #include <Math/Vector2D.h>
@@ -114,10 +115,23 @@ namespace Belle2 {
                                        double& Omega1, double& Z01, double& TanLambda1, double& Phi02, double& D02, double& Omega2, double& Z02,
                                        double& TanLambda2);
 
+    /** helper function to load helix parameters for calculating converted photon variables */
+    int convertedPhotonLoadHelixParams(const Particle* track1, const Particle* track2, double& Phi01, double& D01,
+                                       double& Omega1, double& Z01, double& TanLambda1, double& Phi02, double& D02, double& Omega2, double& Z02,
+                                       double& TanLambda2);
+
+    /** helper function that returns the invariant-mass of the two given tracks assuming it's a converted photon */
+    double convertedPhotonInvariantMassFromPair(const Particle* track1, const Particle* track2);
+
     /**
      * returns the invariant-mass of the two-track system assuming it's a converted photon
      */
     double convertedPhotonInvariantMass(const Particle* gamma, const std::vector<double>& daughterIndices);
+
+    /**
+     * returns the invariant-mass of the two-track system given by generalized daughter indices assuming it's a converted photon
+     */
+    Manager::FunctionPtr convertedPhotonInvariantMassNested(const std::vector<std::string>& arguments);
 
     /**
      * returns the discriminating variable Delta-TanLambda of the two-track system assuming it's a converted photon

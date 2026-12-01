@@ -304,8 +304,8 @@ namespace Belle2 {
     sprintf(err_buf, "[FATAL] This data format does not have COPPER counter.(block %d) Exiting...\n %s %s %d\n",
             n, __FILE__, __PRETTY_FUNCTION__, __LINE__);
     printf("%s", err_buf);
-    std::string err_str = err_buf; throw (err_str);
-    return 0;
+    std::string err_str = err_buf;
+    throw (err_str);
   }
 
   inline unsigned int PostRawCOPPERFormat_v2::GetMagicDriverHeader(int n)
@@ -314,8 +314,8 @@ namespace Belle2 {
     sprintf(err_buf, "[FATAL] This function is not supported. (block %d) Exiting...\n %s %s %d\n",
             n, __FILE__, __PRETTY_FUNCTION__, __LINE__);
     printf("%s", err_buf);
-    std::string err_str = err_buf; throw (err_str);
-    return 0;
+    std::string err_str = err_buf;
+    throw (err_str);
   }
 
   inline unsigned int PostRawCOPPERFormat_v2::GetMagicFPGAHeader(int n)
@@ -324,8 +324,8 @@ namespace Belle2 {
     sprintf(err_buf, "[FATAL] This function is not supported. (block %d) Exiting...\n %s %s %d\n",
             n, __FILE__, __PRETTY_FUNCTION__, __LINE__);
     printf("%s", err_buf);
-    std::string err_str = err_buf; throw (err_str);
-    return 0;
+    std::string err_str = err_buf;
+    throw (err_str);
   }
 
 

@@ -72,6 +72,14 @@ namespace Belle2 {
      */
     void init_mva(MVA::Weightfile& weightfile);
 
+    /**
+     * Check whether the necessary extra info is available.
+     *
+     * @param[in] pi0   Pi0.
+     * @param[in] gamma Gamma.
+     */
+    void checkExtraInfo(const Particle* pi0, const Particle* gamma) const;
+
     /** Pi0 particle list name. */
     std::string m_Pi0ListName;
 

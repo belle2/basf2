@@ -74,6 +74,13 @@ namespace Belle2 {
     void init_mva(MVA::Weightfile& weightfile);
 
     /**
+     * Check whether the necessary extra info is available.
+     *
+     * @param[in] gamma Gamma.
+     */
+    void checkExtraInfo(const Particle* gamma) const;
+
+    /**
      * Get maximum veto value over all gamma pairs including the photon gamma1.
      * If pi0Gamma is not nullptr, then it is excluded from the search.
      * @param[in] gamma1   This photon.

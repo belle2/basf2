@@ -88,6 +88,25 @@ void LowEnergyPi0IdentificationExpertModule::init_mva(MVA::Weightfile& weightfil
   }
 }
 
+void LowEnergyPi0IdentificationExpertModule::checkExtraInfo(
+  const Particle* pi0, const Particle* gamma) const
+{
+  if (!pi0->hasExtraInfo("lowEnergyPi0VetoGammaLowEnergy") ||
+      !pi0->hasExtraInfo("lowEnergyPi0VetoGammaHighEnergy")) {
+    B2FATAL("Low-energy pi0 veto extra info is not available. "
+            "Please use LowEnergyPi0VetoExpertModule to create it. "
+            "The module is loaded by lowEnergyPi0Identification().");
+  }
+  if (!gamma->hasExtraInfo("beamBackgroundSuppression")) {
+    B2FATAL("Beam-background suppression extra info is not available. "
+            "Please apply getBeamBackgroundProbability() to the gamma list.");
+  }
+  if (!gamma->hasExtraInfo("fakePhotonSuppression")) {
+    B2FATAL("Fake-photon suppression exatra info is not available. "
+            "Please apply getFakePhotonProbability() to the gamma list.");
+  }
+}
+
 void LowEnergyPi0IdentificationExpertModule::event()
 {
   int n = m_ListPi0->getListSize();
@@ -96,6 +115,7 @@ void LowEnergyPi0IdentificationExpertModule::event()
     const Particle* gamma1 = pi0->getDaughter(0);
     const Particle* gamma2 = pi0->getDaughter(1);
     const Particle* gammaLowEnergy, *gammaHighEnergy;
+    checkExtraInfo(pi0, gamma1);
     if (gamma1->getEnergy() > gamma2->getEnergy()) {
       gammaLowEnergy = gamma2;
       gammaHighEnergy = gamma1;

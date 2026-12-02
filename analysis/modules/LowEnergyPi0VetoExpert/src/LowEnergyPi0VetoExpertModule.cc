@@ -100,6 +100,18 @@ void LowEnergyPi0VetoExpertModule::init_mva(MVA::Weightfile& weightfile)
   }
 }
 
+void LowEnergyPi0VetoExpertModule::checkExtraInfo(const Particle* gamma) const
+{
+  if (!gamma->hasExtraInfo("beamBackgroundSuppression")) {
+    B2FATAL("Beam-background suppression extra info is not available. "
+            "Please apply getBeamBackgroundProbability() to the gamma list.");
+  }
+  if (!gamma->hasExtraInfo("fakePhotonSuppression")) {
+    B2FATAL("Fake-photon suppression exatra info is not available. "
+            "Please apply getFakePhotonProbability() to the gamma list.");
+  }
+}
+
 float LowEnergyPi0VetoExpertModule::getMaximumVeto(const Particle* gamma1,
                                                    const Particle* pi0Gamma)
 {

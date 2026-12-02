@@ -46,6 +46,10 @@
         | head -n 50)
       $(ls /ghi/fs01/belle2/bdata/MC/release-00-07-02/DBxxxxxxxx/MC7/prod00000788/s00/e0000/4S/r00000/charged/sub01/*.root
         | head -n 50)
+
+Note:
+If you want to kill FEI training jobs: bkill $(cat jobs/*/basf2_jobid)
+(cluster sites only, run in the working directory).
 """
 
 
@@ -153,6 +157,12 @@ def setup(args, fullOverwrite=True):
         if os.path.isfile('collection/Summary.pickle'):
             os.remove('collection/Summary.pickle')
         os.mkdir('collection/localdb')
+    else:
+        print('Cleanup for rebasing; removing Summary.pickle and mcParticlesCount.root from collection.')
+        if os.path.isfile('collection/Summary.pickle'):
+            os.remove('collection/Summary.pickle')
+        if os.path.isfile('collection/mcParticlesCount.root'):
+            os.remove('collection/mcParticlesCount.root')
     shutil.rmtree('jobs', ignore_errors=True)
     os.mkdir('jobs')
     if args.large_dir:
@@ -160,7 +170,6 @@ def setup(args, fullOverwrite=True):
             raise RuntimeError('FEI-distributed-setup: Large dir does not exist. Please make sure it does.')
 
     shutil.copyfile(args.steering, 'collection/basf2_steering_file.py')
-
     for i in range(args.nJobs):
         # Create job directory
         os.mkdir(f'jobs/{i}')
@@ -308,12 +317,14 @@ def clean_higher_stages(args):
     currDir = os.getcwd()
     os.chdir(f'{args.directory}/collection')
     # 3.1/ basf2_input.root Are pruned before this, using a special run of jobs with roundMode == 3
+    with open('Summary.pickle', 'rb') as summary_file:
+        particles, configuration = pickle.load(summary_file)
 
     stages = fei.core.get_stages_from_particles(particles)
     channels_to_remove = []
     # list of all .xml weight files
     xmlfiles = glob.glob("*.xml")
-    for i in range(args.retrain-1, len(stages)):
+    for i in range(configuration.cache, len(stages)):
         print(f'FEI-distributed-clean_higher_stages: Cleaning stage {i}')
         for particle in stages[i]:
             for channel in particle.channels:
@@ -329,7 +340,7 @@ def clean_higher_stages(args):
 
     # 3.6/ prune Monitoring plots in collection:
     partIds = []
-    for i in range(args.retrain-1, len(stages)):
+    for i in range(configuration.cache, len(stages)):
         for particle in stages[i]:
             partIds.append(particle.identifier)
             if "J/psi" in particle.identifier:
@@ -388,6 +399,7 @@ def clean_job_directory(args):
     files += glob.glob('jobs/*/error.log')
     files += glob.glob('jobs/*/output.log')
     files += glob.glob('jobs/*/basf2_job_error')
+    files += glob.glob('jobs/*/basf2_jobid')
     for f in files:
         os.remove(f)
     for i in range(args.nJobs):
@@ -420,12 +432,17 @@ def submit_job(args, i):
     elif args.site == 'kitekp':
         ret = subprocess.call("qsub -cwd -q express,short,medium,long -e error.log -o output.log -V basf2_script.sh | cut -f 3 -d ' ' > basf2_jobid", shell=True)  # noqa
     elif args.site == 'local':
-        subprocess.Popen(['bash', './basf2_script.sh'])
+        with open('output.log', 'w') as out, open('error.log', 'w') as err:
+            proc = subprocess.Popen(['bash', './basf2_script.sh'], stdout=out, stderr=err, start_new_session=True)
+        with open('basf2_jobid', 'w') as f:
+            f.write(str(proc.pid))
         ret = 0
     else:
         raise RuntimeError(f'Given site {args.site} is not supported')
+
+    ok = (ret == 0) and os.path.getsize('basf2_jobid') > 0
     os.chdir(currDir)
-    return ret == 0
+    return ok
 
 
 def missingSymlinks(args, printing=False):
@@ -473,10 +490,91 @@ def do_trainings(args):
     os.chdir(currDir)
 
 
+def job_is_running(args, i):
+    """
+    True if the batch job (or local process) of job directory i is still alive.
+    Relies on jobs/i/basf2_jobid, which is written by submit_job.
+    """
+    idfile = f'jobs/{i}/basf2_jobid'
+    if not os.path.isfile(idfile):
+        return False  # never submitted in this stage
+    with open(idfile) as f:
+        jobid = f.read().strip()
+    if not jobid:
+        return False  # submission failed, empty file
+    if args.site.startswith('kekcc'):
+        res = subprocess.run(['bjobs', '-noheader', '-o', 'stat', jobid], capture_output=True, text=True)
+        status = res.stdout.strip()
+        if status in ('DONE', 'EXIT'):
+            return False
+        if 'not found' in (res.stdout + res.stderr).lower():
+            return False  # purged from LSF history
+        return True  # PEND, RUN, suspended, or LSF unreachable: be conservative
+    if args.site == 'kitekp':
+        res = subprocess.run(['qstat', '-j', jobid], capture_output=True, text=True)
+        if res.returncode == 0:
+            return True
+        output = (res.stdout + res.stderr).lower()
+        if 'do not exist' in output or 'does not exist' in output:
+            return False
+        return True  # Unknown scheduler error: be conservative
+    if args.site == 'local':
+        try:
+            pid = int(jobid)
+            with open(f'/proc/{pid}/cmdline', 'rb') as f:
+                if b'basf2_script.sh' not in f.read():
+                    return False
+            # all job scripts have the same command line, so also check the working directory
+            return os.path.realpath(f'/proc/{pid}/cwd') == os.path.realpath(f'jobs/{i}')
+        except (ValueError, OSError):
+            return False
+    return False
+
+
+def find_lost_jobs(args):
+    """Jobs that were submitted, left the batch system and produced no result file."""
+    candidates = {}
+    for i in range(args.nJobs):
+        if (os.path.isfile(f'jobs/{i}/basf2_jobid')
+                and not os.path.isfile(f'jobs/{i}/basf2_finished_successfully')
+                and not os.path.isfile(f'jobs/{i}/basf2_job_error')):
+            with open(f'jobs/{i}/basf2_jobid') as f:
+                jobid = f.read().strip()
+            if jobid:
+                candidates[jobid] = i
+    if not candidates:
+        return []
+    if not args.site.startswith('kekcc'):
+        lost = [i for i in candidates.values() if not job_is_running(args, i)]
+        return [
+            i for i in lost
+            if not os.path.isfile(f'jobs/{i}/basf2_finished_successfully')
+            and not os.path.isfile(f'jobs/{i}/basf2_job_error')
+        ]
+
+    res = subprocess.run(['bjobs', '-noheader', '-o', 'jobid stat'] + list(candidates), capture_output=True, text=True)
+    problems = [line for line in res.stderr.splitlines() if line.strip() and 'not found' not in line.lower()]
+    if problems:
+        return []  # LSF trouble, don't flag anything
+    if not res.stdout.strip() and not res.stderr.strip():
+        return []  # no answer at all from bjobs, don't flag anything
+
+    alive = set()
+    for line in res.stdout.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1] not in ('DONE', 'EXIT'):
+            alive.add(parts[0])
+    lost = [i for jobid, i in candidates.items() if jobid not in alive]
+    return [i for i in lost
+            if not os.path.isfile(f'jobs/{i}/basf2_finished_successfully')
+            and not os.path.isfile(f'jobs/{i}/basf2_job_error')]
+
+
 def jobs_finished(args):
     """
     Check if all jobs already finished.
-    Throws a runtime error of it detects an error in one of the jobs
+    Throws a runtime error of it detects an error in one of the jobs.
+    Also throws if a job disappeared from the batch system without a result.
     """
     currDir = os.getcwd()
     os.chdir(args.directory)
@@ -484,11 +582,16 @@ def jobs_finished(args):
     failed = glob.glob('jobs/*/basf2_job_error')
     if len(failed) > 0:
         raise RuntimeError(f'basf2 execution failed! Error occurred in: {str(failed)}')
+    if len(finished) != args.nJobs:
+        lost = find_lost_jobs(args)
+        if lost:
+            raise RuntimeError(f'Jobs {lost} disappeared from the batch system without a result '
+                               f'(killed or node crash). Fix the cause and rerun with -x resubmit')
     os.chdir(currDir)
     return len(finished) == args.nJobs
 
 
-def merge_root_files(args, stage, roundMode=0):
+def merge_root_files(args, roundMode=0):
     """
     Merges all produced ROOT files of all jobs together
     and puts the merged ROOT files into the collection directory.
@@ -496,9 +599,9 @@ def merge_root_files(args, stage, roundMode=0):
       - the training data for the multivariate classifiers
       - the monitoring files
     """
-    print('FEI-distributed-merge_root_files: Merging root files in stage', stage)
+    print('FEI-distributed-merge_root_files: Merging root files ...')
     if roundMode == 3:
-        print(f'FEI-distributed-merge_root_files --> FEI-REtrain: Cleaning up training data after stage {args.retrain}')
+        print('FEI-distributed-merge_root_files --> FEI-REtrain: Cleaning up training data of the retrained stages')
         clean_higher_stages(args)
         return
 
@@ -543,7 +646,7 @@ def merge_root_files(args, stage, roundMode=0):
                     os.remove(i)
                     os.symlink('../../collection/mcParticlesCount.root', i)
         os.chdir(currDir)
-    print('FEI-distributed-merge_root_files: Done merging root files in stage', stage)
+    print('FEI-distributed-merge_root_files: Done merging root files.')
 
 
 def update_input_files(args):
@@ -601,18 +704,19 @@ def update_pickle(args, cache=None, roundMode=None):
     os.chdir(f'{args.directory}/collection')
     fei.save_summary(particles, configuration, cache, roundMode)
     os.chdir(currDir)
-    return particles, configuration
 
 
 def get_training_cache(args):
     """
-    Checks if the FEI training is still ongoing.
-    The training is finished if the FEI reached stage 7
+    Returns (cache, roundMode) of the current training.
+    Returns (-1, 0) if no Summary.pickle exists yet (training not started).
+    Raises RuntimeError if the pickle has cache=None, which indicates a corrupt state.
     """
     if not os.path.isfile(f'{args.directory}/collection/Summary.pickle'):
         return -1, 0
     particles, configuration = pickle.load(open(f'{args.directory}/collection/Summary.pickle', 'rb'))
-    # return configuration.cache != 7
+    if configuration.cache is None:
+        raise RuntimeError('FEI-distributed: Summary.pickle has cache=None, the training state is corrupt')
     return configuration.cache, configuration.roundMode
 
 
@@ -663,14 +767,15 @@ if __name__ == '__main__':
             print('Submitting jobs')
             # if not resubmit also retrain BDTs if needed
             if start == 5:
-                if get_training_cache(args)[0] is None or get_training_cache(
-                        args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
-                    print('FEI-distributed: no training, because cache is None or <= 0, or roundMode is 3 or 1')
+                if get_training_cache(args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
+                    print('FEI-distributed: no training, because cache is <= 0, or roundMode is 3 or 1')
                 else:
                     print('FEI-distributed: (train) Do available trainings for stage: ', get_training_cache(args))
                     do_trainings(args)
 
             print('FEI-distributed: (submit) Submitting jobs in mode: ', get_training_cache(args))
+            n_done = n_running = n_submitted = 0
+            shutil.copyfile(args.steering, 'collection/basf2_steering_file.py')
             for i in range(args.nJobs):
                 # The user wants to resubmit jobs, this means the training of some jobs failed
                 # We check which jobs contained an error flag, and were not successful
@@ -679,12 +784,23 @@ if __name__ == '__main__':
                 success_file = f'jobs/{i}/basf2_finished_successfully'
                 output_log_file = f'jobs/{i}/output.log'
                 error_log_file = f'jobs/{i}/error.log'
+                jobid_file = f'jobs/{i}/basf2_jobid'
 
                 if start >= 6:
-                    if (not os.path.isfile(error_file) and os.path.isfile(success_file)):
+                    if os.path.isfile(error_file):
+                        print(f'FEI-distributed: (resubmit) Job {i} crashed, resubmitting')
+                    elif os.path.isfile(success_file):
+                        n_done += 1
                         continue
+                    elif job_is_running(args, i):
+                        print(f'FEI-distributed: Job {i} is still running or pending, leaving it alone')
+                        n_running += 1
+                        continue
+                    elif os.path.isfile(jobid_file):
+                        print(f'FEI-distributed: (resubmit) Job {i} left the batch system without a result, resubmitting')
                     else:
-                        print(f'FEI-distributed: (resubmit) Resubmitting job {i}')
+                        print(f'FEI-distributed: (submit) Job {i} was never submitted, submitting')
+                    n_submitted += 1
                 clean_monitoring(args, i)
 
                 if os.path.isfile(error_file):
@@ -695,19 +811,24 @@ if __name__ == '__main__':
                     os.remove(output_log_file)
                 if os.path.isfile(error_log_file):
                     os.remove(error_log_file)
+                if os.path.isfile(jobid_file):
+                    os.remove(jobid_file)
                 # Reset Summary file
                 shutil.copyfile('collection/Summary.pickle', f'jobs/{i}/Summary.pickle')
                 if not submit_job(args, i):
                     raise RuntimeError('Error during submitting job')
 
+            if start >= 6:
+                print(f'FEI-distributed: {n_done} finished, {n_running} running, {n_submitted} (re)submitted')
+
         if start >= 4:
             print('FEI-distributed: (wait) Wait for jobs to end')
             while not jobs_finished(args):
-                time.sleep(40)
+                time.sleep(120)
 
         if start >= 3:
             print('FEI-distributed: (merge) Merge ROOT files with training_input.root: ', get_training_cache(args))
-            merge_root_files(args, get_training_cache(args)[0], roundMode=get_training_cache(args)[1])
+            merge_root_files(args, roundMode=get_training_cache(args)[1])
 
         if start >= 2:
             print('FEI-distributed: (update) Update input files with summary: ', get_training_cache(args)[1])
@@ -733,7 +854,7 @@ if __name__ == '__main__':
         if start == -2:
             print('FEI-distributed: Attempting to start a retraining')
             if args.retrain >= 0:
-                if get_training_cache(args)[0] is None:
+                if get_training_cache(args)[0] < 0:
                     raise RuntimeError(
                         f'FEI-REtrain: Cannot retrain! No training data found in {args.directory}/collection/Summary.pickle')
                 if args.retrain-1 > get_training_cache(args)[0]:
@@ -747,7 +868,7 @@ if __name__ == '__main__':
                 print(f'FEI-REtrain: Retraining from stage {args.retrain}')
                 # 3.0/ fix pickle
                 # candidates for retrain stage BDT training are computed one stage earlier
-                particles, configuration = update_pickle(args, args.retrain-1, 3)
+                update_pickle(args, args.retrain-1, 3)
                 clean_job_directory(args)
             else:
                 raise RuntimeError('FEI-REtrain: Cannot retrain! No retrain stage provided!')
@@ -765,19 +886,19 @@ if __name__ == '__main__':
     # 5. We merge the output of the jobs
     # 6. We update the inputs of the jobs (input of next stage is the output of the current stage)
     # 7. We clean the job directories so they can be used during the next stage again.
-    if get_training_cache(args)[0] is not None and get_training_cache(args)[0] > args.end:
+    if get_training_cache(args)[0] > args.end:
         raise RuntimeError(
             f"FEI-distributed: Check args.end this doesn't make sense: {args.end}, training is at {get_training_cache(args)}")
 
-    while get_training_cache(args)[1] != 2:
-        if get_training_cache(args)[0] is None or get_training_cache(
-                args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
-            print('FEI-distributed: no training, because cache is None or <= 0, or roundMode is 3 or 1')
+    while get_training_cache(args)[1] != 2 and get_training_cache(args)[0] <= args.end:
+        if get_training_cache(args)[0] <= 0 or get_training_cache(args)[1] == 3 or get_training_cache(args)[1] == 1:
+            print('FEI-distributed: no training, because cache is <= 0, or roundMode is 3 or 1')
         else:
             print('FEI-distributed: (train) Do available trainings for stage: ', get_training_cache(args))
             do_trainings(args)
 
         print('FEI-distributed: (submit) Submitting jobs in mode: ', get_training_cache(args))
+        shutil.copyfile(args.steering, 'collection/basf2_steering_file.py')
         for i in range(args.nJobs):
             clean_monitoring(args, i)
             if not submit_job(args, i):
@@ -785,10 +906,10 @@ if __name__ == '__main__':
 
         print('FEI-distributed: (wait) Wait for jobs to end')
         while not jobs_finished(args):
-            time.sleep(40)
+            time.sleep(120)
 
-        print('FEI-distributed: (merge) Merge ROOT files, with training_input.root: ', get_training_cache(args)[1])
-        merge_root_files(args, get_training_cache(args)[0], roundMode=get_training_cache(args)[1])
+        print('FEI-distributed: (merge) Merge ROOT files, with training_input.root: ', get_training_cache(args))
+        merge_root_files(args, roundMode=get_training_cache(args)[1])
 
         print('FEI-distributed: (update) Update input files with summary: ', get_training_cache(args)[1])
         update_input_files(args)

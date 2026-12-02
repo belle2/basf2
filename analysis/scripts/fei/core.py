@@ -264,7 +264,10 @@ class TrainingData:
                     inverseSamplingRates[0] = int(channel.preCutConfig.bkgSamplingFactor)
 
                 if nSignal > Teacher.MaximumNumberOfMVASamples and not channel.preCutConfig.noSignalSampling:
-                    inverseSamplingRates[1] = int(nSignal / Teacher.MaximumNumberOfMVASamples) + 1
+                    inverseSamplingRates[1] = max(
+                        1, int((int(nSignal / Teacher.MaximumNumberOfMVASamples) + 1) * channel.preCutConfig.sigSamplingFactor))
+                elif channel.preCutConfig.sigSamplingFactor > 1:
+                    inverseSamplingRates[1] = int(channel.preCutConfig.sigSamplingFactor)
 
                 spectators = [channel.mvaConfig.target] + list(channel.mvaConfig.spectators.keys())
                 if channel.mvaConfig.sPlotVariable is not None:

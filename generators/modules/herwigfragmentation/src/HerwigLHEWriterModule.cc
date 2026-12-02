@@ -17,7 +17,9 @@
 #include <sstream>
 #include <iomanip>
 #include <cstdlib>
-#include <sys/stat.h>
+#include <cerrno>
+#include <cstring>
+#include <filesystem>
 #include <unistd.h>
 #include <cmath>
 
@@ -48,13 +50,19 @@ void HerwigLHEWriterModule::initialize()
 {
   // Create working directory
   if (m_workDir.empty()) {
-    char tmpl[] = "/tmp/herwig_batch_XXXXXX";
-    char* dir = mkdtemp(tmpl);
-    if (!dir) B2FATAL("HerwigLHEWriter: could not create temp directory");
+    std::error_code ec;
+    const std::filesystem::path tmpDir = std::filesystem::temp_directory_path(ec);
+    if (ec) B2FATAL("HerwigLHEWriter: no valid temp directory (check TMPDIR): " << ec.message());
+    std::string tmpl = (tmpDir / "herwig_batch_XXXXXX").string();
+    char* dir = mkdtemp(tmpl.data());
+    if (!dir) B2FATAL("HerwigLHEWriter: could not create temp directory " << tmpl << ": " << std::strerror(errno));
     m_workingDir = std::string(dir);
   } else {
     m_workingDir = m_workDir;
-    mkdir(m_workingDir.c_str(), 0755);
+    std::error_code ec;
+    std::filesystem::create_directories(m_workingDir, ec);
+    if (ec || !std::filesystem::is_directory(m_workingDir))
+      B2FATAL("HerwigLHEWriter: could not create working directory " << m_workingDir << ": " << ec.message());
   }
   B2INFO("HerwigLHEWriter: working directory = " << m_workingDir);
 

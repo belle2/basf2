@@ -1,0 +1,23 @@
+# EventType: 1193010000
+# Descriptor: [B0 -> D- K+]cc or [B0 -> D*- K+]cc
+# NickName: Bd_DK_DstK_charmInclusive_QM
+# Documentation: Pure QM sample for the zeta linearity test (VSS_BMIX dm).
+#                D- and D*- decay inclusively. The tag-side B decays generically.
+# Tested: Yes
+# Physics WG: TDCPV
+# Cuts: None
+# Date: 20261201
+# based on the dec file https://github.com/belle2/basf2/blob/release-08-02-05/decfiles/dec/DECAY_BELLE2.DEC#L752-L753
+
+
+Decay Upsilon(4S)
+1.000 B0sig anti-B0sig B0 anti-B0 VSS_BMIX dm;
+Enddecay
+
+Decay MyB0
+0.467117162379 D- K+ PHSP;
+0.532882837621 D*- K+ SVS;
+Enddecay
+CDecay anti-B0sig
+
+End

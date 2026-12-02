@@ -78,7 +78,7 @@ namespace Belle2 {
      *
      * @param[in] gamma Gamma.
      */
-    void checkExtraInfo(const Particle* gamma) const;
+    static void checkExtraInfo(const Particle* gamma);
 
     /**
      * Get maximum veto value over all gamma pairs including the photon gamma1.

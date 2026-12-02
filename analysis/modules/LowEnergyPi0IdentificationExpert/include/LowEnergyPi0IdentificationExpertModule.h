@@ -78,7 +78,7 @@ namespace Belle2 {
      * @param[in] pi0   Pi0.
      * @param[in] gamma Gamma.
      */
-    void checkExtraInfo(const Particle* pi0, const Particle* gamma) const;
+    static void checkExtraInfo(const Particle* pi0, const Particle* gamma);
 
     /** Pi0 particle list name. */
     std::string m_Pi0ListName;

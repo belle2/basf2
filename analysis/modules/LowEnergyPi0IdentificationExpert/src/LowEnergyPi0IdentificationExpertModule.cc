@@ -89,7 +89,7 @@ void LowEnergyPi0IdentificationExpertModule::init_mva(MVA::Weightfile& weightfil
 }
 
 void LowEnergyPi0IdentificationExpertModule::checkExtraInfo(
-  const Particle* pi0, const Particle* gamma) const
+  const Particle* pi0, const Particle* gamma)
 {
   if (!pi0->hasExtraInfo("lowEnergyPi0VetoGammaLowEnergy") ||
       !pi0->hasExtraInfo("lowEnergyPi0VetoGammaHighEnergy")) {

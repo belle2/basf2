@@ -100,7 +100,7 @@ void LowEnergyPi0VetoExpertModule::init_mva(MVA::Weightfile& weightfile)
   }
 }
 
-void LowEnergyPi0VetoExpertModule::checkExtraInfo(const Particle* gamma) const
+void LowEnergyPi0VetoExpertModule::checkExtraInfo(const Particle* gamma)
 {
   if (!gamma->hasExtraInfo("beamBackgroundSuppression")) {
     B2FATAL("Beam-background suppression extra info is not available. "
@@ -209,6 +209,7 @@ void LowEnergyPi0VetoExpertModule::event()
       const Particle* gamma1 = pi0->getDaughter(0);
       const Particle* gamma2 = pi0->getDaughter(1);
       const Particle* gammaLowEnergy, *gammaHighEnergy;
+      checkExtraInfo(gamma1);
       if (gamma1->getEnergy() > gamma2->getEnergy()) {
         gammaLowEnergy = gamma2;
         gammaHighEnergy = gamma1;

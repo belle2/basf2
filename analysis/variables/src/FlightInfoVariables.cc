@@ -8,6 +8,7 @@
 
 // Own header.
 #include <analysis/variables/FlightInfoVariables.h>
+#include <analysis/variables/VertexVariables.h>
 
 // include VariableManager
 #include <analysis/VariableManager/Manager.h>
@@ -286,9 +287,20 @@ namespace Belle2 {
       double prodVtxY = particle->getY();
       double prodVtxZ = particle->getZ();
       if (particle == daughter || prodVertIsIP) {
-        if (particle->hasExtraInfo("prodVertX")) prodVtxX = particle->getExtraInfo("prodVertX");
-        if (particle->hasExtraInfo("prodVertY")) prodVtxY = particle->getExtraInfo("prodVertY");
-        if (particle->hasExtraInfo("prodVertZ")) prodVtxZ = particle->getExtraInfo("prodVertZ");
+        // accepts both prodVert[XYZ] (RAVE/KFit) and prodVertex[XYZ] (TreeFitter)
+        const double pX = particleProductionX(particle);
+        const double pY = particleProductionY(particle);
+        const double pZ = particleProductionZ(particle);
+        const int nKnown = !std::isnan(pX) + !std::isnan(pY) + !std::isnan(pZ);
+        if (nKnown == 3) {
+          prodVtxX = pX;
+          prodVtxY = pY;
+          prodVtxZ = pZ;
+        } else if (nKnown > 0) {
+          // e.g. TreeFitter with originDimension=2 stores no Z: never mix with decay vertex
+          vertexDistanceErr = Const::doubleNaN;
+          return Const::doubleNaN;
+        }
       }
 
       // decay vertex
@@ -308,6 +320,13 @@ namespace Belle2 {
       TMatrixFSym decCov = daughter->getVertexErrorMatrix();
       TMatrixFSym prodCov = particle->getVertexErrorMatrix();
       if (particle == daughter || prodVertIsIP) {
+        // no production vertex covariance, or TreeFitter (production and decay vertex correlated from same fit):
+        // do not fall back to the decay vertex covariance or treat them as independent
+        if (particle->hasExtraInfo("prodVertexX")
+            || (!std::isnan(particleProductionX(particle)) && !particle->hasExtraInfo("prodVertSxx"))) {
+          vertexDistanceErr = Const::doubleNaN;
+          return lD;
+        }
         if (particle->hasExtraInfo("prodVertSxx")) prodCov[0][0] = particle->getExtraInfo("prodVertSxx");
         if (particle->hasExtraInfo("prodVertSxy")) prodCov[0][1] = particle->getExtraInfo("prodVertSxy");
         if (particle->hasExtraInfo("prodVertSxz")) prodCov[0][2] = particle->getExtraInfo("prodVertSxz");
@@ -354,7 +373,7 @@ namespace Belle2 {
     double vertexDistance(const Particle* part)
     {
       double vertexDistanceError = Const::doubleNaN;
-      if (!part->hasExtraInfo("prodVertX") || !part->hasExtraInfo("prodVertY") || !part->hasExtraInfo("prodVertZ")) {
+      if (std::isnan(particleProductionX(part)) || std::isnan(particleProductionY(part)) || std::isnan(particleProductionZ(part))) {
         return Const::doubleNaN;
       }
       return getVertexDistance(part, part, vertexDistanceError);
@@ -363,7 +382,7 @@ namespace Belle2 {
     double vertexDistanceErr(const Particle* part)
     {
       double vertexDistanceError = Const::doubleNaN;
-      if (!part->hasExtraInfo("prodVertX") || !part->hasExtraInfo("prodVertY") || !part->hasExtraInfo("prodVertZ")) {
+      if (std::isnan(particleProductionX(part)) || std::isnan(particleProductionY(part)) || std::isnan(particleProductionZ(part))) {
         return Const::doubleNaN;
       }
       getVertexDistance(part, part, vertexDistanceError);
@@ -373,7 +392,7 @@ namespace Belle2 {
     double vertexDistanceSignificance(const Particle* part)
     {
       double vertexDistanceError = Const::doubleNaN;
-      if (!part->hasExtraInfo("prodVertX") || !part->hasExtraInfo("prodVertY") || !part->hasExtraInfo("prodVertZ")) {
+      if (std::isnan(particleProductionX(part)) || std::isnan(particleProductionY(part)) || std::isnan(particleProductionZ(part))) {
         return Const::doubleNaN;
       }
       return getVertexDistance(part, part, vertexDistanceError) / vertexDistanceError;
@@ -761,10 +780,10 @@ namespace Belle2 {
                       "Returns the distance between the production and decay vertex of a particle. Returns NaN if particle has no production or decay vertex.\n\n",
                       "cm");
     REGISTER_VARIABLE("vertexDistanceErr", vertexDistanceErr,
-                      "Returns the uncertainty on the distance between the production and decay vertex of a particle. Returns NaN if particle has no production or decay vertex.\n\n",
+                      "Returns the uncertainty on the distance between the production and decay vertex of a particle. Returns NaN if particle has no production or decay vertex, or no production vertex covariance, or production vertex from TreeFitter (use extraInfo(decayLength)/extraInfo(decayLengthErr) instead).\n\n",
                       "cm");
     REGISTER_VARIABLE("vertexDistanceSignificance", vertexDistanceSignificance,
-                      "Returns the distance between the production and decay vertex of a particle in units of the uncertainty on this value, i.e. the significance of the vertex separation.");
+                      "Returns the distance between the production and decay vertex of a particle in units of the uncertainty on this value, i.e. the significance of the vertex separation. Returns NaN if particle has no production or decay vertex, or no production vertex covariance, or production vertex from TreeFitter (use extraInfo(decayLength)/extraInfo(decayLengthErr) instead).");
     REGISTER_VARIABLE("vertexDistanceOfDaughter(daughterN[, option])", vertexDistanceOfDaughter,
                       "If any integer is provided as second argument it returns the distance between the decay vertices of the particle and of its daughter with index daughterN.\n"
                       "Otherwise (the default, when the optional second argument is omitted), it is assumed that the particle has a production vertex (typically the IP) which is used to calculate the distance to the daughter's decay vertex.\n"

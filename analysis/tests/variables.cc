@@ -5128,6 +5128,53 @@ namespace {
     EXPECT_FLOAT_EQ(std::get<double>(var->function(newKS)), 25);
   }
 
+  TEST_F(FlightInfoTest, vertexDistanceTreeFitter)
+  {
+    StoreArray<Particle> particles{};
+    // TreeFitter stores the production vertex as prodVertex[XYZ] instead of prodVert[XYZ]
+    Particle KScopy(*particles[1]);
+    KScopy.removeExtraInfo();
+    Particle* KS = particles.appendNew(KScopy);
+    KS->addExtraInfo("prodVertexX", 1.0);
+    KS->addExtraInfo("prodVertexY", 1.0);
+    KS->addExtraInfo("prodVertexZ", 0.0);
+    KS->addExtraInfo("prodVertSxx", 0.04);
+    KS->addExtraInfo("prodVertSyy", 0.00875);
+    KS->addExtraInfo("prodVertSzz", 0.01);
+
+    const Manager::Var* var = Manager::Instance().getVariable("vertexDistance");
+    ASSERT_NE(var, nullptr);
+    EXPECT_FLOAT_EQ(std::get<double>(var->function(KS)), 5.0);
+    var = Manager::Instance().getVariable("vertexDistanceErr");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
+    var = Manager::Instance().getVariable("vertexDistanceSignificance");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
+  }
+
+  TEST_F(FlightInfoTest, vertexDistanceTreeFitterHead)
+  {
+    StoreArray<Particle> particles{};
+    // TreeFitter stores no production vertex covariance for the tree head
+    Particle KScopy(*particles[1]);
+    KScopy.removeExtraInfo();
+    Particle* KS = particles.appendNew(KScopy);
+    KS->addExtraInfo("prodVertexX", 1.0);
+    KS->addExtraInfo("prodVertexY", 1.0);
+    KS->addExtraInfo("prodVertexZ", 0.0);
+
+    const Manager::Var* var = Manager::Instance().getVariable("vertexDistance");
+    ASSERT_NE(var, nullptr);
+    EXPECT_FLOAT_EQ(std::get<double>(var->function(KS)), 5.0);
+    var = Manager::Instance().getVariable("vertexDistanceErr");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
+    var = Manager::Instance().getVariable("vertexDistanceSignificance");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(KS))));
+  }
+
   TEST_F(FlightInfoTest, vertexDistanceOfDaughter)
   {
     StoreArray<Particle> particles{};
@@ -5144,6 +5191,24 @@ namespace {
     var = Manager::Instance().getVariable("vertexDistanceOfDaughter(2)");
     ASSERT_NE(var, nullptr);
     EXPECT_TRUE(std::isnan(std::get<double>(var->function(newDp))));
+  }
+
+  TEST_F(FlightInfoTest, vertexDistanceOfDaughterIncompleteProdVertex)
+  {
+    StoreArray<Particle> particles{};
+    // TreeFitter with originDimension=2 stores production X/Y but no Z
+    Particle DpCopy(*particles[2]);
+    DpCopy.removeExtraInfo();
+    Particle* Dp = particles.appendNew(DpCopy);
+    Dp->addExtraInfo("prodVertexX", 1.0);
+    Dp->addExtraInfo("prodVertexY", 1.0);
+
+    const Manager::Var* var = Manager::Instance().getVariable("vertexDistanceOfDaughter(1)");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(Dp))));
+    var = Manager::Instance().getVariable("vertexDistanceOfDaughterErr(1)");
+    ASSERT_NE(var, nullptr);
+    EXPECT_TRUE(std::isnan(std::get<double>(var->function(Dp))));
   }
 
   TEST_F(FlightInfoTest, vertexDistanceOfDaughterError)

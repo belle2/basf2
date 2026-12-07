@@ -104,7 +104,6 @@ for layer in range(6, 10):
         zgap = 1.0   # [mm]
         shiftR = 0.0  # [mm] double-layer spacing
         ushift = 9.0  # [mm] overlap check OK
-        rot = 0  # no stereo
 
     if layer == 8:  # 42 ladders
         radius = 292 - 8
@@ -119,7 +118,6 @@ for layer in range(6, 10):
         zgap = 1.0   # [mm]
         shiftR = 0.0  # [mm] double-layer spacing
         ushift = 9.5  # [mm]
-        rot = 0
 
     f.write('  <Ladder layer=\"' + str(layer) + '\">\n')
 
@@ -143,8 +141,8 @@ for layer in range(6, 10):
 
         cmd1 = '    <Sensor id=\"' + str(i+1) + '\"' + ' type=\"' + types[i] + UV_layer[layer] + \
             '\" unit=\"mm\" flipV=\"true\">' + '<z unit=\"mm\">' + str(posZ) + \
-            '</z><shift unit=\"mm\">0.0</shift><shiftR unit=\"mm\">' + str(0.0) + \
-            '</shiftR><rotation unit=\"deg\">' + str(rot) + '</rotation></Sensor>\n'
+            '</z><shift unit=\"mm\">0.0</shift><shiftR unit=\"mm\">' + str(shiftR) + \
+            '</shiftR></Sensor>\n'
         # flipV used in vxd/geometry as getFlipV()
         f.write(cmd1)
 

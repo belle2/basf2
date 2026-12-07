@@ -87,7 +87,7 @@ namespace Belle2 {
       /// Returns the Lorentz factor E/m
       inline double getGamma() const { assert(getM() > 0); return getE() / getM();};
       /// Returns the vector p/m
-      inline ThreeVector getBetaGamma() const { assert(getM() > 0); return (1. / getM() > 0) * p;};
+      inline ThreeVector getBetaGamma() const { assert(getM() > 0); return (1. / getM()) * p;};
 
       /// Returns the momentum three vector
       inline const ThreeVector& getThreeVector() const { return p;}

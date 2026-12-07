@@ -249,7 +249,7 @@ void STLDigitizerModule::event()
 
     } // update sensorInfo
 
-    B2DEBUG(10,
+    B2DEBUG(20,
             "Processing hit " << i << " in Sensor " << sensorID << ", related to MCParticle " << m_currentParticle);
 
     processHit(); // currentHit = simHit
@@ -357,27 +357,12 @@ void STLDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double elec
   double Efrnt = (fabs(info.getBackVoltage()) + fabs(info.getVdepletion())) / info.getThickness();
   double Efield = Eback + distAlongEfield * (Efrnt - Eback); // linear field = constant doping
 
-  // 80V/0.0200 cm = 4 kV/cm
-
-  // 11.5.2026  info.getBackVoltage() wrong unit: 80e-9
-  // must read as double without unit in stl/geometry/src/GeoSTLCreator.cc
-
-  //double mob - info.getElectronMobility(E); // stl/geometry/src/SensorInfo.cc  needs temperature
   double mob = 1400; // e mobility in Si: 1400 cm^2/Vs
 
   double vdrift = mob * Efield; // 5.6e6 cm/s just below saturation of 10^7 cm/s
   double tdrift = fabs(distAlongEfield) / vdrift; // [s]
   double sigmaDiffus = 2 * sqrt(info.getCloudSize() *  tdrift);     // [cm] factor 2 for left and right diffusion
-  /*
-  cout
-    << "  V " << info.getBackVoltage()
-    << ", thick " << info.getThickness()
-    << ", Efield " << Efield << " V/cm"
-    << ", drift dist " << distAlongEfield << " cm"
-    << ", drift time " << tdrift*1e9 << " ns"
-    << ", diffusion " << sigmaDiffus*1e4 << " mu"
-    << endl;
-  */
+
   int nGroups = (int)(electrons / info.getElectronGroupSize()) + 1; // 400e / group = Mip in 5 mu
   double groupCharge = electrons / nGroups;
 

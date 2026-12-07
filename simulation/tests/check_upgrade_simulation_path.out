@@ -96,67 +96,7 @@
       magneticField=default
       trajectoryDistanceTolerance=0.0005
       trajectoryStore=0
-  8. CDCDigitizer
-      ADCBinWidth=2.0
-      ADCThreshold=2
-      AddFudgeFactorForSigma=1.0
-      AddInWirePropagationDelay=True
-      AddInWirePropagationDelay4Bg=True
-      AddTimeOfFlight=True
-      AddTimeOfFlight4Bg=True
-      AddTimeWalk=True
-      AddXTalk=True
-      AnalogGain=1.09
-      CDCSimHistToCDCHitsName=
-      CorrectForWireSag=True
-      DebugLevel=20
-      DebugLevel4XTalk=21
-      DegOfSPEOnThreshold=0.0
-      DigitalGain=7.0
-      DoAlphaCorrection=False
-      DoSmearing=True
-      EDepInGasMode=0
-      EffWForGasGainSmearing=0.0266
-      ExtraADCSmearing=False
-      Fraction=1.0
-      GasGainSmearing=True
-      IncludeEarlyXTalks=True
-      InputCDCSimHitsName=
-      Issue2ndHitWarning=True
-      MCParticlesToCDCSimHitsName=
-      MatchAllMCParticles=False
-      MatchFirstMCParticles=False
-      Mean1=0.0
-      Mean2=0.0
-      OffsetForGetTriggerBin=1
-      OptionalAllMCParticlesToHitsName=AllMatchedParticles
-      OptionalFirstMCParticlesToHitsName=FirstMatchedParticles
-      Output2ndHit=False
-      OutputCDCHitsName=
-      OutputCDCHitsName4Trg=CDCHits4Trg
-      OutputNegativeDriftTime=True
-      OverallGainFactor=1.0
-      Randomization=True
-      Resolution1=0.013
-      Resolution2=0.0
-      ShiftOfTimeWindowIn32Count=153
-      SpaceChargeEffect=True
-      Synchronization=True
-      TDCThreshold4Inner=150.0
-      TDCThreshold4Outer=250.0
-      TDCThresholdOffset=3828.0
-      ThetaOfPolyaFunction=0.5
-      TreatNegT0WiresAsGood=True
-      TrgTimingOffsetInCount=4
-      TrigTimeJitter=0.0
-      UseDB4EDepToADC=True
-      UseDB4FEE=True
-      UseDB4RunGain=True
-      UseSimpleDigitization=False
-      tMaxInner=300.0
-      tMaxOuter=500.0
-      tMin=-100.0
-  9. TOPDigitizer
+  8. TOPDigitizer
       ADCmax=2000.0
       ADCp1=1.0
       ADCp2=1.025
@@ -175,35 +115,36 @@
       useDatabase=True
       useSampleTimeCalibration=False
       useWaveforms=True
-  10. ARICHDigitizer
+  9. ARICHDigitizer
       BackgroundHits=0.066
       MagneticFieldDistorsion=0
       TimeWindow=250.0
       TimeWindowStart=-50.0
-  11. ECLDigitizer
+  10. ECLDigitizer
       ADCThreshold=25
       Background=True
       Calibration=False
-      CompressionAlgorithm=0
+      CompressionAlgorithm=-1
       DiodeDeposition=True
       DspDataTest=False
       DspWithExtraMCInfoThreshold=0.02
+      ECLupgrade=-1
       HadronPulseShapes=True
+      NoElectronicNoise=False
       StoreDspWithExtraMCInfo=False
       TriggerTime=False
       WaveformMaker=False
       WaveformThresholdOverride=-1.0
       eclWaveformsName=
       unitscale=-1.0
-      useWaveformParameters=True
-  12. KLMDigitizer
+  11. KLMDigitizer
       CreateMultiStripDigits=True
       Debug=False
       DigitizationInitialTime=-5
       Efficiency=Plane
       SaveFPGAFit=False
       SimulationMode=Generic
-  13. BGOverlayExecutor_CDC...KLM
+  12. BGOverlayExecutor_CDC...KLM
       ARICHDigitsName=
       CDCHitsName=
       KLMDigitsName=
@@ -213,7 +154,7 @@
       VTXDigitsName=
       bkgInfoName=
       components=['CDC', 'TOP', 'ARICH', 'KLM']
-  14. BGOverlayExecutor_TRGCDC
+  13. BGOverlayExecutor_TRGCDC
       ARICHDigitsName=
       CDCHitsName=CDCHits4Trg
       KLMDigitsName=
@@ -223,7 +164,7 @@
       VTXDigitsName=
       bkgInfoName=
       components=['CDC']
-  15. CDCTriggerTSF
+  14. CDCTriggerTSF
       ADC_cut_enable=False
       ADC_cut_threshold=-1
       ADCflag_high=10000
@@ -244,7 +185,7 @@
       outerTrueLRTableFilename=outerTrueLRTable.dat
       relateAllHits=True
       useDB=True
-  16. CDCTrigger2DFinder
+  15. CDCTrigger2DFinder
       clusterCollectionName=
       clusterPattern=True
       clusterSizeX=3
@@ -270,7 +211,7 @@
       usePriorityPosition=True
       useadc=False
       usehitpattern=False
-  17. CDCTriggerHoughETF
+  16. CDCTriggerHoughETF
       arrivalOrder=0
       clusterCollectionName=
       clusterPattern=True
@@ -302,7 +243,7 @@
       useHighPassTimingList=True
       usePriorityPosition=True
       usePriorityTiming=True
-  18. CDCTrigger2DFitter
+  17. CDCTrigger2DFitter
       EventTimeName=
       hitCollectionName=
       inputCollectionName=TRGCDC2DFinderTracks
@@ -310,14 +251,14 @@
       outputCollectionName=TRGCDC2DFitterTracks
       useDriftTime=True
       xtSimple=False
-  19. CDCTrigger3DFitter
+  18. CDCTrigger3DFitter
       CDCHitCollectionName=CDCHits4Trg
       EventTimeName=
       TSHitCollectionName=
       inputCollectionName=TRGCDC2DFinderTracks
       minVoteCounts=8
       outputCollectionName=TRGCDC3DFitterTracks
-  20. CDCTriggerNeuro
+  19. CDCTriggerNeuro
       EventTimeName=
       NeuroHWTrackInputMode=False
       arrayname=MLPs
@@ -332,7 +273,7 @@
       precision=[12, 8, 8, 12, 10, 10]
       realinputCollectionName=CDCTriggerNNInput2DFinderTracks
       writeMLPinput=False
-  21. CDCTriggerTrackCombiner
+  20. CDCTriggerTrackCombiner
       finder2DCollectionName=TRGCDC2DFinderTracks
       fitter2DCollectionName=TRGCDC2DFitterTracks
       fitter3DCollectionName=TRGCDC3DFitterTracks
@@ -341,7 +282,7 @@
       outputCollectionName=TRGCDCTracks
       thetaDefinition=avg
       zDefinition=min
-  22. TRGECLFAM
+  21. TRGECLFAM
       BeamBkgTag=0
       ConditionDBFAM=True
       DebugLevel=0
@@ -352,7 +293,7 @@
       SourceOfTC=3
       TCThreshold=100
       TCWaveform=0
-  23. TRGECL
+  22. TRGECL
       3DBhabhaVetoInTrackThetaRegion=[3, 15]
       ADCtoEnergy=0.0
       Bhabha2DThresholdBWD=[2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 3.0, 3.0]
@@ -392,11 +333,11 @@
       lmlCLELabCut=[0.5, 0.3, 0.25]
       mumuAngle=[160, 200, 165, 190]
       mumuThreshold=2.0
-  24. KLMTrigger
+  23. KLMTrigger
       CSV_Dump_Path=
       intercept_cutoff=500
       y_cutoff=500
-  25. TRGGRLMatch
+  24. TRGGRLMatch
       2DmatchCollection=TRG2DMatchTracks
       2DtrackCollection=TRGCDC2DFinderTracks
       3DmatchCollection=TRG3DMatchTracks
@@ -418,7 +359,7 @@
       grlitCollectionName=TRGGRLInnerTracks
       grlstCollectionName=TRGGRLShortTracks
       hitCollectionName=
-  26. GRLNeuro
+  25. GRLNeuro
       HistFileName=hist.root
       MVACut=[[0.0]]
       SaveHist=False
@@ -433,7 +374,7 @@
       n_cdc_sector=0
       n_ecl_sector=1
       useDB=True
-  27. TRGGRLProjects
+  26. TRGGRLProjects
       2DfinderCollection=TRGCDC2DFinderTracks
       2DmatchCollection=TRG2DMatchTracks
       3DfitterCollection=TRGCDC3DFitterTracks
@@ -450,10 +391,10 @@
       TRGECLClusters=TRGECLClusters
       TRGECLTrgs=TRGECLTrgs
       TrgGrlInformation=TRGGRLObjects
-  28. TRGGRLInjectionVetoFromOverlay
+  27. TRGGRLInjectionVetoFromOverlay
       TRGGRLInfoName=TRGGRLObjects
       extensionName=_beamBG
-  29. TRGGDL
+  28. TRGGDL
       Belle2Phase=Phase3
       ConfigFile=TRGGDLConfig.dat
       FastSimulationMode=0
@@ -465,7 +406,7 @@
       simulateT0jitter=True
       timquality_threshold_fine=10.0
       timquality_threshold_sfin=-1.0
-  30. VTXDigitizer
+  29. VTXDigitizer
       ChargeCollectionEfficiency=1.0
       Digits=
       MCParticles=
@@ -477,7 +418,7 @@
       ToTCoefficientT=40.0
       TrueHits=
       UseToTCalibration=False
-  31. BGOverlayExecutor_VTX
+  30. BGOverlayExecutor_VTX
       ARICHDigitsName=
       CDCHitsName=
       KLMDigitsName=
@@ -487,7 +428,7 @@
       VTXDigitsName=
       bkgInfoName=
       components=['VTX']
-  32. VTXDigitSorter
+  31. VTXDigitSorter
       digits=
       digitsToMCParticles=
       digitsToTrueHits=
@@ -495,7 +436,7 @@
       particles=
       trimDigits=True
       truehits=
-  33. STLDigitizer
+  32. STLDigitizer
       ChargeCollectionEfficiency=1.0
       Digits=
       MCParticles=
@@ -507,7 +448,7 @@
       ToTCoefficientT=40.0
       TrueHits=
       UseToTCalibration=False
-  34. STLDigitSorter
+  33. STLDigitSorter
       digits=
       digitsToMCParticles=
       digitsToTrueHits=
@@ -515,4 +456,4 @@
       particles=
       trimDigits=True
       truehits=
-  35. Sum_Simulation
+  34. Sum_Simulation

@@ -28,7 +28,6 @@
 
 //Shapes
 #include <G4Box.hh>
-#include <G4Tubs.hh>
 #include <G4Polycone.hh>
 #include <G4SubtractionSolid.hh>
 
@@ -368,17 +367,6 @@ namespace Belle2 {
       stlGeometryPar.setCutOutStartPhi(support.getAngle("Cutout/startPhi"));
       stlGeometryPar.setCutOutDeltaPhi(support.getAngle("Cutout/deltaPhi"));
 
-      // //Create Carbon cooling tubes
-      // stlGeometryPar.setNTubes(support.getInt("CarbonTubes/count"));
-      // stlGeometryPar.setTubesMinZ(support.getLength("CarbonTubes/minZ"));
-      // stlGeometryPar.setTubesMaxZ(support.getLength("CarbonTubes/maxZ"));
-      // stlGeometryPar.setTubesMinR(support.getLength("CarbonTubes/innerRadius"));
-      // stlGeometryPar.setTubesMaxR(support.getLength("CarbonTubes/outerRadius"));
-      // stlGeometryPar.setTubesRPhi(support.getLength("CarbonTubes/rphi"));
-      // stlGeometryPar.setTubesStartPhi(support.getAngle("CarbonTubes/startPhi"));
-      // stlGeometryPar.setTubesDeltaPhi(support.getAngle("CarbonTubes/deltaPhi"));
-      // stlGeometryPar.setTubesMaterial(support.getString("CarbonTubes/Material", "Carbon"));
-
       return;
     }
 
@@ -694,31 +682,6 @@ namespace Belle2 {
         supportAssembly.add(volume);
 
       }
-
-
-      // //Create Carbon cooling tubes
-      // {
-      //   int nTubes    = parameters.getNTubes();
-      //   double minZ   = parameters.getTubesMinZ() / Unit::mm;
-      //   double maxZ   = parameters.getTubesMaxZ() / Unit::mm;
-      //   double minR   = parameters.getTubesMinR() / Unit::mm;
-      //   double maxR   = parameters.getTubesMaxR() / Unit::mm;
-      //   double sizeZ  = (maxZ - minZ) / 2.;
-      //   double shiftX = parameters.getTubesRPhi() / Unit::mm;
-      //   double shiftY = 0;
-      //   double shiftZ = minZ + sizeZ;
-      //   double phi0   = parameters.getTubesStartPhi();
-      //   double dphi   = parameters.getTubesDeltaPhi();
-      //   string material = parameters.getTubesMaterial();
-
-      //   G4Tubs* tube = new G4Tubs("CarbonTube", minR, maxR, sizeZ, 0, 2 * M_PI);
-      //   G4LogicalVolume* tubeVol = new G4LogicalVolume(tube, geometry::Materials::get(material), "CarbonTube");
-      //   geometry::setColor(*tubeVol, "#000");
-      //   for (int i = 0; i < nTubes; ++i) {
-      //     G4Transform3D placement = G4RotateZ3D(phi0 + i * dphi) * G4Translate3D(shiftX, shiftY, shiftZ);
-      //     supportAssembly.add(tubeVol, placement);
-      //   }
-      // }
 
       return supportAssembly;
     }

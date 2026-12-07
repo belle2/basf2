@@ -32,7 +32,6 @@ namespace Belle2 {
         m_integrationStart(0), m_integrationEnd(0)
       {
         m_hallFactor = (1.13 + 0.0008 * (m_temperature - 273));
-        cook();
       }
       /** Change the SensorID, useful to copy the SensorInfo from one sensor and use it for another */
       void setID(VxdID id) { m_id = id; }
@@ -73,19 +72,7 @@ namespace Belle2 {
         m_tanLorentzAngle = tanLorentzAngle;
         m_resolutionCoefficientU = resolutionCoefficientU;
         m_resolutionCoefficientV = resolutionCoefficientV;
-        cook();
       }
-
-      /** calculate constants in advance */
-      void cook();
-
-      /** Get pixel number if the given coordinate is in the
-       *  correspondin internal gate trapping region or -1 otherwise
-       * @param x u-coordinate in the local system
-       * @param y v-coordinate in the local system
-       * @return pixel number id = ix + 250*iy, or -1
-       */
-      int getTrappedID(double x, double y) const;
 
       /** Set the time window in which the sensor is active */
       void setIntegrationWindow(double start, double end)
@@ -152,14 +139,13 @@ namespace Belle2 {
       double getHallFactor() const { return m_hallFactor; }
       /** Calculate electron mobility at a given electric field.
        * Based on C. Canali et al., IEEE, ED-22, (1975) 1045
-       * @param eField Electric field, V/cm
+       * @param E Electric field, V/cm
        * @return electron mobility, cm*2/V.ns
        */
       double getElectronMobility(double E) const;
 
       /** Get B field value from the field map.
        * @param point Desired position in local coordinates.
-       * @param info the SensorInfo for the current sensor.
        * @return The B field vector in local coordinates.
        */
       const ROOT::Math::XYZVector getBField(const ROOT::Math::XYZVector& point) const;
@@ -189,11 +175,6 @@ namespace Belle2 {
       int getPixelKindNew(const VxdID& sensorID, int vID) const;
 
     protected:
-      /** Calculate Lorentz shift factor.
-       * This factor is constant for a sensor; the actual, position-dependent
-       * Lorentz shift is factor cross B.*/
-      void setLorentzFactor();
-
       /** The temperature of the sensor */
       double m_temperature;
       /** The Hall factor of the Silicon sensor */
@@ -255,24 +236,6 @@ namespace Belle2 {
       double m_integrationStart;
       /** The end of the integration window, the timeframe the STL is sensitive */
       double m_integrationEnd;
-
-      // Note : Not usefull for STL?
-      // double m_up; /**< pixel pitch in u direction */
-      // double m_iup; /**< the reciprocal of the pixel pitch in u direction */
-
-      // double m_vsplit; /**< v coordinate which splits small and large pixel regions*/
-
-      // double m_vp; /**< large pixel pitch in v direction */
-      // double m_ivp; /**< the reciprocal of the large pixel pitch in v direction */
-
-      // double m_vp2; /**< small pixel pitch in v direction */
-      // double m_ivp2; /**< the reciprocal of the small pixel pitch in v direction */
-
-      // double m_hxIG; /**< size in u direction of the internal gate trapping region*/
-      // double m_mIGL; /**< middle of the internal gate trapping region for large pixels */
-      // double m_sIGL; /**< size in v direction of the internal gate trapping region for large pixels */
-      // double m_mIGS; /**< middle of the internal gate trapping region for small pixels */
-      // double m_sIGS; /**< size in v direction of the internal gate trapping region for small pixels */
     };
 
   }

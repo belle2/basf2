@@ -6,8 +6,7 @@
  * This file is licensed under LGPL-3.0, see LICENSE.md.                  *
  **************************************************************************/
 
-#ifndef STL_SENSITIVEDETECTOR_H_
-#define STL_SENSITIVEDETECTOR_H_
+#pragma once
 
 #include <stl/dataobjects/STLSimHit.h>
 #include <stl/dataobjects/STLTrueHit.h>
@@ -20,5 +19,3 @@ namespace Belle2 {
     typedef VXD::SensitiveDetector<STLSimHit, STLTrueHit> SensitiveDetector;
   } //end of namespace STL
 } // end of namespace Belle2
-
-#endif /* STL_SENSITIVEDETECTOR_H_ */

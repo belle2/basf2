@@ -106,7 +106,7 @@ namespace Belle2 {
 
   private:
 
-    /** Vector of points to SensorInfo objects */
+    /** Vector of pointers to SensorInfo objects */
     std::vector<STLSensorInfoPar*> m_SensorInfo;
 
     /** STL Endflanges */

@@ -195,7 +195,7 @@ namespace Belle2 {
     /** The end of the integration window, the timeframe the STL is sensitive */
     double m_integrationEnd;
 
-    ClassDef(STLSensorInfoPar, 2);  /**< ClassDef, must be the last term before the closing {}*/
+    ClassDef(STLSensorInfoPar, 1);  /**< ClassDef, must be the last term before the closing {}*/
   };
 } // end of namespace Belle2
 

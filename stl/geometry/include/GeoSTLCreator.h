@@ -64,15 +64,11 @@ namespace Belle2 {
 
       /**
        * Create support structure for a STL Layer
-       * @param layer Layer ID to create the support
-       * @param support Reference to the database containing the parameters
        */
       virtual VXD::GeoVXDAssembly createLayerSupport();
 
       /**
        * Create support structure for a STL Ladder
-       * @param layer Layer ID to create the support
-       * @param support Reference to the database containing the parameters
        */
       virtual VXD::GeoVXDAssembly createLadderSupport();
 
@@ -114,7 +110,7 @@ namespace Belle2 {
 
     private:
 
-      /** Vector of points to SensorInfo objects */
+      /** Vector of pointers to SensorInfo objects */
       std::vector<SensorInfo*> m_SensorInfo;
 
     }; // class GeoSTLCreator

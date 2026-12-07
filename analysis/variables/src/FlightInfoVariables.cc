@@ -291,12 +291,12 @@ namespace Belle2 {
         const double pX = particleProductionX(particle);
         const double pY = particleProductionY(particle);
         const double pZ = particleProductionZ(particle);
-        const int nKnown = !std::isnan(pX) + !std::isnan(pY) + !std::isnan(pZ);
-        if (nKnown == 3) {
+        const int numKnown = !std::isnan(pX) + !std::isnan(pY) + !std::isnan(pZ);
+        if (numKnown == 3) {
           prodVtxX = pX;
           prodVtxY = pY;
           prodVtxZ = pZ;
-        } else if (nKnown > 0) {
+        } else if (numKnown > 0) {
           // e.g. TreeFitter with originDimension=2 stores no Z: never mix with decay vertex
           vertexDistanceErr = Const::doubleNaN;
           return Const::doubleNaN;

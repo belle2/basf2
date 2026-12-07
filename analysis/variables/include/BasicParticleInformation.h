@@ -48,7 +48,7 @@ namespace Belle2 {
     int uniqueParticleIdentifier(const Particle* part);
 
     /**
-     * returns true if the particle is marked as an unspecified object (like B0 -> @Xsd e+ e-), false otherwise
+     * returns true if the particle is marked as an unspecified object (like B0 -> \@Xsd e+ e-), false otherwise
      */
     bool particleIsUnspecified(const Particle* part);
 

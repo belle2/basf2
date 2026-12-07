@@ -82,21 +82,30 @@ namespace Belle2 {
       /// Returns the i'th component (starting from 0=energy)
       inline double getComponent(int i) const;
 
+      /// Returns the velocity vector p/E
       inline ThreeVector getBeta() const { assert(E > 0); return (1. / E) * p;};
+      /// Returns the Lorentz factor E/m
       inline double getGamma() const { assert(getM() > 0); return getE() / getM();};
+      /// Returns the vector p/m
       inline ThreeVector getBetaGamma() const { assert(getM() > 0); return (1. / getM() > 0) * p;};
 
       /// Returns the momentum three vector
       inline const ThreeVector& getThreeVector() const { return p;}
 
+      /// Boosts this four-vector by the velocity of P (see CERNLIB U101)
       FourVector& boost(const FourVector& P);
+      /// Lets this particle decay isotropically into d1 and d2, whose masses must be set beforehand
       void decayto(FourVector& d1, FourVector& d2) const;
 
+      /// Sets the energy and the momentum components
       inline void setValues(double E_, double px_, double py_, double pz_);
 
+      /// Adds another four-vector
       inline FourVector& operator+= (const FourVector& rhs);
+      /// Subtracts another four-vector
       inline FourVector& operator-= (const FourVector& rhs);
 
+      /// Multiplies with a scalar
       inline FourVector& operator*= (double rhs);
 
     private:

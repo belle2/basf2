@@ -72,6 +72,7 @@ namespace Belle2 {
   namespace OrcaKinFit {
 
 
+    /// Abstract base class for fit objects of particles, i.e. objects with a four-momentum
     class ParticleFitObject: public BaseFitObject {
     public:
       /// Default constructor
@@ -102,6 +103,7 @@ namespace Belle2 {
       virtual std::ostream& print4Vector(std::ostream& os    ///< The output stream
                                         ) const;
 
+      /// Return the four-momentum
       virtual FourVector getFourMomentum() const;
 
       /// Return E
@@ -135,6 +137,7 @@ namespace Belle2 {
       virtual double getDE(int ilocal                ///< Local parameter number
                           ) const = 0;
 
+      /// Get the derivatives of E, px, py and pz with respect to each local parameter
       virtual void getDerivatives(double der[], int idim) const override;
 
       /// Add  numerically determined derivatives of chi squared to global covariance matrix
@@ -153,7 +156,9 @@ namespace Belle2 {
       virtual std::ostream& print(std::ostream& os     ///< The output stream
                                  ) const override;
 
+      /// Compares the analytic first derivatives of chi2 with numerical ones and prints the result
       void test1stDerivatives();
+      /// Compares the analytic second derivatives of chi2 with numerical ones and prints the result
       void test2ndDerivatives();
 
       /// Evaluates numerically the 1st derivative  of chi2 w.r.t. a parameter
@@ -174,9 +179,9 @@ namespace Belle2 {
       /// mass of particle
       double mass;
 
-      mutable FourVector fourMomentum;
+      mutable FourVector fourMomentum; ///< Cached four-momentum
 
-      // this is to flag phi angle, for example
+      /// Period of each parameter if it is cyclic (e.g. 2 pi for an angle), otherwise 0 or negative
       double paramCycl[BaseDefs::MAXPAR];
 
     };

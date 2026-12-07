@@ -101,7 +101,7 @@ namespace Belle2 {
                                   ) const;
 
     protected:
-      char* name;
+      char* name; ///< Name of the constraint
     };
 
     /** \relates BaseConstraint

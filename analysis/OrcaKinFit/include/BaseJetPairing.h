@@ -36,17 +36,17 @@ namespace Belle2 {
     public:
       virtual ~BaseJetPairing() {};
 
-      // setters
+      /// Resets the pairing to the first permutation
       virtual void reset() {iperm = 0;};
 
-      // getters
+      /// Returns the number of possible permutations
       virtual int getNPerm() const = 0;
 
-      // does the job
+      /// Fills permObjects with the jets of the next permutation
       virtual int nextPermutation(JetFitObject* permObjects[]) = 0;
 
     protected:
-      int iperm;
+      int iperm; ///< Number of the current permutation
 
     };
 

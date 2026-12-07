@@ -16,6 +16,7 @@ namespace Belle2 {
 
     class ParticleFitObject;
 
+    /// Implements a constraint on the mass recoiling against the fit objects, for a given beam four-momentum
     class RecoilMassConstraint : public ParticleConstraint {
     public:
 
@@ -41,15 +42,16 @@ namespace Belle2 {
       /// Sets the target recoil mass of the constraint
       virtual void setRecoilMass(double recoilmass);
 
+      /// Returns the basis of the intermediate variables (see BaseDefs) in which the derivatives are given
       virtual int getVarBasis() const override;
 
     protected:
 
-      double m_recoilMass;
-      double m_beamPx;
-      double m_beamPy;
-      double m_beamPz;
-      double m_beamE;
+      double m_recoilMass; ///< Target recoil mass
+      double m_beamPx;     ///< px of the beam
+      double m_beamPy;     ///< py of the beam
+      double m_beamPz;     ///< pz of the beam
+      double m_beamE;      ///< Energy of the beam
 
       /// Second derivatives with respect to the 4-vectors of Fit objects i and j; result false if all derivatives are zero
       virtual bool secondDerivatives(int i,                         ///< number of 1st FitObject

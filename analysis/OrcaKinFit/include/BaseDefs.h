@@ -20,6 +20,7 @@
 namespace Belle2 {
   namespace OrcaKinFit {
 
+    /// Definitions of the variable bases (sets of intermediate variables) and of size limits used by the fit
     class BaseDefs {
     public:
 
@@ -33,7 +34,7 @@ namespace Belle2 {
       enum {MAXPAR = 10};
 
       // this is used to store how many variables in each base (should be <= maxInter)
-      static const int nMetaVars[NMETASET];
+      static const int nMetaVars[NMETASET]; ///< Number of variables in each basis
 
     };
 

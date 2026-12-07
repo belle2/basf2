@@ -83,21 +83,24 @@ namespace Belle2 {
       /// Called at the end of a fit
       virtual void finish(BaseFitter& fitter);
 
+      /// Sets the next tracer in the chain, which is called after this one
       virtual void setNextTracer(BaseTracer* next_);
+      /// Sets the next tracer in the chain, which is called after this one
       virtual void setNextTracer(BaseTracer& next_);
+      /// Returns the next tracer in the chain
       virtual BaseTracer* getNextTracer();
 
     protected:
 
-      typedef std::vector <BaseFitObject*> FitObjectContainer;
-      typedef std::vector <BaseHardConstraint*> ConstraintContainer;
-      typedef std::vector <BaseSoftConstraint*> SoftConstraintContainer;
+      typedef std::vector <BaseFitObject*> FitObjectContainer;           ///< Container of fit objects
+      typedef std::vector <BaseHardConstraint*> ConstraintContainer;     ///< Container of hard constraints
+      typedef std::vector <BaseSoftConstraint*> SoftConstraintContainer; ///< Container of soft constraints
 
-      typedef FitObjectContainer::iterator FitObjectIterator;
-      typedef ConstraintContainer::iterator ConstraintIterator;
-      typedef SoftConstraintContainer::iterator SoftConstraintIterator;
+      typedef FitObjectContainer::iterator FitObjectIterator;           ///< Iterator over fit objects
+      typedef ConstraintContainer::iterator ConstraintIterator;         ///< Iterator over hard constraints
+      typedef SoftConstraintContainer::iterator SoftConstraintIterator; ///< Iterator over soft constraints
 
-      BaseTracer* next;
+      BaseTracer* next; ///< Next tracer in the chain, or nullptr
     };
 
   }// end OrcaKinFit namespace

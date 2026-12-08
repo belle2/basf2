@@ -156,14 +156,14 @@ namespace Belle2 {
       auto ordered = [&](std::array<double, 3> r1, std::array<double, 3> r2) {
         return side > 0 ? std::vector<std::array<double, 3>> {r1, r2} : std::vector<std::array<double, 3>> {r2, r1};
       };
-      double hF = 10.5, vF = 15.5, dST = 60.0;
+      double hF = 10.5, vF = 13.5, dST = 60.0;
       const char* sidesEnv = std::getenv("LER_QC1_BORE_SIDES");
       if (!sidesEnv || std::string(sidesEnv).find(side > 0 ? 'R' : 'L') != std::string::npos) {
         if (const char* e = std::getenv("LER_QC1_BORE_HF")) hF = atof(e);
         if (const char* e = std::getenv("LER_QC1_BORE_VF")) vF = atof(e);
         if (const char* e = std::getenv("LER_QC1_BORE_DST")) dST = atof(e);
       }
-      if (hF != 10.5 || vF != 15.5 || dST != 60.0)
+      if (hF != 10.5 || vF != 13.5 || dST != 60.0)
         B2WARNING("GeoCryostatCreator: " << name << " LER QC1 bore " << hF << " x " << vF << " mm, H-taper start moved by "
                   << dST << " mm towards the IP");
       G4VSolid* ipTaper = makeEllipticalLoft("geo_elp_" + name + "_ipTaper", ordered(ring(334.26, 8.0, 8.0), ring(642.0, hF, vF)), 120);
@@ -295,10 +295,10 @@ namespace Belle2 {
         const char* linMatEnv = std::getenv("LER_QC1_W_MAT");
         G4Material* linerMat = Materials::get(linMatEnv && *linMatEnv ? linMatEnv : "W");
         std::vector<std::array<double, 3>> rings;
-        if (region == "taper") rings = {ring(zFlatEnd, 10.5, 15.5), ring(zTaperEnd, 15.0, 15.0)};
-        else if (region == "flat") rings = {ring(642.0, 10.5, 15.5), ring(zFlatEnd, 10.5, 15.5)};
-        else if (region == "all") rings = {ring(642.0, 10.5, 15.5), ring(zFlatEnd, 10.5, 15.5), ring(zTaperEnd, 15.0, 15.0)};
-        else if (region == "iptaper") rings = {ring(334.26, 8.0, 8.0), ring(642.0, 10.5, 15.5)};
+        if (region == "taper") rings = {ring(zFlatEnd, hF, vF), ring(zTaperEnd, 15.0, 15.0)};
+        else if (region == "flat") rings = {ring(642.0, hF, vF), ring(zFlatEnd, hF, vF)};
+        else if (region == "all") rings = {ring(642.0, hF, vF), ring(zFlatEnd, hF, vF), ring(zTaperEnd, 15.0, 15.0)};
+        else if (region == "iptaper") rings = {ring(334.26, 8.0, 8.0), ring(642.0, hF, vF)};
         else B2FATAL("LER_QC1_W_REGION must be taper|flat|all|iptaper, got " << region);
         if (side < 0) std::reverse(rings.begin(), rings.end());
         auto* shell = makeEllipticalShell("geo_elp_" + name + "_wliner", rings, tLiner);

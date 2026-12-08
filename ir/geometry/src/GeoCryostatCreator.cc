@@ -151,6 +151,7 @@ namespace Belle2 {
 
     static void placeLERSleeveBore(const std::string& name, G4LogicalVolume* sleeve, int side, double zFlatEnd, double zTaperEnd)
     {
+      if (sleeve->GetSolid()->Inside(G4ThreeVector(0, 0, side * 800.0)) != kInside) return;
       G4Material* vac = Materials::get("Vacuum");
       auto ring = [&](double z, double H, double V) { return std::array<double, 3> {side * z, H, V}; };
       auto ordered = [&](std::array<double, 3> r1, std::array<double, 3> r2) {
@@ -317,6 +318,7 @@ namespace Belle2 {
 
     static void placeHERSleeveBore(const std::string& name, G4LogicalVolume* sleeve, int side)
     {
+      if (sleeve->GetSolid()->Inside(G4ThreeVector(0, 0, side * 800.0)) != kInside) return;
       G4Material* vac = Materials::get("Vacuum");
       const double hF = 10.5, vF = 15.5, zTip = 380.0, rTip = 8.5, zFlat0 = 642.0, zHFlatEnd = 1022.0, zVFlatEnd = 1082.0,
                    zTaperEnd = 1172.0;

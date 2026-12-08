@@ -11,6 +11,7 @@ Variables
 Vertex Fitting
 ++++++++++++++
 * Fixed the extraInfo stored by the ``fourC`` fit of `vertex.kFit`: ``FourCFitProb`` contained the :math:`\chi^2` and ``FourCFitChi2`` the number of degrees of freedom. Now ``FourCFitProb`` holds the p-value of the fit, ``FourCFitChi2`` the :math:`\chi^2`, and the number of degrees of freedom is stored in the new ``FourCFitNDF``. A warning about this change is issued when the ``fourC`` fit is used.
+* Fixed the daughter update (``daughtersUpdate=True``) of the ``fourC`` and ``massfourC`` fits of `vertex.kFit` for particles with a momentum scaling factor, for example from `modularAnalysis.scaleTrackMomenta` or `modularAnalysis.correctEnergyBias`: the scaling was applied a second time to the fitted momenta, so the updated daughters did not fulfil the constraint anymore.
 
 Changes in the analysis package in light-2609-luna
 --------------------------------------------------

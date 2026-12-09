@@ -115,6 +115,7 @@ namespace Belle2 {
                                     double* derivatives           ///< The result 4-vector
                                    ) const = 0;
 
+      /// Returns the basis of the intermediate variables (see BaseDefs) in which the derivatives are given
       virtual int getVarBasis() const = 0;
 
       /// Returns the value of the constraint
@@ -137,10 +138,14 @@ namespace Belle2 {
                                )
       {globalNum = iglobal;}
 
+      /// Prints the first derivatives with respect to the intermediate variables of each fit object
       virtual void printFirstDerivatives() const;
+      /// Prints the second derivatives with respect to the intermediate variables of each pair of fit objects
       virtual void printSecondDerivatives() const;
 
+      /// Compares the analytic first derivatives with numerical ones and prints the result
       virtual void test1stDerivatives();
+      /// Compares the analytic second derivatives with numerical ones and prints the result
       virtual void test2ndDerivatives();
 
       /// Evaluates numerically the 1st derivative w.r.t. a parameter

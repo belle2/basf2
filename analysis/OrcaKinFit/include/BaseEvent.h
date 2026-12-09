@@ -39,6 +39,7 @@
 namespace Belle2 {
   namespace OrcaKinFit {
 
+    /// Abstract base class for events to be fitted
     class BaseEvent  {
     public:
       virtual ~BaseEvent() {};

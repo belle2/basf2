@@ -133,7 +133,9 @@ namespace Belle2 {
       /// Invalidates any cached values for the next event
       static void invalidateCache() {}
 
+      /// Compares the analytic first derivatives with numerical ones and prints the result
       void test1stDerivatives();
+      /// Compares the analytic second derivatives with numerical ones and prints the result
       void test2ndDerivatives();
 
       /// Evaluates numerically the 1st derivative w.r.t. a parameter
@@ -150,6 +152,7 @@ namespace Belle2 {
                               double eps2  ///< variation of 2nd local parameter
                              );
 
+      /// Returns the basis of the intermediate variables (see BaseDefs) in which the derivatives are given
       static int getVarBasis();
 
     protected:

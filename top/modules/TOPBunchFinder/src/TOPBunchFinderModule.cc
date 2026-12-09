@@ -319,13 +319,18 @@ namespace Belle2 {
       PDF1Dim pdf1d(pdfConstructor, 0.5, timeWindow);
       pdfConstructor.switchOffDeltaRayPDF(); // to speed-up fine search
 
+      // average photon detection efficiency
+      const auto* bgPDF = pdfConstructor.getBackgroundPDF();
+      if (not bgPDF) B2ERROR("TOPBunchFinder: PDFConstructor::getBackgroundPDF() returns nullptr");
+      double effi = bgPDF ? bgPDF->getEfficiency() : 1;
+
       // do further track selection
       double expSignal = pdf1d.getExpectedSignal();
       double expDelta = pdf1d.getExpectedDeltaPhotons();
       double expBG = pdf1d.getExpectedBG();
       double expPhot = expSignal + expDelta + expBG;
       double numPhot = pdf1d.getNumOfPhotons();
-      if (expSignal < m_minSignal) continue;
+      if (expSignal < m_minSignal * effi) continue;
       if (expSignal < m_minSBRatio * expBG) continue;
       if (numPhot < m_minDERatio * expPhot) continue;
       if (numPhot > m_maxDERatio * expPhot) continue;

@@ -508,6 +508,8 @@ class Luminosity:
             else:
                 self.conn = self.create_connection(self.what)
                 df = pd.DataFrame(columns=["exp", "run", "date", "date_stop", "lumi", "intLumi", "intLumiDel"])
+                if df.empty:
+                    b2.B2FATAL(f"No luminosity information found in exp {self.exp} for {args.what}")
                 df = pd.concat([df, self.getDataFrameFromDBOffLine()], sort=False)
                 df['intLumi'] = df['lumi'].cumsum()
                 df['intLumiErr'] = np.sqrt(df['lumiErr2'].cumsum())
@@ -516,7 +518,7 @@ class Luminosity:
                 if args.proc and args.proc not in procAvailable:
                     b2.B2FATAL(
                         f"No luminosity information found in exp {self.exp} for "
-                        f"processing {args.proc}: available processing are {procAvailable}")
+                        f"processing {args.proc} for {args.what}: available processing are {procAvailable}")
                 # get the latest if none is specified
                 if not args.proc:
                     if len(procAvailable) == 1:

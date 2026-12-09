@@ -653,6 +653,7 @@ def add_cdst_output(path,
             'SoftwareTriggerResult',
             'TRGSummary']
         persistentBranches += ['BackgroundInfo']
+        path.add_module('TOPDigitRestorer')  # revert changes made by TOPBunchFinder to TOPDigits
 
     if not ignoreInputModulesCheck and "PXDClustersFromTracks" not in [module.name() for module in path.modules()]:
         basf2.B2ERROR("PXDClustersFromTracks is required in CDST output but its module is not found in the input path!")

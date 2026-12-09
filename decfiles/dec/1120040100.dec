@@ -1,0 +1,48 @@
+# EventType: 1120040100
+# Descriptor: B0 -> f0 KS or a0 KS or K*20 phi
+# NickName: Bd_f0KS_a0KS_Kst2phi
+# Tested: Yes
+# PhysicsWG: TDCPV
+# Responsible: Noah Brenny
+# Email: nbrenny@iastate.edu 
+# Cuts: None
+# Date: 20261209
+
+
+Alias   phisig  phi
+Alias   f_0sig  f_0
+Alias   a_00sig  a_00
+Alias   K0sig  K0
+
+
+Decay Upsilon(4S)
+1.0            B0  anti-B0  B0sig  anti-B0sig                    VSS_BMIX dm;
+Enddecay
+
+
+Decay B0sig
+0.4147812971   f_0sig  K0sig                                      PHSP;
+0.0754147813   a_00sig  K0sig                                     PHSP;
+0.5098039216   K_2*0  phisig                                      PHSP; #[BF update - PG 09/2020]
+Enddecay
+CDecay anti-B0sig
+
+
+Decay phisig
+1.0     K+      K-      PHOTOS VSS;
+Enddecay
+
+Decay f_0sig
+1.0     K+      K-      PHSP;
+Enddecay
+
+Decay a_00sig
+1.0     K+      K-      PHSP;
+Enddecay
+
+Decay K0sig
+1.0   K_S0              PHSP;
+Enddecay
+
+
+End

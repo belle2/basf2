@@ -415,7 +415,7 @@ namespace Belle2 {
       ROOT::Math::XYZVector curvature = - Bfield * 1.e-4 * Const::speedOfLight * particle->getCharge(); //Curvature of the track
       double T = TMath::Sqrt(mom.Perp2() - 2.0 * curvature.Dot(r.Cross(mom)) + curvature.Mag2() * r.Perp2());
 
-      return TMath::Abs((-2 * r.Cross(mom).Z() + curvature.R() * r.Perp2()) / (T + mom.Rho()));
+      return TMath::Abs((-2 * r.Cross(mom).Z() + curvature.Z() * r.Perp2()) / (T + mom.Rho()));
     }
 
     double ArmenterosLongitudinalMomentumAsymmetry(const Particle* part)
@@ -1238,7 +1238,15 @@ where :math:`\sum` runs over i = px, py, pz and :math:`mc(p_i)` is the mc truth 
     REGISTER_VARIABLE("cosToThrustOfEvent", cosToThrustOfEvent,
                       "Returns the cosine of the angle between the particle and the thrust axis of the event, as calculate by the EventShapeCalculator module. buildEventShape() must be run before calling this variable");
 
-    REGISTER_VARIABLE("ImpactXY"  , ImpactXY , "The impact parameter of the given particle in the xy plane\n\n", "cm");
+    REGISTER_VARIABLE("ImpactXY"  , ImpactXY , R"DOC(
+The impact parameter of the given particle in the xy plane, i.e. the transverse distance of closest approach to the IP
+of the particle's trajectory (a helix for charged particles, a straight line for neutral particles).
+
+For tracks, this is the same as :b2:var:`dr`. For composite particles, the trajectory starts at the decay vertex, so a
+vertex fit is needed. The result then shows how well the candidate points back to the IP, and differs from
+:b2:var:`dr`, which is the transverse distance of the decay vertex from the IP.
+
+)DOC", "cm");
 
     REGISTER_VARIABLE("M", particleMass, R"DOC(
 The particle's mass.

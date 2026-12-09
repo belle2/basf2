@@ -12,12 +12,12 @@
 Alias   phisig  phi
 Alias   f_0sig  f_0
 Alias   a_00sig  a_00
-Alias   K0sig  K0
+Alias   K_S0sig  K_S0
 
 ChargeConj phisig  phisig
 ChargeConj f_0sig  f_0sig
 ChargeConj a_00sig  a_00sig
-ChargeConj K0sig  K0sig
+ChargeConj K_S0sig  K_S0sig
 
 
 
@@ -27,8 +27,8 @@ Enddecay
 
 
 Decay B0sig
-0.4147812971   f_0sig  K0sig                                      PHSP;
-0.0754147813   a_00sig  K0sig                                     PHSP;
+0.4147812971   f_0sig  K_S0sig                                      PHSP;
+0.0754147813   a_00sig  K_S0sig                                     PHSP;
 0.5098039216   K_2*0  phisig                                      PHSP; #[BF update - PG 09/2020]
 Enddecay
 CDecay anti-B0sig
@@ -44,10 +44,6 @@ Enddecay
 
 Decay a_00sig
 1.0     K+      K-      PHSP;
-Enddecay
-
-Decay K0sig
-1.0   K_S0              PHSP;
 Enddecay
 
 

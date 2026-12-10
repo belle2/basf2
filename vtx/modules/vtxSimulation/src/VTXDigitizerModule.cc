@@ -59,11 +59,11 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("ToTCoefficientC", m_totCalibrationC, "ToT calibration coefficient C in ToT = A*Q + B - C/(Q-T) ", float(1.4e2));
   addParam("ToTCoefficientT", m_totCalibrationT, "ToT calibration coefficient T in ToT = A*Q + B - C/(Q-T) ", float(4e1));
   addParam("ChargeCollectionEfficiency", m_cce, "Fraction CE of deposited charge that is collected", float(1.0));
-  addParam("ApplyTDC", m_applyTDC, "Apply synthetic per-pixel TDC leading-edge timestamp", true);
-  addParam("TDCBinWidth", m_tdcBinWidth, "TDC clock bin width in ns (placeholder until ASIC spec)", float(5.0));
-  addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns, sets time-walk (placeholder until ASIC spec)",
-           float(10.0));
-  addParam("TDCJitter", m_tdcJitter, "Additional clock TDC jitter in ns (placeholder until ASIC spec)", float(1.0));
+  addParam("ApplyTDC", m_applyTDC, "Apply synthetic per-trigger-group PTD leading-edge timestamp", true);
+  addParam("TDCBinWidth", m_tdcBinWidth, "PTD clock bin width in ns (OBELIX-1: 1/16 BCID = 2.95 ns)", float(2.95));
+  addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns, sets time-walk (OBELIX-1 PTD)",
+           float(60.0));
+  addParam("TDCJitter", m_tdcJitter, "Calibrated PTD jitter in ns (OBELIX-1: 2.23 ns)", float(2.23));
 
 
 
@@ -328,7 +328,8 @@ double VTXDigitizerModule::driftTime(const ROOT::Math::XYZVector& r)
 double VTXDigitizerModule::tdcTime(const SensorInfo& info, double arrivalTime, double chargeElectrons)
 {
   if (!m_applyTDC || chargeElectrons <= 0) return 0;
-  double threshold = info.getApplyBinaryReadout() ? info.getBinaryHitThreshold()
+  double threshold = (info.getApplyBinaryReadout() || m_useTotCalibration)
+                     ? info.getBinaryHitThreshold()
                      : info.getChargeThreshold() * info.getElectronToADU();
   double q = std::max(chargeElectrons, threshold);
   // Leading-edge crossing of a pulse rising with time constant m_tdcRiseTime:
@@ -440,6 +441,9 @@ void VTXDigitizerModule::saveDigits()
     auto sensorID = sensor.first;
     const SensorInfo& info =
       dynamic_cast<const SensorInfo&>(VXD::GeoCache::getInstance().getSensorInfo(sensorID));
+    // OBELIX-1: one PTD per 8-column trigger group; keep earliest leading-edge time per group.
+    std::map<int, double> ptdTime;
+    std::vector<std::pair<int, int>> tgDigits;
     for (Sensor::value_type& digitAndValue : sensor.second) {
       const Digit& d = digitAndValue.first;
       const DigitValue& v = digitAndValue.second;
@@ -451,10 +455,8 @@ void VTXDigitizerModule::saveDigits()
       // }
 
       //Add Noise where applicable
-      double charge = addNoise(info, v.charge());
-      // TDC timestamp from the (noisy) collected charge, before ADC/binary scaling;
-      // noise-only digits (no collected charge) get no timestamp
-      double time = v.charge() > 0 ? tdcTime(info, v.time(), charge) : 0;
+      double rawCharge = addNoise(info, v.charge());
+      double charge = rawCharge;
 
       //Signal processing
       if (info.getApplyBinaryReadout()) {
@@ -481,10 +483,20 @@ void VTXDigitizerModule::saveDigits()
         charge = (int) charge % (int) info.getMaxADUCode();
       }
 
+      // TDC timestamp from the (noisy) collected charge, before ADC/binary scaling;
+      // noise-only or zero-charge digits get no timestamp
+      double time = (v.charge() > 0 && charge > 0) ? tdcTime(info, v.time(), rawCharge) : 0;
+
       //Add the digit to datastore
       int digIndex = storeDigits.getEntries();
       storeDigits.appendNew(
         VTXDigit(sensorID, d.u(), d.v(), charge, time));
+      if (time != 0) {
+        int tg = d.u() / 8;
+        auto [it, inserted] = ptdTime.emplace(tg, time);
+        if (!inserted && time < it->second) it->second = time;
+        tgDigits.emplace_back(digIndex, tg);
+      }
 
       //If the digit has any relations to MCParticles, add the Relation
       if (v.particles().size() > 0) {
@@ -496,6 +508,9 @@ void VTXDigitizerModule::saveDigits()
         relDigitTrueHit.add(digIndex, v.truehits().begin(),
                             v.truehits().end());
       }
+    }
+    for (const auto& [digIndex, tg] : tgDigits) {
+      storeDigits[digIndex]->setTime(ptdTime[tg]);
     }
   }
 }

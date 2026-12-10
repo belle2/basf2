@@ -8,13 +8,17 @@
 # This file is licensed under LGPL-3.0, see LICENSE.md.                  #
 ##########################################################################
 
-import sys
-import basf2 as b2
-from ROOT import Belle2
+"""
+Check the hlt package for common spelling mistakes using codespell.
+"""
 
-main = b2.create_path()
+from b2test_utils import check_codespell, require_changes
 
-algo = Belle2.MillepedeTreeConversionAlgorithm()
-algo.setInputFileNames([sys.argv[1]])
-algo.setOutputFile('millepede_data.root')
-algo.execute()
+if __name__ == "__main__":
+    # The check is only worth running when the hlt package could have changed.
+    # Also run it when the shared check code changed, e.g. when the pinned codespell
+    # version in b2test_utils is bumped: the new dictionary then applies to all
+    # packages with such a test at the same time.
+    require_changes("hlt", "framework/scripts/b2test_utils")
+
+    check_codespell("hlt")

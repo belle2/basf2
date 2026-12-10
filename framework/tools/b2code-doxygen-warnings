@@ -50,8 +50,17 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# top directory of the software: the local release or, e.g. for the central
+# releases, the release directory
+TOPDIR=${BELLE2_LOCAL_DIR:-$BELLE2_RELEASE_DIR}
+DOXYFILE="${TOPDIR}/site_scons/doxygen/Doxyfile"
+if [ ! -f "${DOXYFILE}" ]; then
+  echo "Cannot find the doxygen configuration ${DOXYFILE}"
+  exit 1
+fi
+
 # collect arguments or use belle2 release directory
-FILES=${@:-$BELLE2_LOCAL_DIR}
+FILES=${@:-$TOPDIR}
 
 # store doxygen error messages in temporary file
 TMPFILE=`mktemp`
@@ -88,7 +97,7 @@ fi
 IMPORTED=$(find . \( -path '*/genfit2/code2/*' -prune \) -o -name .imported -printf '%h ')
 
 # call doxygen on the files from the command line arguments
-{ sed "s;INPUT                  =;INPUT                  = ${FILES};" ${BELLE2_LOCAL_DIR}/site_scons/doxygen/Doxyfile | sed "s;IMPORTED;${IMPORTED};"
+{ sed "s;INPUT                  =;INPUT                  = ${FILES};" "${DOXYFILE}" | sed "s;IMPORTED;${IMPORTED};"
   echo "${EXTRA_SETTINGS}"
 } | doxygen - 2>&1 >/dev/null | grep "${GREP_STR}" | tee ${TMPFILE}
 grep " not documented" ${TMPFILE} > /dev/null && exit 1 || exit 0

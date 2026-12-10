@@ -18,8 +18,11 @@
 #include <mdst/dataobjects/MCParticle.h>
 #include <analysis/dataobjects/Particle.h>
 #include <analysis/dataobjects/ParticleList.h>
+#include <analysis/utility/PCmsLabTransform.h>
 
 #include <string>
+#include <vector>
+#include <Math/LorentzRotation.h>
 
 
 namespace Belle2 {
@@ -48,24 +51,28 @@ namespace Belle2 {
    *                            Particle
    *
    * In addition can perform tag matching for (ccbar) tags, requires that normal MC matching has already
-   * been performed and set relations. Low energy photons with energy < 0.1 GeV and ISR are ignored.
-   * The results of (ccbar) tag matching algorithm are stored to the following extraInfo items:
-   * - ccbarTagSignal: 1st digit is status of signal particle, 2nd digit is Nleft-1, 3rd digit is NextraFSP.
+   * been performed and set relations. The results of (ccbar) tag matching algorithm are stored to the following extraInfo items:
+   * - ccbarTagSignal: packed integer: status + 10*min(NextraFSP,9) + 100*(Nleft).
    * - ccbarTagMCpdg: PDG code of (charm) hadron outside tag (signal side).
-   * - ccbarTagMCpdgMother: PDG code of the mother of the (charm) hadron outside tag (signal side).
-   * - ccbarTagNleft: number of particles (composites have priority) left outside tag.
-   * - ccbarTagNextraFSP: number of extra FSP particles attached to the tag.
-   * - ccbarTagSignalStatus: status of the targeted signal side particle.
-   * - ccbarTagNwoMC: number of daughters without MC match.
-   * - ccbarTagNwoMCMother: number of daughters without MC mother.
-   * - ccbarTagNnoAllMother: number of daughters without common allmother.
-   * - ccbarTagNmissGamma: number of daughters with missing gamma mc error.
-   * - ccbarTagNmissNeutrino: number of daughters with missing neutrino mc error.
-   * - ccbarTagNdecayInFlight: number of daughters with decay in flight mc error.
-   * - ccbarTagNsevereMCError: number of daughters with severe mc error.
-   * - ccbarTagNmissRecoDaughters: number of daughters with any mc error.
-   * - ccbarTagNleft2ndPDG: PDG of one particle left additionally to the signal particle.
-   * - ccbarTagAllMotherPDG: PDG code of the allmother (Z0 or virtual photon).
+   * - ccbarTagMCpdgMother: PDG code of the mother of that hadron.
+   * - ccbarTagNleft: number of primary MC particles left outside the tag & signal (composites have priority, FSR/Photos are separate).
+   * - ccbarTagNextraFSP: number of tag final-state particles that could not be assigned to an MC particle.
+   * - ccbarTagSignalStatus: status of the signal particle (charge conjugate of the tag PDG): 0 not in the event,
+   *   1 one fully outside the tag, 2 partially absorbed and 3 fully absorbed by the tag.
+   * - ccbarTagNwoMC, ccbarTagNwoMCMother, ccbarTagNnoAllMother: number of direct daughters without MC match, without MC mother.
+   *   and not descending from the allMother (sub-tag counts are added).
+   * - ccbarTagNmissGamma, ccbarTagNmissNeutrino, ccbarTagNdecayInFlight: number of direct daughters with the
+   *   respective mc error bit set (one daughter can count in several categories; missing resonance is ignored).
+   * - ccbarTagNsevereMCError: number of direct daughters with any other mc error bit set.
+   * - ccbarTagNmissRecoDaughters: number of direct daughters with any mc error except missing resonance.
+   * - ccbarTagNleft1stPDG, ccbarTagNleft2ndPDG: PDG of the heaviest and second heaviest of the MC particles left outside the tag & signal.
+   * - ccbarTagNISR, ccbarTagEISR: number and total CMS-frame energy of ISR photons in the event.
+   * - ccbarTagAllMotherMass: mass of the AllMother MC particle.
+   * - ccbarTagSigAbsN, ccbarTagSigAbsE, ccbarTagSigAbsFrac: number, total CMS energy, and energy fraction absorbed from signal side.
+   * - ccbarTagNleftSignal/Nu/Neutral/Gamma/Other: number of particles left outside the tag & signal, split into different categories.
+   * - ccbarTagNFSROut, ccbarTagEFSROut: number and total CMS-frame energy of FSR photons not matched to the tag and not from the signal side.
+   * - ccbarTagNPhotosOut, ccbarTagEPhotosOut: same for PHOTOS photons.
+   * - ccbarTagAllMotherPDG: PDG code of the allMother.
    */
   class MCMatcherParticlesModule : public Module {
 
@@ -94,6 +101,11 @@ namespace Belle2 {
     StoreArray<MCParticle> m_mcparticles; /**< the array of MCParticles. */
     StoreArray<Particle> m_particles; /**< the array of Particles. */
 
+    ROOT::Math::LorentzRotation m_labToCms; /**< CMS rotation. */
+    const MCParticle* m_allMother = nullptr; /**< allMother in event. */
+    int m_nISR = 0; /**< number of ISR in event. */
+    double m_eISR = 0; /**< CMS energy of ISR in event. */
+
     bool m_looseMatching; /**< perform loose mc matching */
     bool m_ccbarTagMatching; /**< perform ccbar tag matching */
 
@@ -109,7 +121,7 @@ namespace Belle2 {
      */
     static int ccbarTagPartialHelper(
       const MCParticle* mcParticle,
-      std::vector<const Particle*>& fspParticles,
+      std::vector<const MCParticle*>& fspMC,
       std::vector<const MCParticle*>& missedParticles
     );
 
@@ -117,9 +129,10 @@ namespace Belle2 {
      * returns 1 if the mcParticle daughters were all caught in tag, 2 if partially and 0 if none.
      * it is used to check what if the signal side particle has been particle absorbed in the tag.
      */
-    static int ccbarTagPartialHelper(
+    int ccbarTagPartialHelper(
       const MCParticle* mcParticle,
-      const std::vector<const Particle*>& fspParticles
+      const std::vector<const MCParticle*>& fspMC,
+      int* sigAbsN = nullptr, double* sigAbsE = nullptr
     );
 
     /**

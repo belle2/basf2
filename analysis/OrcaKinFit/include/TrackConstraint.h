@@ -138,6 +138,7 @@ namespace Belle2 {
       ///  The flags can be used to divide the FitObjectContainer into several subsets
       ///  used for example to implement an equal mass constraint (see MassConstraint).
       std::vector <int> flags;
+      ///  Sign with which each fit object enters the constraint: +1 for the first, -1 for all others
       std::vector <double> sign;
 
       /// Position of constraint in global constraint list

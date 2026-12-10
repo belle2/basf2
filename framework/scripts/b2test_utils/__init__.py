@@ -268,8 +268,11 @@ def check_error_free(tool, toolname, package, filter=lambda x: False, toolopts=N
     can be given as a list of arguments, so tools can be run through a package
     runner such as ``uvx``::
 
-        check_error_free(["uvx", "-q", "--from", "codespell", "codespell"],
-                         "codespell", "framework")
+        check_error_free(["uvx", "-q", "--from", "some-linter==1.2.3", "some-linter"],
+                         "some-linter", "framework")
+
+    See `check_codespell` for the spelling check, which is shared by several
+    packages.
 
     Warnings:
         If the test is skipped or the test contains errors this function does
@@ -316,6 +319,90 @@ Please run:
 and fix any issues you have introduced. Here is what {toolname} found:\n""")
         print("\n".join(clean_log))
         sys.exit(1)
+
+
+# Version of codespell used by `check_codespell`. It is pinned so the dictionary
+# which is applied to the packages cannot change by itself: bump it deliberately
+# when a new codespell is wanted, so all packages get it at the same time.
+CODESPELL_VERSION = "2.4.3"
+
+
+def check_codespell(package, toolopts=None):
+    """Calls codespell on the given ``package`` and check that it finds no
+    spelling mistakes, see `check_error_free`.
+
+    codespell is not part of the basf2 externals/tools, so it is run from a
+    throw-away environment with ``uvx`` (uv itself comes from the externals) at
+    the version pinned in ``CODESPELL_VERSION``.
+
+    Warnings:
+        If the test is skipped or the test contains errors this function does
+        not return but will directly end the program.
+
+    Arguments:
+        package(str): package to run over. Also the first argument to codespell
+        toolopts(list(str)): extra options to pass to codespell, for example
+           ``["--config", "analysis/.codespellrc"]``
+    """
+    # '-q' keeps uv quiet on stderr, which is merged into the checked output
+    check_error_free(["uvx", "-q", "--from", f"codespell=={CODESPELL_VERSION}", "codespell"],
+                     "codespell", package, toolopts=toolopts)
+
+
+def changed_files(*paths):
+    """Return the files which the current branch changed with respect to the
+    branch it is going to be merged into.
+
+    That is the merge request target branch for merge request pipelines, and
+    ``main`` otherwise.
+
+    Arguments:
+        paths(str): restrict the returned files to these paths, relative to the
+           top software directory. If empty, all changed files are returned.
+
+    Returns:
+        A list of paths, or ``None`` if the changes cannot be determined, for
+        example in a central release, or if there is no ``origin/<target>``
+        reference to compare against.
+    """
+    directory = os.environ.get("BELLE2_LOCAL_DIR")
+    if not directory:
+        return None
+    target = os.environ.get("CI_MERGE_REQUEST_TARGET_BRANCH_NAME", "main")
+    try:
+        # '...' makes git compare against the merge base with the target branch,
+        # so changes which only happened in the target branch are not reported
+        changed = subprocess.run(["git", "-C", directory, "diff", "--name-only",
+                                  f"origin/{target}...HEAD", "--", *paths],
+                                 check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return changed.split()
+
+
+def require_changes(*paths, reason=None):
+    """Skip the test on CI unless the current branch changed something in the
+    given ``paths`` with respect to the branch it is going to be merged into,
+    see `changed_files`.
+
+    This is intended for checks which are only worth running when the code they
+    look at could have changed.
+
+    The test is never skipped when running locally, and it is also not skipped
+    if the changes cannot be determined: a check must never be silently skipped
+    because of missing git information.
+
+    Arguments:
+        paths(str): paths relative to the top software directory, for example
+           ``"hlt"``
+        reason(str): reason to report when skipping the test. Defaults to a
+           message listing the given ``paths``
+    """
+    if not is_ci() or changed_files(*paths) != []:
+        return
+    if reason is None:
+        reason = f"No files in {', '.join(paths)} changed since main, nothing to check"
+    skip_test(reason)
 
 
 def get_streamer_checksums(objects):

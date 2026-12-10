@@ -77,7 +77,7 @@ for payload in payloads:
         bklm_alignment = payload.object.IsA().DynamicCast(Belle2.BKLMAlignment().IsA(), payload.object, False)
     elif payload.name == 'EKLMAlignment':
         eklm_alignment = payload.object.IsA().DynamicCast(Belle2.EKLMAlignment().IsA(), payload.object, False)
-    elif payload.name == 'EKLMAlignment':
+    elif payload.name == 'EKLMSegmentAlignment':
         eklm_segment_alignment = payload.object.IsA().DynamicCast(Belle2.EKLMSegmentAlignment().IsA(), payload.object, False)
 
 # Profile plot for all determined parameters
@@ -174,7 +174,7 @@ for ipar in range(0, millepede.algo.result().getNoParameters()):
         plane[0] = index.getPlane()
         segment[0] = index.getStrip()
         if (eklm_segment_alignment is not None):
-            value[0] = eklm_segment_alignment.getGlobalParam(segment, int(param[0]))
+            value[0] = eklm_segment_alignment.getGlobalParam(segment_global, int(param[0]))
         eklm_segment_tree.Fill()
 
     if not millepede.algo.result().isParameterDetermined(ipar):

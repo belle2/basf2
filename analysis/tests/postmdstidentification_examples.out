@@ -1,22 +1,22 @@
 [INFO] Steering file: analysis/tests/postmdstidentification_examples.py
 TFile: LowEnergyPi0Identification.root
 TTree: t1
-TBranch: __experiment__, 1003
-TBranch: __run__, 0
-TBranch: __event__, 1
-TBranch: __production__, 0
+TBranch: __experiment__, 26
+TBranch: __run__, 1716
+TBranch: __event__, 100412
+TBranch: __production__, 47672
 TBranch: __candidate__, 0
-TBranch: __ncandidates__, 38
-TBranch: __eventType__, 
+TBranch: __ncandidates__, 42
+TBranch: __eventType__, mixed
 TBranch: __weight__, 1
-TBranch: px, 0.04916
-TBranch: py, 0.2831
-TBranch: pz, -0.1112
-TBranch: pt, 0.2873
-TBranch: p, 0.3081
-TBranch: E, 0.3335
-TBranch: InvM, 0.1277
-TBranch: identification, 0.187
+TBranch: px, -0.03496
+TBranch: py, -0.01991
+TBranch: pz, 0.2404
+TBranch: pt, 0.04023
+TBranch: p, 0.2437
+TBranch: E, 0.2804
+TBranch: InvM, 0.1387
+TBranch: identification, 0.03751
 TFile: chargedPidMVA.root
 TTree: my_deuteron
 TBranch: __experiment__, 1003
@@ -108,21 +108,3 @@ TBranch: pidChargedBDTScore__bo211__cm__spALL__bc, 0.828
 TBranch: pidChargedBDTScore__bo321__cm__spALL__bc, 0.001307
 TBranch: pidChargedBDTScore__bo2212__cm__spALL__bc, nan
 TBranch: pidChargedBDTScore__bo1000010020__cm__spALL__bc, nan
-TFile: LowEnergyPi0Identification.root
-TTree: t1
-TBranch: __experiment__, 26
-TBranch: __run__, 1716
-TBranch: __event__, 100412
-TBranch: __production__, 47672
-TBranch: __candidate__, 0
-TBranch: __ncandidates__, 42
-TBranch: __eventType__, mixed
-TBranch: __weight__, 1
-TBranch: px, -0.03496
-TBranch: py, -0.01991
-TBranch: pz, 0.2404
-TBranch: pt, 0.04023
-TBranch: p, 0.2437
-TBranch: E, 0.2804
-TBranch: InvM, 0.1387
-TBranch: identification, 0.03751

@@ -70,6 +70,15 @@ void RestOfEventBuilderModule::event()
 
 }
 
+void RestOfEventBuilderModule::terminate()
+{
+  if (m_nSkipped > 0) {
+    B2INFO(m_nSkipped << " particles in " << m_particleListName
+           << " already had a ROE from a previous RestOfEventBuilder call. They keep that ROE and the settings of this call are not applied to them."
+           << " To build independent ROEs, use distinct Particle objects (e.g. a separate fillParticleList).");
+  }
+}
+
 void RestOfEventBuilderModule::createNestedROE()
 {
   // input target Particle
@@ -85,7 +94,10 @@ void RestOfEventBuilderModule::createNestedROE()
     // check if a Particle object is already related to a RestOfEvent object
     auto* check_roe = particle->getRelated<RestOfEvent>();
     if (check_roe != nullptr) {
-      return;
+      m_nSkipped++;
+      B2DEBUG(10, "Particle " << i << " in " << m_particleListName
+              << " already has a ROE, skipping it; the settings of this call are not applied to it.");
+      continue;
     }
     // create nested RestOfEvent object:
     RestOfEvent* nestedROE = m_nestedROEArray.appendNew(particle->getPDGCode(), true);
@@ -119,8 +131,12 @@ void RestOfEventBuilderModule::createROE()
 
     // check if a Particle object is already related to a RestOfEvent object
     auto* check_roe = particle->getRelated<RestOfEvent>();
-    if (check_roe != nullptr)
-      return;
+    if (check_roe != nullptr) {
+      m_nSkipped++;
+      B2DEBUG(10, "Particle " << i << " in " << m_particleListName
+              << " already has a ROE, skipping it; the settings of this call are not applied to it.");
+      continue;
+    }
 
     // create RestOfEvent object
     RestOfEvent* roe = m_roeArray.appendNew(particle->getPDGCode(), false, m_fromMC, m_useKLMEnergy, m_builtWithMostLikely);

@@ -12,6 +12,10 @@ Vertex Fitting
 ++++++++++++++
 * Fixed the extraInfo stored by the ``fourC`` fit of `vertex.kFit`: ``FourCFitProb`` contained the :math:`\chi^2` and ``FourCFitChi2`` the number of degrees of freedom. Now ``FourCFitProb`` holds the p-value of the fit, ``FourCFitChi2`` the :math:`\chi^2`, and the number of degrees of freedom is stored in the new ``FourCFitNDF``. A warning about this change is issued when the ``fourC`` fit is used.
 
+Modules and Modular Analysis
+++++++++++++++++++++++++++++
+* `RestOfEventBuilder` no longer stops at the first particle that already has a ROE, which left all following particles in the list without one (e.g. for lists created with `modularAnalysis.cutAndCopyList`).
+
 Changes in the analysis package in light-2609-luna
 --------------------------------------------------
 

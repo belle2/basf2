@@ -63,7 +63,9 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("TDCBinWidth", m_tdcBinWidth, "PTD clock bin width in ns (OBELIX-1: 1/16 BCID = 2.95 ns)", float(2.95));
   addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns, sets time-walk (OBELIX-1 PTD)",
            float(60.0));
-  addParam("TDCJitter", m_tdcJitter, "Calibrated PTD jitter in ns (OBELIX-1: 2.23 ns)", float(2.23));
+  addParam("TDCJitter", m_tdcJitter,
+           "Calibrated PTD jitter in ns (OBELIX-1: 3.57 ns conservative, before trigger-jitter subtraction)",
+           float(3.57));
 
 
 

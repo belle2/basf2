@@ -49,7 +49,7 @@ namespace Belle2 {
 
 
     //---------------------------------------------------
-    //..Setters for the parmeters
+    //..Setters for the parameters
 
     /** Set the parameters to correct for time walk*/
     void setTimeWalkPar(const std::array< std::array<float, 7>,  8736>& timeWalkPar) {m_timeWalkPar = timeWalkPar;}

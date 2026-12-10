@@ -740,20 +740,20 @@ bool ParticleKinematicFitterModule::updateOrcaKinFitDaughters(BaseFitter& fitter
   std::vector <Particle*> bDau = mother->getDaughters();
   std::vector <BaseFitObject*>* fitObjectContainer = fitter.getFitObjects();
 
-  const unsigned nd = bDau.size();
+  const unsigned nDaughters = bDau.size();
   unsigned l = 0;
   std::vector<std::vector<unsigned>> pars;
   std::vector<Particle*> allparticles;
-  for (unsigned ichild = 0; ichild < nd; ichild++) {
+  for (unsigned ichild = 0; ichild < nDaughters; ichild++) {
     const Particle* daughter = mother->getDaughter(ichild);
-    std::vector<unsigned> pard;
+    std::vector<unsigned> dauTracks;
     if (daughter->getNDaughters() > 0) {
-      updateMapOfTrackAndDaughter(l, pars, pard, allparticles, daughter);
-      pars.push_back(pard);
+      updateMapOfTrackAndDaughter(l, pars, dauTracks, allparticles, daughter);
+      pars.push_back(dauTracks);
       allparticles.push_back(bDau[ichild]);
     } else {
-      pard.push_back(l);
-      pars.push_back(pard);
+      dauTracks.push_back(l);
+      pars.push_back(dauTracks);
       allparticles.push_back(bDau[ichild]);
       l++;
     }
@@ -802,21 +802,21 @@ bool ParticleKinematicFitterModule::updateOrcaKinFitDaughters(BaseFitter& fitter
 }
 
 void ParticleKinematicFitterModule::updateMapOfTrackAndDaughter(unsigned& l, std::vector<std::vector<unsigned>>& pars,
-    std::vector<unsigned>& parm, std::vector<Particle*>&  allparticles, const Particle* daughter)
+    std::vector<unsigned>& dauTracks, std::vector<Particle*>&  allparticles, const Particle* daughter)
 {
   std::vector <Particle*> dDau = daughter->getDaughters();
   for (unsigned ichild = 0; ichild < daughter->getNDaughters(); ichild++) {
     const Particle* child = daughter->getDaughter(ichild);
-    std::vector<unsigned> pard;
+    std::vector<unsigned> childTracks;
     if (child->getNDaughters() > 0) {
-      updateMapOfTrackAndDaughter(l, pars, pard, allparticles, child);
-      parm.insert(parm.end(), pard.begin(), pard.end());
-      pars.push_back(pard);
+      updateMapOfTrackAndDaughter(l, pars, childTracks, allparticles, child);
+      dauTracks.insert(dauTracks.end(), childTracks.begin(), childTracks.end());
+      pars.push_back(childTracks);
       allparticles.push_back(dDau[ichild]);
     } else {
-      pard.push_back(l);
-      parm.push_back(l);
-      pars.push_back(pard);
+      childTracks.push_back(l);
+      dauTracks.push_back(l);
+      pars.push_back(childTracks);
       allparticles.push_back(dDau[ichild]);
       l++;
     }

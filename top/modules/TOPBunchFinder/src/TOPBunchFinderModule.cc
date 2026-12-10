@@ -29,7 +29,6 @@
 
 // framework aux
 #include <framework/logging/Logger.h>
-#include <set>
 
 using namespace std;
 
@@ -320,13 +319,18 @@ namespace Belle2 {
       PDF1Dim pdf1d(pdfConstructor, 0.5, timeWindow);
       pdfConstructor.switchOffDeltaRayPDF(); // to speed-up fine search
 
+      // average photon detection efficiency
+      const auto* bgPDF = pdfConstructor.getBackgroundPDF();
+      if (not bgPDF) B2ERROR("TOPBunchFinder: PDFConstructor::getBackgroundPDF() returns nullptr");
+      double effi = bgPDF ? bgPDF->getEfficiency() : 1;
+
       // do further track selection
       double expSignal = pdf1d.getExpectedSignal();
       double expDelta = pdf1d.getExpectedDeltaPhotons();
       double expBG = pdf1d.getExpectedBG();
       double expPhot = expSignal + expDelta + expBG;
       double numPhot = pdf1d.getNumOfPhotons();
-      if (expSignal < m_minSignal) continue;
+      if (expSignal < m_minSignal * effi) continue;
       if (expSignal < m_minSBRatio * expBG) continue;
       if (numPhot < m_minDERatio * expPhot) continue;
       if (numPhot > m_maxDERatio * expPhot) continue;
@@ -618,19 +622,19 @@ namespace Belle2 {
 
   int TOPBunchFinderModule::setFinder(Chi2MinimumFinder1D& finder, const PDFConstructor& reco, double timeMin, double timeMax)
   {
-    std::set<int> nfotSet; // for control only
     const auto& binCenters = finder.getBinCenters();
     int numPhotons = 0;
+    bool sameNumPhotons = true; // for control only
     double logL_bkg = reco.getBackgroundLogL(timeMin, timeMax).logL;
     for (unsigned i = 0; i < binCenters.size(); i++) {
       double t0 = binCenters[i];
       auto LL = reco.getLogL(t0, timeMin, timeMax, m_sigmaSmear);
       finder.add(i, -2 * (LL.logL - logL_bkg));
       if (i == 0) numPhotons = LL.numPhotons;
-      nfotSet.insert(LL.numPhotons);
+      else if (static_cast<int>(LL.numPhotons) != numPhotons) sameNumPhotons = false;
     }
 
-    if (nfotSet.size() != 1) B2ERROR("Different number of photons used for log likelihood of different time shifts");
+    if (not sameNumPhotons) B2ERROR("Different number of photons used for log likelihood of different time shifts");
 
     return numPhotons;
   }

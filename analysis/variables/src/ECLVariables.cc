@@ -639,10 +639,10 @@ namespace Belle2 {
         return Const::doubleNaN;
       }
 
-      double numer = 0, denom = 0;
+      double numerator = 0, denom = 0;
       int numberOfClusterDaughters = 0;
 
-      auto weightedECLTimeAverage = [&numer, &denom, &numberOfClusterDaughters](const Particle * p) {
+      auto weightedECLTimeAverage = [&numerator, &denom, &numberOfClusterDaughters](const Particle * p) {
         const ECLCluster* cluster = p->getECLCluster();
         if (cluster and not cluster->hasFailedFitTime()) {
           numberOfClusterDaughters ++;
@@ -651,8 +651,8 @@ namespace Belle2 {
           B2DEBUG(10, "time[" << numberOfClusterDaughters << "] = " << time);
           double deltatime = cluster->getDeltaTime99();
           B2DEBUG(10, "deltatime[" << numberOfClusterDaughters << "] = " << deltatime);
-          numer += time / pow(deltatime, 2);
-          B2DEBUG(11, "numer[" << numberOfClusterDaughters << "] = " << numer);
+          numerator += time / pow(deltatime, 2);
+          B2DEBUG(11, "numerator[" << numberOfClusterDaughters << "] = " << numerator);
           denom += 1 / pow(deltatime, 2);
           B2DEBUG(11, "denom[" << numberOfClusterDaughters << "] = " << denom);
         }
@@ -670,8 +670,8 @@ namespace Belle2 {
         B2WARNING("The denominator of the weighted mean is zero!");
         return Const::doubleNaN;
       } else {
-        B2DEBUG(10, "numer/denom = " << numer / denom);
-        return numer / denom;
+        B2DEBUG(10, "numerator/denom = " << numerator / denom);
+        return numerator / denom;
       }
     }
 
@@ -754,19 +754,14 @@ namespace Belle2 {
         unsigned short cellID = cluster->getMaxECellId(); // [1, 8736]
         const unsigned short firstCellID = 161; // first cellID in CDC acceptance
         const unsigned short lastCellID = 8608; // last cellID in CDC acceptance
-        const double rawTime = cluster->getTime();
+        const double time = cluster->getTime();
         double tNorm90 = -99.;
         if (cellID < firstCellID or cellID > lastCellID) {
           const double dt99 = cluster->getDeltaTime99();
-          if (dt99 != 0) {tNorm90 = 1.5 * rawTime / dt99;}
+          if (dt99 != 0) {tNorm90 = 1.5 * time / dt99;}
           return tNorm90;
         }
         int iCrys = cellID - 1; // [0, 8735]
-
-        //..clusterTiming. Dither to remove artifacts from compression
-        const double timingBit = 2000. / 4096.;
-        double tSmear = timingBit * (gRandom->Uniform() - 0.5);
-        double time = rawTime + tSmear;
 
         //..Uncorrected single crystal energy
         double clusterECorrected = cluster->getEnergy(ECLCluster::EHypothesisBit::c_nPhotons);
@@ -1205,12 +1200,12 @@ Returns the track array index of the nearest track to the cluster. The nearest t
 using the `minC2TDist` variable. 
 
 )DOC");
-    REGISTER_METAVARIABLE("minC2TDistVar(variable,particleList='pi-:all')", eclClusterIsolationVar, R"DOC(
+    REGISTER_METAVARIABLE("minC2TDistVar(variable[, particleList])", eclClusterIsolationVar, R"DOC(
 Returns the value of your chosen variable for the track nearest to the given cluster as calculated by 
 `minC2TDist`. 
 
 The first parameter ``variable`` is the variable name e.g. `nCDCHits`, while the second (optional) parameter ``particleList`` 
-is the particle list name which will be used in the calculation of `minC2TDist`. The default particle list used 
+is the particle list name which will be used in the calculation of `minC2TDist`. The default value of ``particleList`` 
 is ``pi-:all``. 
 
 )DOC", Manager::VariableDataType::c_double);
@@ -1353,9 +1348,9 @@ read their definitions below.
 
 .. topic:: In Belle II
 
-    It is calculated as the cluster time minus the `eventT0`. The cluster time is obtained by a fit to 
+    It is calculated as the cluster time minus the event time (``eventT0``). The cluster time is obtained by a fit to 
     the recorded waveform of the highest energy crystal in the cluster. For a cluster produced by a 
-    particle from the IP, the cluster time should be consistent with `eventT0` within the uncertainties 
+    particle from the IP, the cluster time should be consistent with the event time (``eventT0``) within the uncertainties 
     following all calibrations and corrections. For MC, note that the calibrations and corrections are not 
     fully simulated. In order to see if the waveform fit fails, see `clusterHasFailedTiming`.    
 
@@ -1550,7 +1545,7 @@ As a crystal can be related to more than one shower, :math:`w_{i}` is the fracti
 energy of the :math:`i`-th crystal associated with the shower.
 
 .. caution::
-    This variable is sensitive to other nearby particles and so cluster isolation properties shoud 
+    This variable is sensitive to other nearby particles and so cluster isolation properties should
     always be checked. For more information please see the 
     `ECL Cluster Recommendations <https://indico.belle2.org/event/13722/contributions/84645/attachments/31512/51585/ecl_recommendation.pdf>`_ 
     slides.
@@ -1805,23 +1800,23 @@ Returns the ``StoreArray`` index of the cluster mDST object. This can be useful 
 )DOC");
 
     REGISTER_VARIABLE("nECLOutOfTimeCrystals", nECLOutOfTimeCrystals, R"DOC(
-**[Eventbased]** Returns the number of crystals that are out of time with the `eventT0` by more than 110.0 ns. Only crystals with an energy greater than 
-7 MeV are are counted.  
+**[Eventbased]** Returns the number of crystals that are out of time with the event time (``eventT0``) by more than 110.0 ns. Only crystals with an energy greater than 
+7 MeV are counted.  
 )DOC");
 
     REGISTER_VARIABLE("nECLOutOfTimeCrystalsFWDEndcap", nECLOutOfTimeCrystalsFWDEndcap, R"DOC(
-**[Eventbased]** Returns the number of crystals in the forward endcap that are out of time with the `eventT0` by more than 110.0 ns. Only crystals with an energy greater than 
-7 MeV are are counted.  
+**[Eventbased]** Returns the number of crystals in the forward endcap that are out of time with the event time (``eventT0``) by more than 110.0 ns. Only crystals with an energy greater than 
+7 MeV are counted.  
 )DOC");
 
     REGISTER_VARIABLE("nECLOutOfTimeCrystalsBarrel", nECLOutOfTimeCrystalsBarrel, R"DOC(
-**[Eventbased]** Returns the number of crystals in the barrel that are out of time with the `eventT0` by more than 110.0 ns. Only crystals with an energy greater than 
-7 MeV are are counted.  
+**[Eventbased]** Returns the number of crystals in the barrel that are out of time with the event time (``eventT0``) by more than 110.0 ns. Only crystals with an energy greater than 
+7 MeV are counted.  
 )DOC");
 
     REGISTER_VARIABLE("nECLOutOfTimeCrystalsBWDEndcap", nECLOutOfTimeCrystalsBWDEndcap, R"DOC(
-**[Eventbased]** Returns the number of crystals in the backward endcap that are out of time with the `eventT0` by more than 110.0 ns. Only crystals with an energy greater than 
-7 MeV are are counted.  
+**[Eventbased]** Returns the number of crystals in the backward endcap that are out of time with the event time (``eventT0``) by more than 110.0 ns. Only crystals with an energy greater than 
+7 MeV are counted.  
 )DOC");
 
     REGISTER_VARIABLE("nRejectedECLShowers", nRejectedECLShowers, R"DOC(

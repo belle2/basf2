@@ -43,7 +43,7 @@ b2.set_random_seed("aSeed")
 main = b2.Path()
 
 parser = argparse.ArgumentParser(
-    description="Script to chech memory usage as part of light release validaiton"
+    description="Script to check memory usage as part of light release validation"
 )
 
 parser.add_argument(

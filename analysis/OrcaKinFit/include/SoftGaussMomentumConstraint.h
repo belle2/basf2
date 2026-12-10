@@ -68,11 +68,11 @@ namespace Belle2 {
     protected:
 
 
-      double efact;
-      double pxfact;
-      double pyfact;
-      double pzfact;
-      double value;
+      double efact;   ///< Factor for energy sum
+      double pxfact;  ///< Factor for px sum
+      double pyfact;  ///< Factor for py sum
+      double pzfact;  ///< Factor for pz sum
+      double value;   ///< Target value of sum
 
 
       /// Second derivatives with respect to the 4-vectors of Fit objects i and j; result false if all derivatives are zero

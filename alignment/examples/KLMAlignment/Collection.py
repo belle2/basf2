@@ -50,7 +50,8 @@ main.add_module('SetupGenfitExtrapolation',
 main.add_module('MillepedeCollector',
                 components=['BKLMAlignment', 'EKLMAlignment',
                             'EKLMSegmentAlignment'],
-                useGblTree=True,
+                useGblTree=False,
+                absFilePaths=True,
                 minPValue=1e-5)
 
 # Progress.

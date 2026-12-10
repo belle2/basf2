@@ -152,7 +152,7 @@ namespace Belle2 {
       void scaleM(gsl_matrix* MatMscal, const gsl_matrix* MatM, const gsl_vector* vece);
 
       // Fill vector y, using lambdas from vecx
-      void assembley(gsl_vector* vecy, const gsl_vector* vecx);
+      void assembly(gsl_vector* vecy, const gsl_vector* vecx);
 
       // Scale vector vecy to vecyscal using errors from vece
       void scaley(gsl_vector* vecyscal, const gsl_vector* vecy, const gsl_vector* vece);

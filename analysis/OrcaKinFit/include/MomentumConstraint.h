@@ -36,6 +36,7 @@ namespace Belle2 {
      */
     class MomentumConstraint : public ParticleConstraint {
     public:
+      /// Constructor
       explicit MomentumConstraint(double efact_ = 0,     ///< Factor for energy sum
                                   double pxfact_ = 0,   ///< Factor for px sum
                                   double pyfact_ = 0,   ///< Factor for py sum
@@ -55,20 +56,22 @@ namespace Belle2 {
 
       virtual void invalidateCache() const override;
 
+      /// Returns the basis of the intermediate variables (see BaseDefs) in which the derivatives are given
       virtual int getVarBasis() const override;
 
     protected:
+      /// Updates the cached number of free parameters
       void updateCache() const;
 
 
-      double efact;
-      double pxfact;
-      double pyfact;
-      double pzfact;
-      double value;
+      double efact;   ///< Factor for energy sum
+      double pxfact;  ///< Factor for px sum
+      double pyfact;  ///< Factor for py sum
+      double pzfact;  ///< Factor for pz sum
+      double value;   ///< Target value of sum
 
-      mutable bool cachevalid;
-      mutable int  nparams;
+      mutable bool cachevalid; ///< Whether the cached number of free parameters is valid
+      mutable int  nparams;    ///< Cached number of free parameters
 
       /// Second derivatives with respect to the 4-vectors of Fit objects i and j; result false if all derivatives are zero
       virtual bool secondDerivatives(int i,                         ///< number of 1st FitObject

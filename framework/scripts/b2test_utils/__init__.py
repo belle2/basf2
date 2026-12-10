@@ -264,12 +264,24 @@ def check_error_free(tool, toolname, package, filter=lambda x: False, toolopts=N
     In case there is some output left, then prints the error message and exits
     (failing the test).
 
+    The tool does not have to be part of the basf2 externals/tools: any command
+    can be given as a list of arguments, so tools can be run through a package
+    runner such as ``uvx``::
+
+        check_error_free(["uvx", "-q", "--from", "some-linter==1.2.3", "some-linter"],
+                         "some-linter", "framework")
+
+    See `check_codespell` for the spelling check, which is shared by several
+    packages.
+
     Warnings:
         If the test is skipped or the test contains errors this function does
         not return but will directly end the program.
 
     Arguments:
-        tool(str): executable to call
+        tool(str | list(str)): executable to call, or the full command used to
+           invoke it as a list of arguments if it needs extra arguments of its
+           own (e.g. when run through ``uvx``).
         toolname(str): human readable name of the tool
         package(str): package to run over. Also the first argument to the tool
         filter: function which gets called for each line of output and
@@ -280,7 +292,7 @@ def check_error_free(tool, toolname, package, filter=lambda x: False, toolopts=N
     if "BELLE2_LOCAL_DIR" not in os.environ and "BELLE2_RELEASE_DIR" not in os.environ:
         skip_test("No release is setup")
 
-    args = [tool]
+    args = [tool] if isinstance(tool, str) else list(tool)
     if toolopts:
         args += toolopts
     if package is not None:
@@ -288,7 +300,9 @@ def check_error_free(tool, toolname, package, filter=lambda x: False, toolopts=N
 
     with local_software_directory():
         try:
-            output = subprocess.check_output(args, encoding="utf8")
+            output = subprocess.check_output(args, encoding="utf8", stderr=subprocess.STDOUT)
+        except FileNotFoundError:
+            skip_test(f"Cannot run {toolname}: {args[0]} was not found on PATH")
         except subprocess.CalledProcessError as error:
             print(error)
             output = error.output
@@ -305,6 +319,90 @@ Please run:
 and fix any issues you have introduced. Here is what {toolname} found:\n""")
         print("\n".join(clean_log))
         sys.exit(1)
+
+
+# Version of codespell used by `check_codespell`. It is pinned so the dictionary
+# which is applied to the packages cannot change by itself: bump it deliberately
+# when a new codespell is wanted, so all packages get it at the same time.
+CODESPELL_VERSION = "2.4.3"
+
+
+def check_codespell(package, toolopts=None):
+    """Calls codespell on the given ``package`` and check that it finds no
+    spelling mistakes, see `check_error_free`.
+
+    codespell is not part of the basf2 externals/tools, so it is run from a
+    throw-away environment with ``uvx`` (uv itself comes from the externals) at
+    the version pinned in ``CODESPELL_VERSION``.
+
+    Warnings:
+        If the test is skipped or the test contains errors this function does
+        not return but will directly end the program.
+
+    Arguments:
+        package(str): package to run over. Also the first argument to codespell
+        toolopts(list(str)): extra options to pass to codespell, for example
+           ``["--config", "analysis/.codespellrc"]``
+    """
+    # '-q' keeps uv quiet on stderr, which is merged into the checked output
+    check_error_free(["uvx", "-q", "--from", f"codespell=={CODESPELL_VERSION}", "codespell"],
+                     "codespell", package, toolopts=toolopts)
+
+
+def changed_files(*paths):
+    """Return the files which the current branch changed with respect to the
+    branch it is going to be merged into.
+
+    That is the merge request target branch for merge request pipelines, and
+    ``main`` otherwise.
+
+    Arguments:
+        paths(str): restrict the returned files to these paths, relative to the
+           top software directory. If empty, all changed files are returned.
+
+    Returns:
+        A list of paths, or ``None`` if the changes cannot be determined, for
+        example in a central release, or if there is no ``origin/<target>``
+        reference to compare against.
+    """
+    directory = os.environ.get("BELLE2_LOCAL_DIR")
+    if not directory:
+        return None
+    target = os.environ.get("CI_MERGE_REQUEST_TARGET_BRANCH_NAME", "main")
+    try:
+        # '...' makes git compare against the merge base with the target branch,
+        # so changes which only happened in the target branch are not reported
+        changed = subprocess.run(["git", "-C", directory, "diff", "--name-only",
+                                  f"origin/{target}...HEAD", "--", *paths],
+                                 check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return changed.split()
+
+
+def require_changes(*paths, reason=None):
+    """Skip the test on CI unless the current branch changed something in the
+    given ``paths`` with respect to the branch it is going to be merged into,
+    see `changed_files`.
+
+    This is intended for checks which are only worth running when the code they
+    look at could have changed.
+
+    The test is never skipped when running locally, and it is also not skipped
+    if the changes cannot be determined: a check must never be silently skipped
+    because of missing git information.
+
+    Arguments:
+        paths(str): paths relative to the top software directory, for example
+           ``"hlt"``
+        reason(str): reason to report when skipping the test. Defaults to a
+           message listing the given ``paths``
+    """
+    if not is_ci() or changed_files(*paths) != []:
+        return
+    if reason is None:
+        reason = f"No files in {', '.join(paths)} changed since main, nothing to check"
+    skip_test(reason)
 
 
 def get_streamer_checksums(objects):
@@ -436,6 +534,22 @@ def is_ci() -> bool:
         "y",
         "on",
     ]
+
+
+def get_test_nproc(default: int = 4) -> int:
+    """
+    Returns the number of parallel jobs that a single test may use internally
+    (e.g. ``-j`` for cppcheck or sphinx). It is taken from the
+    'BELLE2_TEST_NPROC' environment variable, which can be set on CI, and
+    falls back to ``default`` if the variable is not defined or empty.
+    """
+    value = os.environ.get("BELLE2_TEST_NPROC", "").strip()
+    if not value:
+        return default
+    nproc = int(value)
+    if nproc < 1:
+        raise ValueError(f"BELLE2_TEST_NPROC must be a positive integer, got '{value}'")
+    return nproc
 
 
 def is_cdb_down() -> bool:

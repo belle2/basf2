@@ -880,9 +880,9 @@ namespace Belle2 {
       //calculate cumulative quantity
       double acum = start;
       for (int i = 0; i < nTracks; ++i) {
-        vector<double> indx(1, i);
-        double w = tagTrackRaveWeight(part, indx);
-        double f = (*fptr)(part, indx);
+        vector<double> index(1, i);
+        double w = tagTrackRaveWeight(part, index);
+        double f = (*fptr)(part, index);
         if (w > 0) {
           acum = fun(acum, f, w);
         }

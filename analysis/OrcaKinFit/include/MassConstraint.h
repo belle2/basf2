@@ -65,6 +65,7 @@ namespace Belle2 {
       virtual void setMass(double mass_            ///< The new mass
                           );
 
+      /// Returns the basis of the intermediate variables (see BaseDefs) in which the derivatives are given
       virtual int getVarBasis() const override;
 
     protected:

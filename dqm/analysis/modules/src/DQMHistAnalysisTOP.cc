@@ -7,9 +7,6 @@
  **************************************************************************/
 
 #include <dqm/analysis/modules/DQMHistAnalysisTOP.h>
-#include <boost/format.hpp>
-#include <boost/algorithm/string.hpp>
-#include <TClass.h>
 #include <TF1.h>
 #include <TROOT.h>
 #include <TStyle.h>
@@ -21,7 +18,6 @@
 
 using namespace std;
 using namespace Belle2;
-using boost::format;
 
 //-----------------------------------------------------------------
 //                 Register the Module
@@ -770,10 +766,18 @@ void DQMHistAnalysisTOPModule::makePhotonYieldsAndBGRatePlots(const TH1F* active
   }
   m_averageRate = 0;
 
-  auto* signalHits = static_cast<TProfile*>(findHist("TOP/signalHits"));
+  auto* activeVetoBG = dynamic_cast<TProfile*>(findHist("TOP/activeVetoBG"));
+  if (activeVetoBG) {
+    double nondeadFract = 1 - m_deadFraction->Integral() / m_deadFraction->GetNbinsX();
+    if (nondeadFract > 0) activeVetoBG->Scale(1 / nondeadFract);
+    m_mirabelleVariables["bgRate_outsideActiveVeto"] = activeVetoBG->GetBinContent(1);
+    m_mirabelleVariables["bgRate_insideActiveVeto"] = activeVetoBG->GetBinContent(2);
+  }
+
+  auto* signalHits = dynamic_cast<TProfile*>(findHist("TOP/signalHits"));
   if (not signalHits) return;
 
-  auto* backgroundHits = static_cast<TProfile*>(findHist("TOP/backgroundHits"));
+  auto* backgroundHits = dynamic_cast<TProfile*>(findHist("TOP/backgroundHits"));
   if (not backgroundHits) return;
 
   if (m_photonYields) delete m_photonYields;

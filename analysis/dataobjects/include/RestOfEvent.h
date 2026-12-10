@@ -265,6 +265,22 @@ namespace Belle2 {
     bool isBuiltWithMostLikely() const {return m_builtWithMostLikely;}
     // getters
     /**
+     * Get the number of particles in the ROE.
+     * @param maskName name of the mask
+     * @param unpackComposite if true, composite particles and V0s are counted through their final-state daughters
+     * @return number of particles
+     */
+    unsigned int getNParticles(const std::string& maskName = c_defaultMaskName, bool unpackComposite = true) const;
+    /**
+     * Get the n-th particle of the ROE.
+     *
+     * @param n zero-based position of the particle
+     * @param maskName Name of mask
+     * @param unpackComposite if true, composite particles and V0s are replaced by their final-state daughters
+     * @return pointer to the n-th particle
+     */
+    const Particle* getParticle(unsigned int n, const std::string& maskName = c_defaultMaskName, bool unpackComposite = true) const;
+    /**
      * Get all Particles from ROE mask.
      *
      * @param maskName Name of mask
@@ -376,6 +392,12 @@ namespace Belle2 {
      */
     void printIndices(const std::string& maskName = c_defaultMaskName, bool unpackComposite = true,
                       const std::string& tab = " - ") const;
+    /**
+     * Get the set of particle array indices for a given mask.
+     * @param maskName name of the mask;
+     * @return reference to the indices of the requested mask.
+     */
+    const std::set<int>& getSourceIndices(const std::string& maskName) const;
 
     ClassDef(RestOfEvent, 8) /**< class definition */
     // v8: added default mask name

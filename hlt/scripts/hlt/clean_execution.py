@@ -29,7 +29,7 @@ class CleanBasf2Execution:
     and cleanup can happen afterwards.
 
     ATTENTION: In some rare cases, e.g. when the terminate request happens during a syscall,
-    the process can not be stopped (see uninterruptable sleep process state, e.g. in
+    the process can not be stopped (see uninterruptible sleep process state, e.g. in
     https://stackoverflow.com/questions/223644/what-is-an-uninterruptable-process).
     In those cases, even a KILL signal does not help!
 
@@ -131,7 +131,7 @@ class CleanBasf2Execution:
                         backtrace = subprocess.check_output(["gdb", "-q", "-batch", "-ex", "backtrace", "basf2",
                                                              str(process.pid)]).decode()
                         basf2.B2ERROR("Could not end the process event with a KILL signal. "
-                                      "This can happen because it is in the uninterruptable sleep state. "
+                                      "This can happen because it is in the uninterruptible sleep state. "
                                       "I can not do anything about this!",
                                       backtrace=backtrace)
                 except ProcessLookupError:

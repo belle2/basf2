@@ -26,7 +26,12 @@ CreateConsistencyInfoModule::CreateConsistencyInfoModule() : Module()
   setPropertyFlags(c_ParallelProcessingCertified);
 
   addParam("consistencyCheck", m_option,
-           "Consistency check to perform on the events to be merged: 'charge' or empty for no check at all.", m_option);
+           "Consistency check to perform on the events to be merged: empty for no check at all, or 'charge'. "
+           "With 'charge', the values stored under the key 'charge' in the EventExtraInfo of the two paths are compared; "
+           "they must be filled by the user beforehand, typically with the charge of the object (e.g. the B meson) "
+           "removed from each event. Without event mixing the two values must be equal (the embedded object replaces "
+           "a removed one of the same charge), with event mixing they must differ. Inconsistent pairs of events are skipped.",
+           m_option);
   addParam("eventMixing", m_eventMixing,
            "Merge each event of main path with each event of independent path (event mixing).", m_eventMixing);
 }

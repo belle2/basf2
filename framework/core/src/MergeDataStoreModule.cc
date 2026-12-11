@@ -30,9 +30,10 @@ MergeDataStoreModule::~MergeDataStoreModule() = default;
 
 void MergeDataStoreModule::init(const std::string& to, bool createNew, const std::vector<std::string>& mergeBack)
 {
-  m_to = to;
-  m_createNew = createNew;
-  m_mergeBack = mergeBack;
+  // set the values through the parameters, so that they are marked as set in the steering
+  getParam<std::string>("toID").setValue(to);
+  getParam<bool>("createNew").setValue(createNew);
+  getParam<std::vector<std::string>>("mergeBack").setValue(mergeBack);
 }
 
 void MergeDataStoreModule::initialize()

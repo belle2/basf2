@@ -41,7 +41,18 @@ class PathSerialisationTestCase(TestCase):
             for param1, param2 in zip(module1.available_params(), module2.available_params()):
                 self.assertEqual(param1.name, param2.name)
                 self.assertEqual(param1.description, param2.description)
-                self.assertEqual(param1.values, param2.values)
+                if param1.type == 'Path':
+                    self.check_if_paths_equal(param1.values, param2.values)
+                else:
+                    self.assertEqual(param1.values, param2.values)
+
+            self.assertEqual(module1.get_property_flags(), module2.get_property_flags())
+
+            self.assertEqual(module1.logging.log_level, module2.logging.log_level)
+            self.assertEqual(module1.logging.debug_level, module2.logging.debug_level)
+            self.assertEqual(module1.logging.abort_level, module2.logging.abort_level)
+            for level in b2pp._log_levels_with_info:
+                self.assertEqual(module1.logging.get_info(level), module2.logging.get_info(level))
 
             self.assertEqual(len(module1.get_all_conditions()), len(module2.get_all_conditions()))
             for cond1, cond2 in zip(module1.get_all_conditions(), module2.get_all_conditions()):
@@ -77,6 +88,47 @@ class PathSerialisationTestCase(TestCase):
 
         self.pickle_and_check(condition_path_1)
         self.pickle_and_check(condition_path_2)
+        self.pickle_and_check(path)
+
+    def test_logging(self):
+        path = basf2.create_path()
+        module = path.add_module("EventInfoSetter", evtNumList=[42])
+        module.set_log_level(basf2.LogLevel.DEBUG)
+        module.set_debug_level(30)
+        module.set_abort_level(basf2.LogLevel.ERROR)
+        module.set_log_info(basf2.LogLevel.INFO, basf2.LogInfo.LEVEL | basf2.LogInfo.MESSAGE)
+        path.add_module("EventInfoPrinter").set_log_level(basf2.LogLevel.WARNING)
+
+        self.pickle_and_check(path)
+
+    def test_property_flags(self):
+        path = basf2.create_path()
+        # module with several flags set by default
+        path.add_module("Gearbox")
+        # flags removed in the steering file
+        path.add_module("Gearbox").set_property_flags(0)
+        # flags added in the steering file
+        path.add_module("EventInfoPrinter").set_property_flags(
+            basf2.ModulePropFlags.PARALLELPROCESSINGCERTIFIED | basf2.ModulePropFlags.TERMINATEINALLPROCESSES)
+
+        self.pickle_and_check(path)
+
+    def test_subpaths(self):
+        path = basf2.create_path()
+        path.add_module("EventInfoSetter", evtNumList=[42])
+
+        independent_path = basf2.create_path()
+        independent_path.add_module("EventInfoPrinter")
+        path.add_independent_path(independent_path, "myDS", ["EventMetaData"])
+
+        merge_path = basf2.create_path()
+        merge_path.add_module("EventInfoPrinter")
+        path.add_independent_merge_path(merge_path, "mergeDS", ["EventMetaData"], "charge", True, True)
+
+        loop_path = basf2.create_path()
+        loop_path.add_module("EventInfoPrinter").set_log_level(basf2.LogLevel.ERROR)
+        path.do_while(loop_path, "<1", 7)
+
         self.pickle_and_check(path)
 
     def test_high_level_things(self):

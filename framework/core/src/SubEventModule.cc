@@ -49,19 +49,22 @@ SubEventModule::~SubEventModule() = default;
 
 void SubEventModule::initSubEvent(const std::string& objectName, const std::string& loopOver, std::shared_ptr<Path> path)
 {
-  m_objectName = objectName;
-  m_loopOverName = loopOver;
-  m_path = std::move(path);
+  // set the values through the parameters, so that they are marked as set in the steering
+  getParam<int>("mode").setValue(c_ForEach);
+  getParam<std::optional<std::string>>("objectName").setValue(objectName);
+  getParam<std::optional<std::string>>("loopOver").setValue(loopOver);
+  getParam<std::shared_ptr<Path>>("path").setValue(path);
   setName("for_each(" + objectName + " : " + loopOver + ")");
   setProperties();
 }
 
 void SubEventModule::initSubLoop(std::shared_ptr<Path> path, const std::string& condition, unsigned int maxIterations)
 {
-  m_mode = c_DoWhile;
-  m_path = std::move(path);
-  m_maxIterations = maxIterations;
-  m_loopConditionString = condition.empty() ? "<1" : condition;
+  // set the values through the parameters, so that they are marked as set in the steering
+  getParam<int>("mode").setValue(c_DoWhile);
+  getParam<std::shared_ptr<Path>>("path").setValue(path);
+  getParam<unsigned int>("maxIterations").setValue(maxIterations);
+  getParam<std::optional<std::string>>("loopCondition").setValue(condition.empty() ? std::string("<1") : condition);
   setDoWhileConditions();
   setName("do_while(" + m_loopConditionModule->getName() + *m_loopConditionString + ")");
   setProperties();

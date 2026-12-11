@@ -1,0 +1,45 @@
+# EventType: 1293710002
+# Descriptor: [B+ -> anti-D*(2S)0(-> D_s(*)- K*+) ell+ nu]cc
+# NickName: Bu_Ds(Dsst)Kstarlnu_ISGW2
+# Documentation: SLME mode, D*(2S) resonance with ISGW2 model, generic K* decay
+# Tested: Yes
+# Physics WG: SLME
+# Responsible: Ihor Prudiiev
+# Email: ihor.prudiiev@ijs.si
+# Cuts: None
+# Date: 20261209
+
+
+Alias D2Ssigbar0 anti-D*(2S)0
+Alias D2Ssig0 D*(2S)0
+ChargeConj D2Ssigbar0 D2Ssig0
+
+
+Alias DsStarsig- D_s*-
+Alias DsStarsig+ D_s*+
+ChargeConj DsStarsig- DsStarsig+
+
+Decay Upsilon(4S)
+  0.5 B+    B-sig VSS;
+  0.5 B+sig B-    VSS;
+Enddecay
+
+Decay B+sig
+  0.50 D2Ssigbar0 e+  nu_e  PHOTOS ISGW2;
+  0.50 D2Ssigbar0 mu+ nu_mu PHOTOS ISGW2;
+Enddecay
+CDecay B-sig
+
+Decay D2Ssigbar0
+  0.50 D_s- K*+ HELAMP 1.0 0.0 0.0 0.0 1.0 3.141592653589793;
+  0.50 DsStarsig- K*+ PHSP;
+Enddecay
+CDecay D2Ssig0
+
+Decay DsStarsig-
+  0.942 D_s- gamma VSP_PWAVE;
+  0.058 D_s- pi0   VSS;
+Enddecay
+CDecay DsStarsig+
+
+End

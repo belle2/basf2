@@ -2099,10 +2099,6 @@ Decay B0
 0.000005000   J/psi  anti-D*0                              SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
 0.000005000   J/psi  D-  pi+                               PHSP;
 0.000005000   J/psi  anti-D0  pi0                          PHSP;
-0.000002000   psi(2S)  anti-D0                             SVS;
-0.000002000   psi(2S)  anti-D*0                            SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
-0.000002000   psi(2S)  D-  pi+                             PHSP;
-0.000002000   psi(2S)  anti-D0  pi0                        PHSP;
 
 # Exchange radiative
 # Phys.Rev.D36, R.R.Mendel and P.Sitarski.
@@ -3909,10 +3905,6 @@ Decay anti-B0
 0.000005000   J/psi  D*0                                   SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
 0.000005000   J/psi  D+  pi-                               PHSP;
 0.000005000   J/psi  D0  pi0                               PHSP;
-0.000002000   psi(2S)  D0                                  SVS;
-0.000002000   psi(2S)  D*0                                 SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
-0.000002000   psi(2S)  D+  pi-                             PHSP;
-0.000002000   psi(2S)  D0  pi0                             PHSP;
 
 # Exchange radiative
 # Phys.Rev.D36, R.R.Mendel and P.Sitarski.

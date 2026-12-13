@@ -1,3 +1,14 @@
+Changes in the analysis package in light-2701-n
+-----------------------------------------------
+Modules and Modular Analysis
+++++++++++++++++++++++++++++
+
+* ``reconstructMissingKlongDecayExpert`` now supports optional selections on the
+  reconstructed :math:`K_L^0` candidates via ``klongCut`` and on the transverse
+  LAB acollinearity via ``acollinearityCut``. Both are disabled by default,
+  preserving the previous behavior.
+
+
 Changes in the analysis package in light-2611-m
 -----------------------------------------------
 Variables

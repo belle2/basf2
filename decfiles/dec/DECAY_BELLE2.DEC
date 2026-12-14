@@ -4332,8 +4332,8 @@ Decay B+
 0.000812400   anti-D*0  K*+                                SVV_HELAMP 0.283 0.0 0.932 0.0 0.228 0.0; #[BF update - PG 09/2020]
 0.000000500   D+  pi0                                      PHSP;
 0.000000500   D*+  pi0                                     SVS;
-0.000011000   D+  anti-K0                                  PHSP;
-0.000006000   D*+  anti-K0                                 SVS;
+0.000011000   D+   K0                                      PHSP;
+0.000006000   D*+  K0                                      SVS;
 0.000790000   anti-D0  D_s0*+                              PHSP; #[BF update - VG 2025] Based on PDG 2025, D_s0*+ == D_s0+
 0.000900000   anti-D*0  D_s0*+                             SVS;  #[BF update - VG 2025]   Based on PDG 2025, D_s0*+ == D_s0+
 0.003091320   D_s1+  anti-D0                               SVS;  #[BF update - PG 09/2020]

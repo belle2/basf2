@@ -19,20 +19,14 @@ from stdPi0s import stdPi0s
 def loadStdPi0ForBToHadrons(persistent=True, path=None):
     """
     Creates a list 'pi0:bth_skim' for :math:`B\\to {\\rm hadrons}` skims, based on recommendations of
-    the neutral group (avoiding ECL timing cuts) for winter 2020 and BtoCharmless for 2021. We require the energy of the photons
-    to be larger than :math:`22.50~{\\rm MeV}` in the forward end cap, :math:`20~{\\rm MeV}` in the barrel,
-    and :math:`20~{\\rm MeV}` in the backward end cap. For the :math:`\\pi^{0}`, we require the mass to be
-    :math:`105 < M < 150~{\\rm MeV}/c^2` and a mass-constrained KFit to converge.
+    the neutral group (avoiding ECL timing cuts) for winter 2020 and BtoCharmless for 2021.We require the energy of the photons
+    to be larger than :math:`80~{\\rm MeV}` in the forward end cap, :math:`30~{\\rm MeV}` in the barrel,
+    and :math:`60~{\\rm MeV}` in the backward end cap. For the :math:`\\pi^{0}`, we require the mass to be
+    :math:`120 < M < 145~{\\rm MeV}/c^2` and a mass-constrained KFit to converge.
     """
-    stdPi0s('all', path)
-    ma.cutAndCopyList(outputListName='pi0:bth_skim', inputListName='pi0:all',
-                      cut='[[daughter(0, clusterReg) == 1 and daughter(0, E) > 0.02250] or ' +
-                      '[daughter(0, clusterReg) == 2 and daughter(0, E) > 0.020] or ' +
-                      '[daughter(0, clusterReg) == 3 and daughter(0, E) > 0.020]] and ' +
-                      '[[daughter(1, clusterReg) == 1 and daughter(1, E) > 0.02250] or ' +
-                      '[daughter(1, clusterReg) == 2 and daughter(1, E) > 0.020] or ' +
-                      '[daughter(1, clusterReg) == 3 and daughter(1, E) > 0.020]] and ' +
-                      'M > 0.105 and M < 0.150', path=path)
+
+    stdPi0s('eff40_May2020', path)
+    ma.copyList(outputListName='pi0:bth_skim', inputListName='pi0:eff40_May2020', path=path)
     kFit('pi0:bth_skim', 0.0, 'mass', path=path)
 
 
@@ -310,7 +304,13 @@ def loadStdAllOmega(persistent=True, path=None):
     @param persistent   whether RootOutput module should save the created ParticleLists (default True)
     @param path         modules are added to this path
     """
-    ma.reconstructDecay('omega:all -> pi0:eff40_May2020 pi-:all pi+:all', '0.73 < M < 0.83', 1, persistent, path)
+    ma.reconstructDecay(
+        decayString='omega:all -> pi0:eff40_May2020 pi-:all pi+:all',
+        cut='0.73 < M < 0.83',
+        dmID=1,
+        writeOut=persistent,
+        path=path,
+        )
     return 'omega:all'
 
 
@@ -323,11 +323,11 @@ def loadStdSkimHighEffOmega(persistent=True, path=None):
     @param path         modules are added to this path
     """
     ma.reconstructDecay(
-        'omega:SkimHighEff -> pi0:eff40_May2020 pi-:SkimHighEff pi+:SkimHighEff',
-        '0.73 < M < 0.83',
-        1,
-        persistent,
-        path)
+        decayString='omega:SkimHighEff -> pi0:eff40_May2020 pi-:SkimHighEff pi+:SkimHighEff',
+        cut='0.73 < M < 0.83',
+        dmID=1,
+        writeOut=persistent,
+        path=path,)
     return 'omega:SkimHighEff'
 
 
@@ -444,11 +444,11 @@ def loadStdSkimHighEffEtaPrime(persistent=True, path=None):
     """
     ma.reconstructDecay('eta\':SkimHighEff1 -> pi+:SkimHighEff pi-:SkimHighEff gamma:tight', '0.8 < M < 1.1', 1, persistent, path)
     ma.reconstructDecay(
-        'eta\':SkimHighEff2 -> pi+:SkimHighEff pi-:SkimHighEff eta:SkimHighEff',
-        '0.8 < M < 1.1',
-        2,
-        persistent,
-        path)
+        decayString='eta\':SkimHighEff2 -> pi+:SkimHighEff pi-:SkimHighEff eta:SkimHighEff',
+        cut='0.8 < M < 1.1',
+        dmID=2,
+        writeOut=persistent,
+        path=path)
     ma.copyLists('eta\':SkimHighEff', ['eta\':SkimHighEff1', 'eta\':SkimHighEff2'], persistent, path)
     return 'eta\':SkimHighEff'
 

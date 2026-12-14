@@ -8,6 +8,10 @@ Variables
 * Fixed `vertexDistance` returning NaN for TreeFitter candidates. For TreeFitter production vertices, `vertexDistanceErr` and `vertexDistanceSignificance` return NaN, as production and decay vertex are correlated: use ``extraInfo(decayLengthErr)`` instead.
 * The default mode of `vertexDistanceOfDaughter` now uses the TreeFitter production vertex instead of silently falling back to the mother's decay vertex, which changes its results.
 
+Variables
++++++++++
+* Fixed `ImpactXY` for charged particles: the curvature was a factor of 10000 too large, and its sign was wrong for positively charged particles, so the values for charged particles were wrong. For tracks it is now the same as `dr`. Neutral particles are not affected.
+
 Vertex Fitting
 ++++++++++++++
 * Fixed the extraInfo stored by the ``fourC`` fit of `vertex.kFit`: ``FourCFitProb`` contained the :math:`\chi^2` and ``FourCFitChi2`` the number of degrees of freedom. Now ``FourCFitProb`` holds the p-value of the fit, ``FourCFitChi2`` the :math:`\chi^2`, and the number of degrees of freedom is stored in the new ``FourCFitNDF``. A warning about this change is issued when the ``fourC`` fit is used.

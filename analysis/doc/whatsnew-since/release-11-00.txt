@@ -21,6 +21,10 @@ Modules and Modular Analysis
 ++++++++++++++++++++++++++++
 * `RestOfEventBuilder` no longer stops at the first particle that already has a ROE, which left all following particles in the list without one (e.g. for lists created with `modularAnalysis.cutAndCopyList`).
 
+Modules and Modular Analysis
+++++++++++++++++++++++++++++
+* The arguments of the function `modularAnalysis.lowEnergyPi0Identification` have changed. Instead of payload-name suffix, the weight-file contract version is passed as the third argument. It is only necessary to specify it explicitly if release-6 data are used.
+
 Changes in the analysis package in light-2609-luna
 --------------------------------------------------
 

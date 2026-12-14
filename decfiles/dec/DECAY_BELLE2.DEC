@@ -762,8 +762,6 @@ Decay B0
 0.000329710   D*-  K*+                                     SVV_HELAMP  0.283 0.0 0.932 0.0 0.228 0.0; #[BF update - PG 09/2020]
 0.000445780   K*+  D-                                      SVS;  #[BF update - PG 09/2020]
 
-0.000036000   anti-D*0  anti-K0                            SVS;
-0.000052000   anti-D0  anti-K0                             PHSP;
 
 0.000002190   K*0  D0                                      SVS;  #[BF update - PG 09/2020]
 0.000003840   D0  K+  pi-                                  PHSP; #Gamma_156 PDGLive => 0.000005300 includes K*0. Subtract K*0 component: BF(D0 K+ pi-) = 0.000005300 - 2/3 * 0.000002190. #[BF update - PG 09/2020]
@@ -810,7 +808,7 @@ Decay B0
 0.000830000   D'_s1+  D*-                                  PHSP;
 
 0.000052310   anti-D0  K0                                  PHSP; #[BF update - PG 09/2020]
-0.000036000   anti-D*0  K0                                 PHSP;
+0.000036000   anti-D*0  K0                                 SVS;
 0.002718500   anti-D*0  pi+  pi+  pi-  pi-                 PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 0.000170000   K0  D0  anti-D0  pi0                         PHSP;
 
@@ -2568,8 +2566,6 @@ Decay anti-B0
 0.000329710   D*+  K*-                                     SVV_HELAMP 0.228 0.0 0.932 0.0 0.283 0.0; #[BF update - PG 09/2020]
 0.000445780   K*-  D+                                      SVS;  #[BF update - PG 09/2020]
 
-0.000036000   D*0  K0                                      SVS;
-0.000052000   D0  K0                                       PHSP;
 
 0.000002190   anti-K*0  anti-D0                            SVS;  #[BF update - PG 09/2020]
 0.000003840   anti-D0  K-  pi+                             PHSP; #Gamma_156 PDGLive => 0.000005300 includes K*0. Subtract K*0 component: BF(D0 K+ pi-) = 0.000005300 - 2/3 * 0.000002190. #[BF update - PG 09/2020]
@@ -2616,7 +2612,7 @@ Decay anti-B0
 0.000830000   D'_s1-  D*+                                  PHSP;
 
 0.000052310   D0  anti-K0                                  PHSP; #[BF update - PG 09/2020]
-0.000036000   D*0  anti-K0                                 PHSP;
+0.000036000   D*0  anti-K0                                 SVS;
 0.002718500   D*0  pi-  pi-  pi+  pi+                      PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 0.000170000   anti-K0  anti-D0  D0  pi0                    PHSP;
 

@@ -2133,31 +2133,31 @@ Decay B0
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.01118261    anti-cd_0  ud_0                              PYTHIA 63;
-0.02236535    anti-cd_1  ud_1                              PYTHIA 63;
+0.01118456    anti-cd_0  ud_0                              PYTHIA 63;
+0.02236924    anti-cd_1  ud_1                              PYTHIA 63;
 
 # Xi_c X      2.5%
-0.00304963    anti-cs_0  ud_0                              PYTHIA 63;
-0.00609922    anti-cs_1  ud_1                              PYTHIA 63;
+0.00305016    anti-cs_0  ud_0                              PYTHIA 63;
+0.00610028    anti-cs_1  ud_1                              PYTHIA 63;
 
-0.27431163    u  anti-d  anti-c  d                         PYTHIA 23;
-0.04676057    u  anti-d  anti-c  d                         PYTHIA 43;
-0.02134723    u  anti-s  anti-c  d                         PYTHIA 43;
-0.01829764    u  anti-c  anti-d  d                         PYTHIA 23;
-0.00091487    u  anti-c  anti-s  d                         PYTHIA 23;
+0.27435937    u  anti-d  anti-c  d                         PYTHIA 23;
+0.04676871    u  anti-d  anti-c  d                         PYTHIA 43;
+0.02135095    u  anti-s  anti-c  d                         PYTHIA 43;
+0.01830082    u  anti-c  anti-d  d                         PYTHIA 23;
+0.00091503    u  anti-c  anti-s  d                         PYTHIA 23;
 # Try to crank up the psi production (Lange).
-0.07522875    c  anti-s  anti-c  d                         PYTHIA 43;
-0.00609965    c  anti-d  anti-c  d                         PYTHIA 43;
-0.00304984    u  anti-d  anti-u  d                         PYTHIA 23;
-0.00406645    c  anti-s  anti-u  d                         PYTHIA 23;
+0.07524184    c  anti-s  anti-c  d                         PYTHIA 43;
+0.00610071    c  anti-d  anti-c  d                         PYTHIA 43;
+0.00305037    u  anti-d  anti-u  d                         PYTHIA 23;
+0.00406716    c  anti-s  anti-u  d                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
-0.00208400    u  anti-u  anti-d  d                         PYTHIA 23;
-0.00007117    d  anti-d  anti-d  d                         PYTHIA 23;
-0.00009149    s  anti-s  anti-d  d                         PYTHIA 23;
-0.00223649    u  anti-u  anti-s  d                         PYTHIA 23;
-0.00182985    d  anti-d  anti-s  d                         PYTHIA 23;
-0.00152491    s  anti-s  anti-s  d                         PYTHIA 23;
-0.00508304    anti-s  d                                    PYTHIA 91;
+0.00208436    u  anti-u  anti-d  d                         PYTHIA 23;
+0.00007118    d  anti-d  anti-d  d                         PYTHIA 23;
+0.00009151    s  anti-s  anti-d  d                         PYTHIA 23;
+0.00223688    u  anti-u  anti-s  d                         PYTHIA 23;
+0.00183017    d  anti-d  anti-s  d                         PYTHIA 23;
+0.00152518    s  anti-s  anti-s  d                         PYTHIA 23;
+0.00508392    anti-s  d                                    PYTHIA 91;
 
 Enddecay
 
@@ -3937,31 +3937,31 @@ Decay anti-B0
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.01118261    cd_0  anti-ud_0                              PYTHIA 63;
-0.02236535    cd_1  anti-ud_1                              PYTHIA 63;
+0.01118456    cd_0  anti-ud_0                              PYTHIA 63;
+0.02236924    cd_1  anti-ud_1                              PYTHIA 63;
 
 # Xi_c X      2.5%
-0.00304963    cs_0  anti-ud_0                              PYTHIA 63;
-0.00609922    cs_1  anti-ud_1                              PYTHIA 63;
+0.00305016    cs_0  anti-ud_0                              PYTHIA 63;
+0.00610028    cs_1  anti-ud_1                              PYTHIA 63;
 
-0.27431163    anti-u  d  c  anti-d                         PYTHIA 23;
-0.04676057    anti-u  d  c  anti-d                         PYTHIA 43; # PYTHIA 65 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
-0.02134723    anti-u  s  c  anti-d                         PYTHIA 43; # PYTHIA 63 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
-0.01829764    anti-u  c  d  anti-d                         PYTHIA 23;
-0.00091487    anti-u  c  s  anti-d                         PYTHIA 23;
+0.27435937    anti-u  d  c  anti-d                         PYTHIA 23;
+0.04676871    anti-u  d  c  anti-d                         PYTHIA 43; # PYTHIA 65 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
+0.02135095    anti-u  s  c  anti-d                         PYTHIA 43; # PYTHIA 63 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
+0.01830082    anti-u  c  d  anti-d                         PYTHIA 23;
+0.00091503    anti-u  c  s  anti-d                         PYTHIA 23;
 # Try to crank up the psi production (Lange).
-0.07522875    anti-c  s  c  anti-d                         PYTHIA 43;
-0.00609965    anti-c  d  c  anti-d                         PYTHIA 43;
-0.00304984    anti-u  d  u  anti-d                         PYTHIA 23;
-0.00406645    anti-c  s  u  anti-d                         PYTHIA 23;
+0.07524184    anti-c  s  c  anti-d                         PYTHIA 43;
+0.00610071    anti-c  d  c  anti-d                         PYTHIA 43;
+0.00305037    anti-u  d  u  anti-d                         PYTHIA 23;
+0.00406716    anti-c  s  u  anti-d                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
-0.00208400    anti-u  u  d  anti-d                         PYTHIA 23;
-0.00007117    anti-d  d  d  anti-d                         PYTHIA 23;
-0.00009149    anti-s  s  d  anti-d                         PYTHIA 23;
-0.00223649    anti-u  u  s  anti-d                         PYTHIA 23;
-0.00182985    anti-d  d  s  anti-d                         PYTHIA 23;
-0.00152491    anti-s  s  s  anti-d                         PYTHIA 23;
-0.00508304    s  anti-d                                    PYTHIA 91;
+0.00208436    anti-u  u  d  anti-d                         PYTHIA 23;
+0.00007118    anti-d  d  d  anti-d                         PYTHIA 23;
+0.00009151    anti-s  s  d  anti-d                         PYTHIA 23;
+0.00223688    anti-u  u  s  anti-d                         PYTHIA 23;
+0.00183017    anti-d  d  s  anti-d                         PYTHIA 23;
+0.00152518    anti-s  s  s  anti-d                         PYTHIA 23;
+0.00508392    s  anti-d                                    PYTHIA 91;
 
 Enddecay
 
@@ -5496,19 +5496,19 @@ Decay B+
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.03188164    anti-cd_1  uu_1                              PYTHIA 63;
+0.03188170    anti-cd_1  uu_1                              PYTHIA 63;
 
 # Xi_c X      2.4%
-0.00869505    anti-cs_1  uu_1                              PYTHIA 63;
+0.00869507    anti-cs_1  uu_1                              PYTHIA 63;
 
-0.25471298    u  anti-d  anti-c  u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.05041394    u  anti-d  anti-c  u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.02173748    u  anti-s  anti-c  u                         PYTHIA 43;
+0.25471348    u  anti-d  anti-c  u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.05041404    u  anti-d  anti-c  u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.02173752    u  anti-s  anti-c  u                         PYTHIA 43;
 # Try to crank up the psi production (Lange).
-0.07149222    c  anti-s  anti-c  u                         PYTHIA 43;
-0.00386443    c  anti-d  anti-c  u                         PYTHIA 43;
-0.00289831    u  anti-d  anti-u  u                         PYTHIA 23;
-0.00386443    c  anti-s  anti-u  u                         PYTHIA 23;
+0.07149236    c  anti-s  anti-c  u                         PYTHIA 43;
+0.00386444    c  anti-d  anti-c  u                         PYTHIA 43;
+0.00289832    u  anti-d  anti-u  u                         PYTHIA 23;
+0.00386444    c  anti-s  anti-u  u                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
 0.00198053    u  anti-u  anti-d  u                         PYTHIA 23;
 0.00006766    d  anti-d  anti-d  u                         PYTHIA 23;
@@ -5516,7 +5516,7 @@ Decay B+
 0.00212548    u  anti-u  anti-s  u                         PYTHIA 23;
 0.00173901    d  anti-d  anti-s  u                         PYTHIA 23;
 0.00144922    s  anti-s  anti-s  u                         PYTHIA 23;
-0.00483051    anti-s  u                                    PYTHIA 91;
+0.00483052    anti-s  u                                    PYTHIA 91;
 
 Enddecay
 
@@ -7039,19 +7039,19 @@ Decay B-
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.03188164    cd_1  anti-uu_1                              PYTHIA 63;
+0.03188170    cd_1  anti-uu_1                              PYTHIA 63;
 
 # Xi_c X      2.4%
-0.00869505    cs_1  anti-uu_1                              PYTHIA 63;
+0.00869507    cs_1  anti-uu_1                              PYTHIA 63;
 
-0.25471298    anti-u  d  c  anti-u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.05041394    anti-u  d  c  anti-u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.02173748    anti-u  s  c  anti-u                         PYTHIA 43;
+0.25471348    anti-u  d  c  anti-u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.05041404    anti-u  d  c  anti-u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.02173752    anti-u  s  c  anti-u                         PYTHIA 43;
 # Try to crank up the psi production (Lange).
-0.07149222    anti-c  s  c  anti-u                         PYTHIA 43;
-0.00386443    anti-c  d  c  anti-u                         PYTHIA 43;
-0.00289831    anti-u  d  u  anti-u                         PYTHIA 23;
-0.00386443    anti-c  s  u  anti-u                         PYTHIA 23;
+0.07149236    anti-c  s  c  anti-u                         PYTHIA 43;
+0.00386444    anti-c  d  c  anti-u                         PYTHIA 43;
+0.00289832    anti-u  d  u  anti-u                         PYTHIA 23;
+0.00386444    anti-c  s  u  anti-u                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
 0.00198053    anti-u  u  d  anti-u                         PYTHIA 23;
 0.00006766    anti-d  d  d  anti-u                         PYTHIA 23;
@@ -7059,7 +7059,7 @@ Decay B-
 0.00212548    anti-u  u  s  anti-u                         PYTHIA 23;
 0.00173901    anti-d  d  s  anti-u                         PYTHIA 23;
 0.00144922    anti-s  s  s  anti-u                         PYTHIA 23;
-0.00483051    s  anti-u                                    PYTHIA 91;
+0.00483052    s  anti-u                                    PYTHIA 91;
 
 Enddecay
 

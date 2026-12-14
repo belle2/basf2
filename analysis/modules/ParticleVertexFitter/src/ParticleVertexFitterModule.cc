@@ -1111,7 +1111,7 @@ bool ParticleVertexFitterModule::makeKFourCMother(analysis::FourCFitKFit& kf, Pa
           CLHEPToROOT::getTMatrixFSym(kf.getTrackError(iChild));
         childErrMatrixs = childErrMatrixs + childErrMatrix;
       }
-      allparticles[iDaug]->set4Vector(childMoms);
+      allparticles[iDaug]->set4VectorDividingByMomentumScaling(childMoms);
       allparticles[iDaug]->setVertex(childPoss);
       allparticles[iDaug]->setMomentumVertexErrorMatrix(childErrMatrixs);
     }
@@ -1175,7 +1175,7 @@ bool ParticleVertexFitterModule::makeMassKFourCMother(analysis::MassFourCFitKFit
           CLHEPToROOT::getTMatrixFSym(kf.getTrackError(iChild));
         childErrMatrixs = childErrMatrixs + childErrMatrix;
       }
-      allparticles[iDaug]->set4Vector(childMoms);
+      allparticles[iDaug]->set4VectorDividingByMomentumScaling(childMoms);
       allparticles[iDaug]->setVertex(childPoss);
       allparticles[iDaug]->setMomentumVertexErrorMatrix(childErrMatrixs);
     }

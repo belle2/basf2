@@ -14,6 +14,10 @@ const unsigned c_maxNFieldLayers            =    55; /**< Maximum number of fiel
 const unsigned c_nSenseWires                = 14336; /**< Total number of sense wires. */
 const unsigned c_nFieldWires                = 42240; /**< Total number of field wires. */
 const unsigned c_nSuperLayers               =     9; /**< Number of super layers. */
+/** Number of sense layers in each super layer of the full CDC. */
+const unsigned c_nLayersPerSuperLayer[c_nSuperLayers] = {8, 6, 6, 6, 6, 6, 6, 6, 6};
+/** Number of sense wires per layer in each super layer of the full CDC. */
+const unsigned c_nWiresPerLayer[c_nSuperLayers] = {160, 160, 192, 224, 256, 288, 320, 352, 384};
 const unsigned c_maxWireLayersPerSuperLayer =     8; /**< Maximum number of wire layers per super layers. */
 const unsigned c_nBoards                    =   300; /**< Number of readout boards. */
 //const unsigned nAlphaPoints  =    19;

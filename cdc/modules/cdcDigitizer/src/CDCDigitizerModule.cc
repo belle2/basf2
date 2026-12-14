@@ -1043,27 +1043,16 @@ void CDCDigitizerModule::setSemiTotalGain()
   float  wgSL[c_nSuperLayers] = {};
   int nGoodAll = 0;
   float  wgAll = 0;
-  // The CDCDedxWireGain payload uses the dense wire numbering of the full CDC
-  // (0-14335, see CDCDedxWireGain.h). For a reduced CDC (e.g. CDCReducedNoSL0SL1)
-  // the removed inner layers have nWiresInLayer() == 0, so skip their full-CDC
-  // wire count here; otherwise all gains would be shifted by that many wires.
-  int iw = -1;
-  for (int lyr = 0; lyr < nLyrs; ++lyr) {
-    if (m_cdcgp->nWiresInLayer(lyr) > 0) break;
-    const unsigned short sl = WireID(lyr, 0).getISuperLayer();
-    iw += (sl == 0) ? 160 : 160 + 32 * (sl - 1);
-  }
-  if (iw >= 0) B2DEBUG(m_debugLevel, "Reduced CDC: wire-gain index starts at " << iw + 1);
   for (int lyr = 0; lyr < nLyrs; ++lyr) {
     int nWs = m_cdcgp->nWiresInLayer(lyr);
     for (int w = 0; w < nWs; ++w) {
-      ++iw;
-      float wg = (*m_wireGainFromDB)->getWireGain(iw);
+      // The payload uses the dense wire numbering of the full CDC, also for a reduced CDC geometry
+      WireID wid(lyr, w);
+      float wg = (*m_wireGainFromDB)->getWireGain(wid.getIDenseWire());
       m_semiTotalGain[lyr][w] = wg;
       if (wg > 0) {
         ++nGoodL[lyr];
         wgL[lyr] += wg;
-        WireID wid(lyr, w);
         ++nGoodSL[wid.getISuperLayer()];
         wgSL[wid.getISuperLayer()] += wg;
         ++nGoodAll;

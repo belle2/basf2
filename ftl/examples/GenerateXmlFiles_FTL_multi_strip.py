@@ -200,7 +200,7 @@ widthA = [activeW]
 heightA = [activeH]
 pixels = [pixelsV]
 timming_reso = [timmingRes]
-ApplyBinaryReadouts = ['true']
+ApplyBinaryReadouts = [ApplyBinaryReadout]
 BinaryHitThresholds = [100]
 
 for i in range(0, 1):
@@ -243,7 +243,7 @@ for i in range(0, 1):
     f.write('      <!-- Noise added by the electronics, set in ENC -->\n')
     f.write('      <ElectronicNoise unit=\"ENC\">' + str(ElectronicNoise) + '</ElectronicNoise>\n')
     f.write('      <!-- Apply binary readout? -->\n')
-    f.write('      <ApplyBinaryReadout>' + str(ApplyBinaryReadout[i]) + '</ApplyBinaryReadout>\n')
+    f.write('      <ApplyBinaryReadout>' + str(ApplyBinaryReadouts[i]) + '</ApplyBinaryReadout>\n')
     f.write('      <!-- Binary hit treshold, set in ENC -->\n')
     f.write('      <BinaryHitThreshold unit=\"ENC\">' + str(BinaryHitThresholds[i]) + '</BinaryHitThreshold>\n')
     f.write('      <!-- ENC equivalent of 1 ADU -->\n')

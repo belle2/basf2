@@ -61,8 +61,10 @@ namespace Belle2 {
       std::string m_relDigitTrueHitName;
       /** Copy of the Digits needed for sorting */
       std::vector<FTLDigit> m_digitcopy;
-      /** Mode: if true, merge duplicate pixels, otherwise delete all but the first occurence */
+      /** Mode: if true, merge duplicate pixels the front-end cannot resolve in time, otherwise delete all but the first occurence */
       bool m_mergeDuplicates;
+      /** Minimum time between two digits on one pixel to keep them as separate hits (ns) */
+      double m_doubleHitResolution;
       /** if true, check digit data and discard malformed digits.*/
       bool m_trimDigits;
     };//end class declaration

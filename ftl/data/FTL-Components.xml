@@ -89,7 +89,7 @@
       <!-- Noise added by the electronics, set in ENC -->
       <ElectronicNoise unit="ENC">20.0</ElectronicNoise>
       <!-- Apply binary readout? -->
-      <ApplyBinaryReadout>f</ApplyBinaryReadout>
+      <ApplyBinaryReadout>false</ApplyBinaryReadout>
       <!-- Binary hit treshold, set in ENC -->
       <BinaryHitThreshold unit="ENC">100</BinaryHitThreshold>
       <!-- ENC equivalent of 1 ADU -->

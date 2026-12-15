@@ -22,6 +22,7 @@
 #include <mdst/dataobjects/MCParticle.h>
 #include <ftl/dataobjects/FTLTrueHit.h>
 #include <ftl/dataobjects/FTLDigit.h>
+#include <algorithm>
 #include <cmath>
 
 #include <TRandom.h>
@@ -57,6 +58,13 @@ FTLDigitizerModule::FTLDigitizerModule() :
   addParam("ToTCoefficientC", m_totCalibrationC, "ToT calibration coefficient C in ToT = A*Q + B - C/(Q-T) ", float(1.4e2));
   addParam("ToTCoefficientT", m_totCalibrationT, "ToT calibration coefficient T in ToT = A*Q + B - C/(Q-T) ", float(4e1));
   addParam("ChargeCollectionEfficiency", m_cce, "Fraction CE of deposited charge that is collected", float(1.0));
+  addParam("DoubleHitResolution", m_doubleHitResolution,
+           "Minimum time in ns between two deposits in one pixel to be recorded as separate hits. "
+           "Closer deposits pile up: their charge is added and the hit keeps the time of the threshold crossing. "
+           "With 0 (default) every deposit with its own time (SimHit) gives its own digit and the pile-up is left "
+           "to the clustering. Keep it equal to the doubleHitResolution of the FTLDigitSorter, which applies the "
+           "same rule to BG overlay digits.",
+           0.0);
 
 
 
@@ -384,8 +392,9 @@ void FTLDigitizerModule::addNoiseDigits()
     // If we happen to select an existing (fired) digit, it remains unchanged.
     for (int i = 0; i < nPixels; ++i) {
       Digit d(gRandom->Integer(nU), gRandom->Integer(nV));
-      // s[d].add(0.0);
-      s[d].add(0.0, 0.0); // FIXME, the timing info was setting to 0 for the noise
+      // Noise carries no timing information: it piles up on an existing hit or
+      // becomes a hit with time c_noTime
+      s[d].add(0.0);
     }
   }
 }
@@ -407,10 +416,11 @@ void FTLDigitizerModule::saveDigits()
     auto sensorID = sensor.first;
     const SensorInfo& info =
       dynamic_cast<const SensorInfo&>(VXD::GeoCache::getInstance().getSensorInfo(sensorID));
-    double m_chargeThreshold = info.getChargeThreshold();
+    // Charge in electrons at which the discriminator fires: it defines the leading edge (time) of a hit
+    const double threshold = (info.getApplyBinaryReadout() || m_useTotCalibration) ?
+                             info.getBinaryHitThreshold() : info.getChargeThreshold() * info.getElectronToADU();
     for (Sensor::value_type& digitAndValue : sensor.second) {
       const Digit& d = digitAndValue.first;
-      const DigitValue& v = digitAndValue.second;
 
       // Check if the readout digit is coming from a masked or dead area
       // if (FTL::FTLPixelMasker::getInstance().pixelDead(sensorID, d.u(), d.v())
@@ -418,58 +428,83 @@ void FTLDigitizerModule::saveDigits()
       //   continue;
       // }
 
-      //Add Noise where applicable
-      double charge = addNoise(info, v.charge());
-      // Apply the front-end timing resolution ONCE per digit (unsmeared,
-      // charge-weighted time is accumulated in DigitValue::add)
-      double time = v.time();
-      if (time < 998.0) {
-        time += gRandom->Gaus(0.0, info.getTimmingResolution());
-      }
-
-      //Signal processing
-      if (info.getApplyBinaryReadout()) {
-        if (charge < info.getBinaryHitThreshold()) continue;
-        else charge = 1.0;
-      } else {
-        if (m_useTotCalibration) {
-          // Apply ToT testbeam calibration
-          double chargeDac = m_cce * charge / m_tot2Dac;
-          double y = m_totCalibrationA * chargeDac + m_totCalibrationB - m_totCalibrationC / (chargeDac - m_totCalibrationT);
-          if (y < 0 || charge <= info.getBinaryHitThreshold()) charge = 0;
-          else charge = y;
-        } else {
-          // Remove threshold in electrons
-          charge -= info.getChargeThreshold() * info.getElectronToADU();
-
-          // Check if under threshold
-          if (charge < 0) continue;
-
-          // Amplifiy and digitize charge
-          charge = round(charge / info.getElectronToADU());
+      // One digit per hit the front-end can resolve in this pixel
+      for (const Pulse& pulse : digitAndValue.second.pulses(m_doubleHitResolution, threshold)) {
+        //Add Noise where applicable
+        double charge = addNoise(info, pulse.charge);
+        // Apply the front-end timing resolution once per hit to its leading edge
+        double time = pulse.time();
+        if (hasTime(time)) {
+          time += gRandom->Gaus(0.0, info.getTimmingResolution());
         }
-        // Clipping of ADC codes
-        charge = (int) charge % (int) info.getMaxADUCode();
-      }
 
-      //Add the digit to datastore
-      int digIndex = storeDigits.getEntries();
-      storeDigits.appendNew(
-        // FTLDigit(sensorID, d.u(), d.v(), charge));
-        FTLDigit(sensorID, d.u(), d.v(), charge, time));
+        //Signal processing
+        if (info.getApplyBinaryReadout()) {
+          if (charge < info.getBinaryHitThreshold()) continue;
+          else charge = 1.0;
+        } else {
+          if (m_useTotCalibration) {
+            // Apply ToT testbeam calibration
+            double chargeDac = m_cce * charge / m_tot2Dac;
+            double y = m_totCalibrationA * chargeDac + m_totCalibrationB - m_totCalibrationC / (chargeDac - m_totCalibrationT);
+            if (y < 0 || charge <= info.getBinaryHitThreshold()) charge = 0;
+            else charge = y;
+          } else {
+            // Remove threshold in electrons
+            charge -= info.getChargeThreshold() * info.getElectronToADU();
 
-      //If the digit has any relations to MCParticles, add the Relation
-      if (v.particles().size() > 0) {
-        relDigitMCParticle.add(digIndex, v.particles().begin(),
-                               v.particles().end());
-      }
-      //If the digit has any truehits to TrueHit, add the Relation
-      if (v.truehits().size() > 0) {
-        relDigitTrueHit.add(digIndex, v.truehits().begin(),
-                            v.truehits().end());
+            // Check if under threshold
+            if (charge < 0) continue;
+
+            // Amplifiy and digitize charge
+            charge = round(charge / info.getElectronToADU());
+          }
+          // The ADC saturates at its maximum code
+          charge = std::min(charge, static_cast<double>(info.getMaxADUCode()));
+        }
+
+        //Add the digit to datastore
+        int digIndex = storeDigits.getEntries();
+        storeDigits.appendNew(FTLDigit(sensorID, d.u(), d.v(), charge, time));
+
+        //If the digit has any relations to MCParticles, add the Relation
+        if (pulse.particles.size() > 0) {
+          relDigitMCParticle.add(digIndex, pulse.particles.begin(), pulse.particles.end());
+        }
+        //If the digit has any truehits to TrueHit, add the Relation
+        if (pulse.truehits.size() > 0) {
+          relDigitTrueHit.add(digIndex, pulse.truehits.begin(), pulse.truehits.end());
+        }
       }
     }
   }
+}
+
+
+std::vector<Pulse> DigitValue::pulses(double doubleHitResolution, double threshold) const
+{
+  std::vector<Pulse> hits;
+  // The deposits are ordered in time, the ones without time (noise) come last
+  for (const auto& timeAndDeposit : m_deposits) {
+    const double time = timeAndDeposit.first;
+    const Deposit& deposit = timeAndDeposit.second;
+    // The front-end resolves a deposit as a new hit only if the signal of the previous
+    // deposit is over, i.e. it arrives at least doubleHitResolution later.
+    if (hits.empty() || (hasTime(time) && time - hits.back().lastTime >= doubleHitResolution)) {
+      hits.emplace_back();
+      hits.back().firstTime = time;
+    }
+    Pulse& hit = hits.back();
+    hit.charge += deposit.charge;
+    for (const auto& particle : deposit.particles) hit.particles[particle.first] += particle.second;
+    for (const auto& truehit : deposit.truehits) hit.truehits[truehit.first] += truehit.second;
+    if (hasTime(time)) {
+      hit.lastTime = time;
+      // Leading edge: the first time the piled-up charge is above threshold
+      if (!hasTime(hit.thresholdTime) && hit.charge >= threshold) hit.thresholdTime = time;
+    }
+  }
+  return hits;
 }
 
 

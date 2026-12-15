@@ -10,6 +10,7 @@
 
 #include <framework/core/Module.h>
 #include <ftl/dataobjects/FTLSimHit.h>
+#include <ftl/dataobjects/FTLDigit.h>
 #include <ftl/geometry/SensorInfo.h>
 #include <framework/dataobjects/RelationElement.h>
 #include <framework/datastore/StoreObjPtr.h>
@@ -45,51 +46,73 @@ namespace Belle2 {
       unsigned short m_v;
     };
 
+    /** Time assigned to charge without timing information (noise) */
+    constexpr double c_noTime = FTLDigit::c_noTime;
+
+    /** True if the time is a real time and not the c_noTime marker */
+    inline bool hasTime(double time) { return time < c_noTime - 1.0; }
+
+    /** Charge arriving at one pixel at one time, with its particle and truehit contributions */
+    struct Deposit {
+      /** Type to store contributions to pixel charge by different particles */
+      typedef std::map<RelationElement::index_type, RelationElement::weight_type> relations_map;
+      /** charge in electrons */
+      double charge = 0;
+      /** particle contributions to the charge */
+      relations_map particles;
+      /** truehit contributions to the charge */
+      relations_map truehits;
+    };
+
+    /**
+     * One readout hit of a pixel: all deposits the front-end cannot resolve in time,
+     * because each one arrived less than the double-hit resolution after the previous one.
+     */
+    struct Pulse : public Deposit {
+      /** arrival time of the first deposit */
+      double firstTime = c_noTime;
+      /** arrival time of the latest deposit, the pile-up window is counted from it */
+      double lastTime = c_noTime;
+      /** time at which the accumulated charge crosses the threshold (leading edge) */
+      double thresholdTime = c_noTime;
+      /** Time of the hit: the threshold crossing, or the first deposit if the
+       * collected charge alone is below threshold (only noise can lift it above) */
+      double time() const { return hasTime(thresholdTime) ? thresholdTime : firstTime; }
+    };
+
     /** Class representing the charge and particle contributions for one pixel */
     class DigitValue {
     public:
       /** Type to store contributions to pixel charge by different particles */
-      typedef std::map<RelationElement::index_type, RelationElement::weight_type> relations_map;
-      /** Constructor */
-      DigitValue(): m_charge(0), m_timeChargeSum(0), m_timeChargeWeight(0) {}
+      typedef Deposit::relations_map relations_map;
       /** Add charge to the pixel
        * @param charge charge in electrons to be added
+       * @param time arrival time of the charge, c_noTime for noise
        * @param particle Index of the particle contributing the charge, -1 for no particle/noise
+       * @param truehit Index of the truehit the charge belongs to, -1 for none
        */
-      void add(double charge, double time = 999.0, int particle = -1, int truehit = -1)
+      void add(double charge, double time = c_noTime, int particle = -1, int truehit = -1)
       {
-        if (particle >= 0) m_particles[particle] += charge;
-        if (truehit >= 0) m_truehits[truehit] += charge;
-        m_charge += charge;
-        // accumulate charge-weighted (unsmeared) time; contributions with the
-        // 999 sentinel (noise) carry no timing information and are skipped.
-        // NOTE: taking min() of per-group smeared times biased the digit time
-        // low by 1.5-2 sigma (order statistics of N Gaussians); the single
-        // per-digit smear is applied at readout in saveDigits().
-        if (time < 998.0) {
-          m_timeChargeSum += time * charge;
-          m_timeChargeWeight += charge;
-        }
+        // All electron groups of one SimHit carry the time of the SimHit,
+        // so they are summed into the same deposit.
+        Deposit& deposit = m_deposits[time];
+        deposit.charge += charge;
+        if (particle >= 0) deposit.particles[particle] += charge;
+        if (truehit >= 0) deposit.truehits[truehit] += charge;
       }
-      /** Return the charge collected in the pixel */
-      double charge() const { return m_charge; }
-      /** Return the time of the digit (charge-weighted mean; 999 if untimed) */
-      double time() const { return m_timeChargeWeight > 0 ? m_timeChargeSum / m_timeChargeWeight : 999.0; }
-      /** Return the map containing all particle contributions to the pixel charge */
-      const relations_map& particles() const { return m_particles; }
-      /** Return the map containing all truehit contributions to the pixel charge */
-      const relations_map& truehits() const { return m_truehits; }
+      /**
+       * Group the deposits into the hits the front-end records. A deposit arriving less than
+       * doubleHitResolution after the previous deposit of the same hit piles up on it: its charge
+       * is added and the hit keeps its leading edge. A later deposit starts a new hit.
+       * Deposits without time (noise) pile up on the latest hit.
+       * @param doubleHitResolution minimum time between two deposits to be recorded as separate hits
+       * @param threshold charge in electrons at which the discriminator fires (sets the hit time)
+       * @return the hits of the pixel, ordered in time
+       */
+      std::vector<Pulse> pulses(double doubleHitResolution, double threshold) const;
     protected:
-      /** charge of the pixel */
-      double m_charge;
-      /** charge-weighted sum of contribution times */
-      double m_timeChargeSum;
-      /** total charge carrying timing information */
-      double m_timeChargeWeight;
-      /** particle contributions to the charge */
-      relations_map m_particles;
-      /** truehit contributions to the charge */
-      relations_map m_truehits;
+      /** deposits keyed and ordered by arrival time */
+      std::map<double, Deposit> m_deposits;
     };
 
     /** Map of all hits in one Sensor */
@@ -168,6 +191,8 @@ namespace Belle2 {
       float m_cce;
       /** ToT to DAC conversion factor*/
       float m_tot2Dac;
+      /** Minimum time between two deposits in one pixel to be recorded as separate hits (ns) */
+      double m_doubleHitResolution;
 
       /** Structure containing all existing sensors */
       Sensors m_sensors;

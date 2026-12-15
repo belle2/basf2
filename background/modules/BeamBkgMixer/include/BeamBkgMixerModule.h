@@ -178,7 +178,7 @@ namespace Belle2 {
     {
       // Match SubDet id from BeamBackHits to whether we keep it or not. The index is the
       // subdetector id set in BkgSensitiveDetector: 0 IR, 1 PXD, 2 SVD, 3 CDC, 4 ARICH,
-      // 5 TOP, 6 ECL, 7 EKLM, 8 BKLM, 9 VTX, 10 STL (99 for anything else)
+      // 5 TOP, 6 ECL, 7 EKLM, 8 BKLM, 9 VTX, 10 STL, 11 FTL (99 for anything else)
       bool keep[] = {false, m_PXD, m_SVD, m_CDC, m_ARICH, m_TOP, m_ECL, m_KLM, m_KLM, m_VTX, m_STL, m_FTL};
       if (!cloneArray) return;
       if (!hits.isValid()) return;

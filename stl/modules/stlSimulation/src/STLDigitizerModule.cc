@@ -128,8 +128,8 @@ void STLDigitizerModule::event()
   for (Sensors::value_type& sensor : m_sensors) {
     sensor.second.clear();
   }
-  m_currentSensor = 0;
-  m_currentSensorInfo = 0;
+  m_currentSensor = nullptr;
+  m_currentSensorInfo = nullptr;
   setReturnValue(0);
 
   StoreArray<MCParticle> storeMCParticles(m_storeMCParticlesName);
@@ -221,8 +221,7 @@ void STLDigitizerModule::event()
               << " --> Width:        " << m_currentSensorInfo->getWidth() << endl
               << " --> Length:       " << m_currentSensorInfo->getLength() << endl
               << " --> uPitch:       " << m_currentSensorInfo->getUPitch() << endl
-              << " --> vPitch        " << m_currentSensorInfo->getVPitch(-m_currentSensorInfo->getLength() / 2.0)
-              << ", " << m_currentSensorInfo->getVPitch(m_currentSensorInfo->getLength() / 2.0) << endl
+              << " --> vPitch:       " << m_currentSensorInfo->getVPitch() << endl
               << " --> Thickness:    " << m_currentSensorInfo->getThickness() << endl
               << " --> Vdepletion:   " << m_currentSensorInfo->getVdepletion() << endl
               << " --> BackVoltage:  " << m_currentSensorInfo->getBackVoltage() << endl
@@ -392,7 +391,7 @@ void STLDigitizerModule::addNoiseDigits()
     const SensorInfo& info =
       dynamic_cast<const SensorInfo&>(VXD::GeoCache::getInstance().getSensorInfo(sensor.first));
 
-    if (!info.getApplyElectronicEffects()) return;
+    if (!info.getApplyElectronicEffects()) continue;
 
     int nU = info.getUCells();
     int nV = info.getVCells();

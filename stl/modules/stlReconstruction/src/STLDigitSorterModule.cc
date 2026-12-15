@@ -66,10 +66,6 @@ void STLDigitSorterModule::initialize()
   relDigitMCParticles.isOptional();
   relDigitTrueHits.isOptional();
 
-  m_storeDigitsName = storeDigits.getName();
-  m_storeTrueHitsName = storeTrueHits.getName();
-  m_storeMCParticlesName = storeMCParticles.getName();
-
   m_relDigitTrueHitName = relDigitTrueHits.getName();
   m_relDigitMCParticleName = relDigitMCParticles.getName();
 }
@@ -128,7 +124,7 @@ void STLDigitSorterModule::event()
   unsigned int index(0);
   // And just loop over the sensors and assign the digits at the correct position
   for (const auto& sensor : sensors) {
-    const STL::Pixel* lastpx(0);
+    const STL::Pixel* lastpx = nullptr;
     for (const STL::Pixel& px : sensor.second) {
       //Normal case: pixel has different address
       if (!lastpx || px > *lastpx) {

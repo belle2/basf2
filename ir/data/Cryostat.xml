@@ -666,6 +666,9 @@
       </Straight>
       <Straight name="B2Ta">
          <N desc="Number of planes">20</N>
+         <sec name="BoreHF" desc="LER QC1 bore horizontal half axis in the flat section" unit="mm">10.5</sec>
+         <sec name="BoreVF" desc="LER QC1 bore vertical half axis in the flat section" unit="mm">13.5</sec>
+         <sec name="BoreDST" desc="LER QC1 bore start of the horizontal taper, distance towards the IP from the end of the vertical flat" unit="mm">60.0</sec>
          <sec name="Z0" unit="cm">32.027</sec>
          <sec name="Z1" unit="cm">33.426</sec>
          <sec name="Z2" unit="cm">33.426</sec>
@@ -2313,6 +2316,9 @@
       </Straight>
       <Straight name="E2Ta">
          <N desc="Number of planes">19</N>
+         <sec name="BoreHF" desc="LER QC1 bore horizontal half axis in the flat section" unit="mm">10.5</sec>
+         <sec name="BoreVF" desc="LER QC1 bore vertical half axis in the flat section" unit="mm">13.5</sec>
+         <sec name="BoreDST" desc="LER QC1 bore start of the horizontal taper, distance towards the IP from the end of the vertical flat" unit="mm">60.0</sec>
          <sec name="Z0" unit="cm">-32.027</sec>
          <sec name="Z1" unit="cm">-33.426</sec>
          <sec name="Z2" unit="cm">-33.426</sec>

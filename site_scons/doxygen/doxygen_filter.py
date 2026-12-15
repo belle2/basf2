@@ -47,6 +47,9 @@ for line in open(filename):
     # python comments
     try:
         line = line.replace('#: ', '## ')
+        # doxygen reads "self.<attr>:" at the end of a block header (e.g. "if self.x:") as a type hint
+        if filename.endswith('.py'):
+            line = re.sub(r'\b(self\.\w+)(\s*:\s*(#.*)?)$', r'(\1)\2', line)
     except OSError:
         pass  # doxygen closes pipe for whatever reason
 

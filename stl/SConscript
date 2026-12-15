@@ -1,0 +1,15 @@
+Import('env')
+
+#These are the libraries the awesome package has to be linked against
+env['LIBS'] = [
+    'framework',
+    'geometry',
+    'simulation',
+    'vxd',
+    'vxd_dataobjects',
+    'vxd_dbobjects',
+    'stl_dataobjects',
+    'stl_dbobjects',
+    '$ROOT_LIBS']
+
+Return('env')

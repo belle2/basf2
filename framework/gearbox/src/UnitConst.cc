@@ -18,6 +18,11 @@
 using namespace Belle2;
 using namespace std;
 
+namespace {
+  /** First DetectorSet bit after the bit of the last detector (STL). Update it when a detector is added. */
+  constexpr unsigned short c_endBit = 1 << Const::STL;
+}
+
 /*** The implementation of the Unit class defined in Unit.h starts here ***/
 
 namespace Belle2 {
@@ -170,6 +175,7 @@ std::string Const::parseDetectors(EDetector det)
   else if (det == Const::BEAST) return "BEAST";
   else if (det == Const::TEST)  return "TEST";
   else if (det == Const::VTX)   return "VTX";
+  else if (det == Const::STL)   return "STL";
   else B2FATAL("Unknown detector component: " << det);
   return "INVALID";
 }
@@ -178,7 +184,7 @@ Const::DetectorSet::Iterator& Const::DetectorSet::Iterator::operator++()
 {
   while (1) {
     m_SetBit = m_SetBit << 1;
-    if (m_SetBit >= 0x2000) {
+    if (m_SetBit >= c_endBit) {
       m_SetBit = invalidDetector;
       return *this;
     }
@@ -204,7 +210,7 @@ Const::DetectorSet::Iterator Const::DetectorSet::begin() const
   uint16_t setBit = 1;
   while ((m_bits & setBit) == 0) {
     setBit = setBit << 1;
-    if (setBit >= 0x2000)
+    if (setBit >= c_endBit)
       return Const::DetectorSet::Iterator(0, m_bits, invalidDetector);
   }
   return Const::DetectorSet::Iterator(0, m_bits, setBit);
@@ -243,7 +249,7 @@ unsigned short Const::DetectorSet::getBit(Const::EDetector det)
             "identifier (possibly a subdetector):" << det);
     return 0;
   }
-  if (det > VTX) {
+  if (det > STL) {
     B2ERROR("Const::DetectorSet::getBit(): Invalid detector ID");
   }
   return (1 << (det - 1));
@@ -265,6 +271,7 @@ Const::EDetector Const::DetectorSet::getDetector(unsigned short bit)
     case 0x0400: return BEAST;
     case 0x0800: return TEST;
     case 0x1000: return VTX;
+    case 0x2000: return STL;
     default: return invalidDetector;
   }
 }
@@ -283,7 +290,7 @@ int Const::DetectorSet::getIndex(EDetector det) const
 size_t Const::DetectorSet::size() const
 {
   int size = 0;
-  for (unsigned short setBit = 1; setBit < 0x2000; setBit *= 2) {
+  for (unsigned short setBit = 1; setBit < c_endBit; setBit *= 2) {
     if ((m_bits & setBit) != 0) ++size;
   }
   return size;
@@ -292,8 +299,8 @@ size_t Const::DetectorSet::size() const
 std::string Const::DetectorSet::__str__() const
 {
   std::string result = "<set: ";
-  const std::string detectorNames[] = {"invalidDetector", "PXD", "SVD", "CDC", "TOP", "ARICH", "ECL", "KLM", "IR", "TRG", "DAQ", "BEAST", "TEST", "VTX"};
-  for (size_t index = 1; index <= Const::TEST; index++) {
+  const std::string detectorNames[] = {"invalidDetector", "PXD", "SVD", "CDC", "TOP", "ARICH", "ECL", "KLM", "IR", "TRG", "DAQ", "BEAST", "TEST", "VTX", "STL"};
+  for (size_t index = 1; index <= Const::STL; index++) {
     if (contains(EDetector(index))) {
       if (result.size() > 6) {
         result += ",";
@@ -306,16 +313,16 @@ std::string Const::DetectorSet::__str__() const
 }
 
 
-const Const::DetectorSet Const::VXDDetectors::c_set = Const::PXD + Const::SVD + Const::VTX;
+const Const::DetectorSet Const::VXDDetectors::c_set = Const::PXD + Const::SVD + Const::VTX + Const::STL;
 
-const Const::DetectorSet Const::TrackingDetectors::c_set = Const::PXD + Const::SVD + Const::VTX + Const::CDC;
+const Const::DetectorSet Const::TrackingDetectors::c_set = Const::PXD + Const::SVD + Const::VTX + Const::STL + Const::CDC;
 
 const Const::DetectorSet Const::PIDDetectors::c_set = Const::SVD + Const::CDC + Const::TOP + Const::ARICH + Const::ECL + Const::KLM;
 
 
 const Const::DetectorSet Const::allDetectors = Const::IR + Const::PXD + Const::SVD + Const::CDC +
                                                Const::TOP + Const::ARICH + Const::ECL + Const::KLM +
-                                               Const::TRG + Const::DAQ + Const::BEAST + Const::TEST + Const::VTX;
+                                               Const::TRG + Const::DAQ + Const::BEAST + Const::TEST + Const::VTX + Const::STL;
 
 const Const::DetectorSet Const::ClusterDetectors::c_set = Const::ECL + Const::KLM;
 

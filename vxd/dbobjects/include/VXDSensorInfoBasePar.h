@@ -27,6 +27,7 @@ namespace Belle2 {
       SVD = 1,  /**< SVD Sensor */
       TEL = 2,  /**< Testbeam telescope sensor */
       VTX = 3,  /**< VTX Sensor */
+      STL = 4,  /**< STL Sensor */
       VXD = -1, /**< Any type of VXD Sensor */
     };
 

@@ -177,6 +177,10 @@
   <DetectorComponent name="rCDC" isDefault="false">
     <xi:include href="../cdc/CDCReducedNoSL0SL1.xml" xpointer="xpointer(/DetectorComponent/*)"/>
   </DetectorComponent>
+  <!-- Silicon transition layer (STL) replacing the innermost CDC superlayers -->
+  <DetectorComponent name="STL" isDefault="false">
+    <xi:include href="../stl/STL.xml" xpointer="xpointer(/DetectorComponent/*)" />
+  </DetectorComponent>
 
   <!-- MUID muon identification -->
   <Muid>

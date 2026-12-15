@@ -22,6 +22,8 @@ Changes since release-11
 
 .. include:: mva/doc/whatsnew-since/release-11-00.txt
 
+.. include:: framework/doc/whatsnew-since/release-11-00.txt
+
 
 Changes since release-10
 ========================

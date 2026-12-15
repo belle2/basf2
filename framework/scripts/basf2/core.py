@@ -358,9 +358,11 @@ def _add_independent_merge_path(
         that will be merged back into the main path.
       consistency_check: perform additional consistency checks on the objects from two paths.
         If they are not satisfied, the skim_path proceeds to the next event on the path.
-        Currently supported value is "charge" that uses EventExtraInfo "charge" of the two paths,
-        that must be specified by the user, ensuring correct configuration of the combined event.
-        See CheckMergingConsistencyModule for more details.
+        Currently supported value is "charge", which compares the values stored under the key "charge"
+        in the EventExtraInfo of the two paths. These must be filled by the user beforehand, typically
+        with the charge of the object (e.g. the B meson) removed from each event. Without event mixing
+        the two values must be equal (the embedded object replaces a removed one of the same charge),
+        with event mixing they must differ. See the CreateConsistencyInfo module for more details.
       event_mixing: apply event mixing (merge each event from first path with each event of second path)
       merge_same_file: merge events from single file (useful for mixing)
     """

@@ -36,7 +36,6 @@ LowEnergyPi0VetoExpertModule::LowEnergyPi0VetoExpertModule(): Module()
            std::string("gamma"));
   addParam("Pi0ListName", m_Pi0ListName, "Pi0 particle list name.",
            std::string("pi0"));
-  addParam("Belle1", m_Belle1, "Belle 1 data analysis.", false);
   addParam("identifier", m_identifier,
            "Database identifier or file used to load the weights.",
            m_identifier);
@@ -82,20 +81,35 @@ void LowEnergyPi0VetoExpertModule::beginRun()
 void LowEnergyPi0VetoExpertModule::init_mva(MVA::Weightfile& weightfile)
 {
   const auto& supported_interfaces = MVA::AbstractInterface::getSupportedInterfaces();
-  MVA::GeneralOptions general_options;
-  weightfile.getOptions(general_options);
+  MVA::GeneralOptions generalOptions;
+  weightfile.getOptions(generalOptions);
   weightfile.addSignalFraction(0.5);
-  m_expert = supported_interfaces.at(general_options.m_method)->getExpert();
+  m_expert = supported_interfaces.at(generalOptions.m_method)->getExpert();
   m_expert->load(weightfile);
   std::vector<float> dummy;
-  /* The number of input variables depends on the experiment. */
-  int nInputVariables;
-  if (m_Belle1)
-    nInputVariables = 7;
-  else
-    nInputVariables = 11;
-  dummy.resize(nInputVariables, 0);
-  m_dataset = std::unique_ptr<MVA::SingleDataset>(new MVA::SingleDataset(general_options, std::move(dummy), 0));
+  dummy.resize(generalOptions.m_variables.size(), 0);
+  m_dataset = std::unique_ptr<MVA::SingleDataset>(new MVA::SingleDataset(generalOptions, std::move(dummy), 0));
+  for (size_t i = 0; i < generalOptions.m_variables.size(); ++i) {
+    if (generalOptions.m_variables[i] == "pi0.gammaLowEnergy.zernikeMVA") {
+      m_hasZernikeMVA = true;
+    }
+    if (generalOptions.m_variables[i] ==
+        "pi0.gammaLowEnergy.beamBackgroundSuppression") {
+      m_hasBeamBackgroundSuppression = true;
+    }
+  }
+}
+
+void LowEnergyPi0VetoExpertModule::checkExtraInfo(const Particle* gamma)
+{
+  if (!gamma->hasExtraInfo("beamBackgroundSuppression")) {
+    B2FATAL("Beam-background suppression extra info is not available. "
+            "Please apply getBeamBackgroundProbability() to the gamma list.");
+  }
+  if (!gamma->hasExtraInfo("fakePhotonSuppression")) {
+    B2FATAL("Fake-photon suppression exatra info is not available. "
+            "Please apply getFakePhotonProbability() to the gamma list.");
+  }
 }
 
 float LowEnergyPi0VetoExpertModule::getMaximumVeto(const Particle* gamma1,
@@ -122,14 +136,8 @@ float LowEnergyPi0VetoExpertModule::getMaximumVeto(const Particle* gamma1,
       gammaLowEnergy = gamma1;
       gammaHighEnergy = gamma2;
     }
-    double gammaLowEnergyEnergy, gammaHighEnergyEnergy;
-    double gammaLowEnergyE9E21, gammaHighEnergyE9E21;
-    double gammaLowEnergyClusterTheta, gammaHighEnergyClusterTheta;
-    double gammaLowEnergyZernikeMVA, gammaHighEnergyZernikeMVA;
-    double gammaLowEnergyIsolation, gammaHighEnergyIsolation;
-    double cosHelicityAngleMomentum;
-    gammaLowEnergyEnergy = gammaLowEnergy->getEnergy();
-    gammaHighEnergyEnergy = gammaHighEnergy->getEnergy();
+    double gammaLowEnergyEnergy = gammaLowEnergy->getEnergy();
+    double gammaHighEnergyEnergy = gammaHighEnergy->getEnergy();
     ROOT::Math::PxPyPzEVector gammaHighEnergyMomentum(
       gammaHighEnergy->getPx(), gammaHighEnergy->getPy(),
       gammaHighEnergy->getPz(), gammaHighEnergyEnergy);
@@ -141,34 +149,49 @@ float LowEnergyPi0VetoExpertModule::getMaximumVeto(const Particle* gamma1,
     ROOT::Math::XYZVector boost = momentum.BoostToCM();
     gammaHighEnergyMomentum =
       ROOT::Math::VectorUtil::boost(gammaHighEnergyMomentum, boost);
-    cosHelicityAngleMomentum =
+    double cosHelicityAngleMomentum =
       fabs(ROOT::Math::VectorUtil::CosTheta(momentum,
                                             gammaHighEnergyMomentum));
-    gammaLowEnergyE9E21 = Variable::eclClusterE9E21(gammaLowEnergy);
-    gammaHighEnergyE9E21 = Variable::eclClusterE9E21(gammaHighEnergy);
-    gammaLowEnergyClusterTheta = Variable::eclClusterTheta(gammaLowEnergy);
-    gammaHighEnergyClusterTheta = Variable::eclClusterTheta(gammaHighEnergy);
-    if (!m_Belle1) {
-      gammaLowEnergyZernikeMVA =
-        Variable::eclClusterZernikeMVA(gammaLowEnergy);
-      gammaHighEnergyZernikeMVA =
-        Variable::eclClusterZernikeMVA(gammaHighEnergy);
-      gammaLowEnergyIsolation = Variable::eclClusterIsolation(gammaLowEnergy);
-      gammaHighEnergyIsolation =
-        Variable::eclClusterIsolation(gammaHighEnergy);
-    }
     m_dataset->m_input[0] = gammaLowEnergyEnergy;
     m_dataset->m_input[1] = pi0Mass;
     m_dataset->m_input[2] = cosHelicityAngleMomentum;
-    m_dataset->m_input[3] = gammaLowEnergyE9E21;
-    m_dataset->m_input[4] = gammaHighEnergyE9E21;
-    m_dataset->m_input[5] = gammaLowEnergyClusterTheta;
-    m_dataset->m_input[6] = gammaHighEnergyClusterTheta;
-    if (!m_Belle1) {
-      m_dataset->m_input[7] = gammaLowEnergyZernikeMVA;
-      m_dataset->m_input[8] = gammaHighEnergyZernikeMVA;
-      m_dataset->m_input[9] = gammaLowEnergyIsolation;
-      m_dataset->m_input[10] = gammaHighEnergyIsolation;
+    m_dataset->m_input[3] = Variable::eclClusterE9E21(gammaLowEnergy);
+    m_dataset->m_input[4] = Variable::eclClusterE9E21(gammaHighEnergy);
+    m_dataset->m_input[5] = Variable::eclClusterTheta(gammaLowEnergy);
+    m_dataset->m_input[6] = Variable::eclClusterTheta(gammaHighEnergy);
+    int index = 7;
+    if (m_hasBeamBackgroundSuppression) {
+      m_dataset->m_input[index] =
+        gammaLowEnergy->getExtraInfo("beamBackgroundSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaHighEnergy->getExtraInfo("beamBackgroundSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaLowEnergy->getExtraInfo("fakePhotonSuppression");
+      index++;
+      m_dataset->m_input[index] =
+        gammaHighEnergy->getExtraInfo("fakePhotonSuppression");
+      index++;
+    }
+    if (m_hasZernikeMVA) {
+      m_dataset->m_input[index] =
+        Variable::eclClusterZernikeMVA(gammaLowEnergy);
+      index++;
+      m_dataset->m_input[index] =
+        Variable::eclClusterZernikeMVA(gammaHighEnergy);
+      index++;
+      double gammaLowEnergyIsolation =
+        Variable::eclClusterIsolation(gammaLowEnergy);
+      if (std::isnan(gammaLowEnergyIsolation))
+        gammaLowEnergyIsolation = -1;
+      m_dataset->m_input[index] = gammaLowEnergyIsolation;
+      double gammaHighEnergyIsolation =
+        Variable::eclClusterIsolation(gammaHighEnergy);
+      if (std::isnan(gammaHighEnergyIsolation))
+        gammaHighEnergyIsolation = -1;
+      index++;
+      m_dataset->m_input[index] = gammaHighEnergyIsolation;
     }
     float veto = m_expert->apply(*m_dataset)[0];
     if (veto > maxVeto)
@@ -186,6 +209,7 @@ void LowEnergyPi0VetoExpertModule::event()
       const Particle* gamma1 = pi0->getDaughter(0);
       const Particle* gamma2 = pi0->getDaughter(1);
       const Particle* gammaLowEnergy, *gammaHighEnergy;
+      checkExtraInfo(gamma1);
       if (gamma1->getEnergy() > gamma2->getEnergy()) {
         gammaLowEnergy = gamma2;
         gammaHighEnergy = gamma1;

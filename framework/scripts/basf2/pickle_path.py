@@ -24,9 +24,13 @@ import os as _os
 import sys as _sys
 
 
+#: All log levels for which a log info can be configured
+_log_levels_with_info = [level for level in pybasf2.LogLevel.values.values() if level != pybasf2.LogLevel.default]
+
+
 def serialize_value(module, parameter):
     """Serialize a single basf2 module parameter"""
-    if parameter.name == 'path' and module.type() == 'SubEvent':
+    if parameter.type == 'Path':
         return serialize_path(parameter.values)
     else:
         return parameter.values
@@ -34,7 +38,8 @@ def serialize_value(module, parameter):
 
 def deserialize_value(module, parameter_state):
     """Deserialize a single basf2 module parameter"""
-    if parameter_state['name'] == 'path' and module.type() == 'SubEvent':
+    parameter_type = next(p.type for p in module.available_params() if p.name == parameter_state['name'])
+    if parameter_type == 'Path':
         return deserialize_path(parameter_state['values'])
     else:
         return parameter_state['values']
@@ -61,6 +66,24 @@ def deserialize_conditions(module, module_state):
                         deserialize_path(cond['path']), pybasf2.AfterConditionPath.values[cond['option']])
 
 
+def serialize_logging(module):
+    """Serialize the logging configuration of a basf2 module"""
+    log_config = module.logging
+    return {'log_level': int(log_config.log_level),
+            'debug_level': log_config.debug_level,
+            'abort_level': int(log_config.abort_level),
+            'log_info': {int(level): log_config.get_info(level) for level in _log_levels_with_info}}
+
+
+def deserialize_logging(module, logging_state):
+    """Deserialize the logging configuration of a basf2 module"""
+    module.set_log_level(pybasf2.LogLevel.values[logging_state['log_level']])
+    module.set_debug_level(logging_state['debug_level'])
+    module.set_abort_level(pybasf2.LogLevel.values[logging_state['abort_level']])
+    for level, info in logging_state['log_info'].items():
+        module.set_log_info(pybasf2.LogLevel.values[level], info)
+
+
 def serialize_module(module):
     """Serialize a basf2 module into a python dictionary. Doesn't work for python modules"""
     if module.type() == '' or module.type() == 'PyModule':
@@ -70,7 +93,8 @@ def serialize_module(module):
     return {
         'name': module.name(),
         'type': module.type(),
-        'flag': module.has_properties(pybasf2.ModulePropFlags.PARALLELPROCESSINGCERTIFIED),
+        'property_flags': module.get_property_flags(),
+        'logging': serialize_logging(module),
         'parameters': [{'name': parameter.name, 'values': serialize_value(module, parameter)}
                        for parameter in module.available_params()
                        if parameter.setInSteering or module.type() == 'SubEvent'],
@@ -83,9 +107,15 @@ def deserialize_module(module_state):
     module.set_name(module_state['name'])
     if 'condition' in module_state and module_state['condition'] is not None:
         deserialize_conditions(module, module_state)
-    if 'flag' in module_state and module_state['flag']:
-        # for some modules, this flag might be changed from the default
-        module.set_property_flags(pybasf2.ModulePropFlags.PARALLELPROCESSINGCERTIFIED)
+    if 'property_flags' in module_state:
+        # restore the full set of flags, as they might be changed from the default
+        module.set_property_flags(module_state['property_flags'])
+    elif module_state.get('flag'):
+        # backward compatibility with files written by older releases, which
+        # only stored the PARALLELPROCESSINGCERTIFIED flag
+        module.set_property_flags(module.get_property_flags() | int(pybasf2.ModulePropFlags.PARALLELPROCESSINGCERTIFIED))
+    if 'logging' in module_state:
+        deserialize_logging(module, module_state['logging'])
     for parameter_state in module_state['parameters']:
         module.param(parameter_state['name'],
                      deserialize_value(module, parameter_state))

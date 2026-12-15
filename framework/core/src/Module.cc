@@ -432,7 +432,9 @@ Parameters:
   properties (int): bitmask of `ModulePropFlags` to check for.
 )DOCSTRING")
   .def("set_property_flags", &Module::setPropertyFlags, args("property_mask"),
-       "Set module properties in the form of an OR combination of `ModulePropFlags`.");
+       "Set module properties in the form of an OR combination of `ModulePropFlags`.")
+  .def("get_property_flags", &Module::getPropertyFlags,
+       "Return the module properties in the form of an OR combination of `ModulePropFlags`.");
   {
     // python signature is too crowded, make ourselves
     docstring_options subOptions(true, false, false); //userdef, py sigs, c++ sigs

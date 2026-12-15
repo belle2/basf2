@@ -74,6 +74,13 @@ namespace Belle2 {
     void init_mva(MVA::Weightfile& weightfile);
 
     /**
+     * Check whether the necessary extra info is available.
+     *
+     * @param[in] gamma Gamma.
+     */
+    static void checkExtraInfo(const Particle* gamma);
+
+    /**
      * Get maximum veto value over all gamma pairs including the photon gamma1.
      * If pi0Gamma is not nullptr, then it is excluded from the search.
      * @param[in] gamma1   This photon.
@@ -94,9 +101,6 @@ namespace Belle2 {
     /** Pi0 particle list name. */
     std::string m_Pi0ListName;
 
-    /** Belle 1 data analysis. */
-    bool m_Belle1;
-
     /** Gamma candidates. */
     StoreObjPtr<ParticleList> m_ListGamma;
 
@@ -105,6 +109,12 @@ namespace Belle2 {
 
     /** Database identifier or file used to load the weights. */
     std::string m_identifier = "LowEnergyPi0Veto";
+
+    /** Whether neural network has Zernike MVA. */
+    bool m_hasZernikeMVA = false;
+
+    /** Whether neural network has beam-background suppression. */
+    bool m_hasBeamBackgroundSuppression = false;
 
     /** Database pointer to the database representation of the weightfile. */
     std::unique_ptr<DBObjPtr<DatabaseRepresentationOfWeightfile>> m_weightfile_representation;

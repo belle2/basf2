@@ -72,17 +72,28 @@ namespace Belle2 {
      */
     void init_mva(MVA::Weightfile& weightfile);
 
+    /**
+     * Check whether the necessary extra info is available.
+     *
+     * @param[in] pi0   Pi0.
+     * @param[in] gamma Gamma.
+     */
+    static void checkExtraInfo(const Particle* pi0, const Particle* gamma);
+
     /** Pi0 particle list name. */
     std::string m_Pi0ListName;
-
-    /** Belle 1 data analysis. */
-    bool m_Belle1;
 
     /** pi0 candidates. */
     StoreObjPtr<ParticleList> m_ListPi0;
 
     /** Database identifier or file used to load the weights. */
     std::string m_identifier = "LowEnergyPi0Identification";
+
+    /** Whether neural network has Zernike MVA. */
+    bool m_hasZernikeMVA = false;
+
+    /** Whether neural network has beam-background suppression. */
+    bool m_hasBeamBackgroundSuppression = false;
 
     /** Database pointer to the database representation of the weightfile. */
     std::unique_ptr<DBObjPtr<DatabaseRepresentationOfWeightfile>> m_weightfile_representation;

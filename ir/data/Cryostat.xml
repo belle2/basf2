@@ -162,8 +162,8 @@
          <sec name="Z1" unit="mm">320.27</sec>
          <sec name="R0" unit="mm">10.7</sec>
          <sec name="R1" unit="mm">10.7</sec>
-         <sec name="r0" unit="mm">8.0</sec>
-         <sec name="r1" unit="mm">8.0</sec>
+         <sec name="r0" unit="mm">8.5</sec>
+         <sec name="r1" unit="mm">8.5</sec>
          <MotherVolume>A1spc1</MotherVolume>
          <sec name="ClipMother" unit="cm">0</sec>
          <Material>SUS316L</Material>
@@ -221,15 +221,49 @@
          <Desc>Vacuum vessel</Desc>
       </Straight>
       <Straight name="A2Ta">
-         <!-- Constant-thickness tube (16mm ID / 22mm OD), no taper: starts
-              at Z=32.027cm to Z=227.29cm. -->
-         <N desc="Number of planes">2</N>
-         <sec name="Z0" unit="cm">32.027</sec>
-         <sec name="Z1" unit="cm">227.29</sec>
-         <sec name="R0" unit="mm">11.0</sec>
-         <sec name="R1" unit="mm">11.0</sec>
-         <sec name="r0" unit="mm">8.0</sec>
-         <sec name="r1" unit="mm">8.0</sec>
+         <N desc="Number of planes">14</N>
+         <sec name="Z0" unit="mm">320.27</sec>
+         <sec name="Z1" unit="mm">380</sec>
+         <sec name="Z2" unit="mm">380</sec>
+         <sec name="Z3" unit="mm">642</sec>
+         <sec name="Z4" unit="mm">1082</sec>
+         <sec name="Z5" unit="mm">1172</sec>
+         <sec name="Z6" unit="mm">1172</sec>
+         <sec name="Z7" unit="mm">1192</sec>
+         <sec name="Z8" unit="mm">1262</sec>
+         <sec name="Z9" unit="mm">1590</sec>
+         <sec name="Z10" unit="mm">1590</sec>
+         <sec name="Z11" unit="mm">1630</sec>
+         <sec name="Z12" unit="mm">1750</sec>
+         <sec name="Z13" unit="mm">2272.9</sec>
+         <sec name="R0" unit="mm">11.5</sec>
+         <sec name="R1" unit="mm">11.5</sec>
+         <sec name="R2" unit="mm">11.5</sec>
+         <sec name="R3" unit="mm">18.5</sec>
+         <sec name="R4" unit="mm">18.5</sec>
+         <sec name="R5" unit="mm">18</sec>
+         <sec name="R6" unit="mm">18</sec>
+         <sec name="R7" unit="mm">18</sec>
+         <sec name="R8" unit="mm">24.9</sec>
+         <sec name="R9" unit="mm">24.9</sec>
+         <sec name="R10" unit="mm">24.9</sec>
+         <sec name="R11" unit="mm">24.9</sec>
+         <sec name="R12" unit="mm">38.15</sec>
+         <sec name="R13" unit="mm">38.15</sec>
+         <sec name="r0" unit="mm">8.5</sec>
+         <sec name="r1" unit="mm">8.5</sec>
+         <sec name="r2" unit="mm">0</sec>
+         <sec name="r3" unit="mm">0</sec>
+         <sec name="r4" unit="mm">0</sec>
+         <sec name="r5" unit="mm">0</sec>
+         <sec name="r6" unit="mm">15</sec>
+         <sec name="r7" unit="mm">15</sec>
+         <sec name="r8" unit="mm">22</sec>
+         <sec name="r9" unit="mm">22</sec>
+         <sec name="r10" unit="mm">23</sec>
+         <sec name="r11" unit="mm">23</sec>
+         <sec name="r12" unit="mm">35.15</sec>
+         <sec name="r13" unit="mm">35.15</sec>
          <MotherVolume>A1spc1</MotherVolume>
          <Material>SUS316L</Material>
          <Desc>Right HER additional beam pipe sleeve (SUS316L)</Desc>
@@ -631,60 +665,70 @@
          <Desc>Vacuum vessel</Desc>
       </Straight>
       <Straight name="B2Ta">
-         <!-- (2026-08-06) Replaced the constant 8mm/11mm bore with a taper
-              matching SAD's own LER aperture model (SetIRApertLERPostLS2)" -->
-         <N desc="Number of planes">17</N>
+         <N desc="Number of planes">20</N>
+         <sec name="BoreHF" desc="LER QC1 bore horizontal half axis in the flat section" unit="mm">10.5</sec>
+         <sec name="BoreVF" desc="LER QC1 bore vertical half axis in the flat section" unit="mm">13.5</sec>
+         <sec name="BoreDST" desc="LER QC1 bore start of the horizontal taper, distance towards the IP from the end of the vertical flat" unit="mm">60.0</sec>
          <sec name="Z0" unit="cm">32.027</sec>
          <sec name="Z1" unit="cm">33.426</sec>
-         <sec name="Z2" unit="cm">39.58</sec>
-         <sec name="Z3" unit="cm">45.7</sec>
-         <sec name="Z4" unit="cm">51.8</sec>
-         <sec name="Z5" unit="cm">57.9</sec>
-         <sec name="Z6" unit="cm">64.2</sec>
-         <sec name="Z7" unit="cm">108.2</sec>
-         <sec name="Z8" unit="cm">111.5</sec>
-         <sec name="Z9" unit="cm">114.85</sec>
-         <sec name="Z10" unit="cm">117.2</sec>
-         <sec name="Z11" unit="cm">119.2</sec>
-         <sec name="Z12" unit="cm">126.2</sec>
-         <sec name="Z13" unit="cm">159.0</sec>
-         <sec name="Z14" unit="cm">163.0</sec>
-         <sec name="Z15" unit="cm">175.0</sec>
-         <sec name="Z16" unit="cm">227.3</sec>
+         <sec name="Z2" unit="cm">33.426</sec>
+         <sec name="Z3" unit="cm">39.58</sec>
+         <sec name="Z4" unit="cm">45.7</sec>
+         <sec name="Z5" unit="cm">51.8</sec>
+         <sec name="Z6" unit="cm">57.9</sec>
+         <sec name="Z7" unit="cm">64.2</sec>
+         <sec name="Z8" unit="cm">108.2</sec>
+         <sec name="Z9" unit="cm">111.5</sec>
+         <sec name="Z10" unit="cm">114.85</sec>
+         <sec name="Z11" unit="cm">117.2</sec>
+         <sec name="Z12" unit="cm">117.2</sec>
+         <sec name="Z13" unit="cm">119.2</sec>
+         <sec name="Z14" unit="cm">126.2</sec>
+         <sec name="Z15" unit="cm">159.0</sec>
+         <sec name="Z16" unit="cm">163.0</sec>
+         <sec name="Z17" unit="cm">168.9259</sec>
+         <sec name="Z18" unit="cm">175.0</sec>
+         <sec name="Z19" unit="cm">227.3</sec>
          <sec name="R0" unit="cm">1.1</sec>
          <sec name="R1" unit="cm">1.1</sec>
-         <sec name="R2" unit="cm">1.25</sec>
-         <sec name="R3" unit="cm">1.3991</sec>
-         <sec name="R4" unit="cm">1.5478</sec>
-         <sec name="R5" unit="cm">1.6965</sec>
-         <sec name="R6" unit="cm">1.85</sec>
+         <sec name="R2" unit="cm">1.1</sec>
+         <sec name="R3" unit="cm">1.25</sec>
+         <sec name="R4" unit="cm">1.3991</sec>
+         <sec name="R5" unit="cm">1.5478</sec>
+         <sec name="R6" unit="cm">1.6965</sec>
          <sec name="R7" unit="cm">1.85</sec>
-         <sec name="R8" unit="cm">1.8317</sec>
-         <sec name="R9" unit="cm">1.8131</sec>
-         <sec name="R10" unit="cm">1.8</sec>
+         <sec name="R8" unit="cm">1.85</sec>
+         <sec name="R9" unit="cm">1.8317</sec>
+         <sec name="R10" unit="cm">1.8131</sec>
          <sec name="R11" unit="cm">1.8</sec>
-         <sec name="R12" unit="cm">2.54</sec>
-         <sec name="R13" unit="cm">2.54</sec>
-         <sec name="R14" unit="cm">2.6</sec>
-         <sec name="R15" unit="cm">3.815</sec>
-         <sec name="R16" unit="cm">3.815</sec>
+         <sec name="R12" unit="cm">1.8</sec>
+         <sec name="R13" unit="cm">1.8</sec>
+         <sec name="R14" unit="cm">2.54</sec>
+         <sec name="R15" unit="cm">2.54</sec>
+         <sec name="R16" unit="cm">2.6</sec>
+         <sec name="R17" unit="cm">3.2</sec>
+         <sec name="R18" unit="cm">3.815</sec>
+         <sec name="R19" unit="cm">3.815</sec>
          <sec name="r0" unit="cm">0.8</sec>
          <sec name="r1" unit="cm">0.8</sec>
-         <sec name="r2" unit="cm">0.95</sec>
-         <sec name="r3" unit="cm">1.0991</sec>
-         <sec name="r4" unit="cm">1.2478</sec>
-         <sec name="r5" unit="cm">1.3965</sec>
-         <sec name="r6" unit="cm">1.55</sec>
-         <sec name="r7" unit="cm">1.55</sec>
-         <sec name="r8" unit="cm">1.5317</sec>
-         <sec name="r9" unit="cm">1.5131</sec>
-         <sec name="r10" unit="cm">1.5</sec>
-         <sec name="r11" unit="cm">1.5</sec>
-         <sec name="r12" unit="cm">2.24</sec>
-         <sec name="r13" unit="cm">2.24</sec>
-         <sec name="r14" unit="cm">2.3</sec>
-         <sec name="r15" unit="cm">3.515</sec>
-         <sec name="r16" unit="cm">3.515</sec>
+         <sec name="r2" unit="cm">0.0</sec>
+         <sec name="r3" unit="cm">0.0</sec>
+         <sec name="r4" unit="cm">0.0</sec>
+         <sec name="r5" unit="cm">0.0</sec>
+         <sec name="r6" unit="cm">0.0</sec>
+         <sec name="r7" unit="cm">0.0</sec>
+         <sec name="r8" unit="cm">0.0</sec>
+         <sec name="r9" unit="cm">0.0</sec>
+         <sec name="r10" unit="cm">0.0</sec>
+         <sec name="r11" unit="cm">0.0</sec>
+         <sec name="r12" unit="cm">1.5</sec>
+         <sec name="r13" unit="cm">1.5</sec>
+         <sec name="r14" unit="cm">2.24</sec>
+         <sec name="r15" unit="cm">2.24</sec>
+         <sec name="r16" unit="cm">2.3</sec>
+         <sec name="r17" unit="cm">2.9</sec>
+         <sec name="r18" unit="cm">2.9</sec>
+         <sec name="r19" unit="cm">2.9</sec>
          <MotherVolume>B1spc1</MotherVolume>
          <sec name="ClipMother" unit="cm">0</sec>
          <Material>SUS316L</Material>
@@ -704,8 +748,8 @@
          <sec name="R2" unit="cm">4.355</sec>
          <sec name="R3" unit="cm">4.3</sec>
          <sec name="R4" unit="cm">4.3</sec>
-         <sec name="r0" unit="cm">3.515</sec>
-         <sec name="r1" unit="cm">3.515</sec>
+         <sec name="r0" unit="cm">2.9</sec>
+         <sec name="r1" unit="cm">2.9</sec>
          <sec name="r2" unit="cm">4.055</sec>
          <sec name="r3" unit="cm">4.0</sec>
          <sec name="r4" unit="cm">4.0</sec>
@@ -1755,8 +1799,8 @@
          <sec name="Z1" unit="mm">-320.27</sec>
          <sec name="R0" unit="mm">10.7</sec>
          <sec name="R1" unit="mm">10.7</sec>
-         <sec name="r0" unit="mm">8.0</sec>
-         <sec name="r1" unit="mm">8.0</sec>
+         <sec name="r0" unit="mm">8.5</sec>
+         <sec name="r1" unit="mm">8.5</sec>
          <MotherVolume>D1spc1</MotherVolume>
          <sec name="ClipMother" unit="cm">0</sec>
          <Material>SUS316L</Material>
@@ -1815,15 +1859,49 @@
          <Desc>Vacuum vessel</Desc>
       </Straight>
       <Straight name="D2Ta">
-         <!-- Constant-thickness tube (16mm ID / 22mm OD), no taper: starts
-              at Z=-32.027cm to Z=-227.29cm -->
-         <N desc="Number of planes">2</N>
-         <sec name="Z0" unit="cm">-32.027</sec>
-         <sec name="Z1" unit="cm">-227.29</sec>
-         <sec name="R0" unit="mm">11.0</sec>
-         <sec name="R1" unit="mm">11.0</sec>
-         <sec name="r0" unit="mm">8.0</sec>
-         <sec name="r1" unit="mm">8.0</sec>
+         <N desc="Number of planes">14</N>
+         <sec name="Z0" unit="mm">-320.27</sec>
+         <sec name="Z1" unit="mm">-380</sec>
+         <sec name="Z2" unit="mm">-380</sec>
+         <sec name="Z3" unit="mm">-642</sec>
+         <sec name="Z4" unit="mm">-1082</sec>
+         <sec name="Z5" unit="mm">-1172</sec>
+         <sec name="Z6" unit="mm">-1172</sec>
+         <sec name="Z7" unit="mm">-1192</sec>
+         <sec name="Z8" unit="mm">-1262</sec>
+         <sec name="Z9" unit="mm">-1590</sec>
+         <sec name="Z10" unit="mm">-1590</sec>
+         <sec name="Z11" unit="mm">-1630</sec>
+         <sec name="Z12" unit="mm">-1750</sec>
+         <sec name="Z13" unit="mm">-2272.9</sec>
+         <sec name="R0" unit="mm">11.5</sec>
+         <sec name="R1" unit="mm">11.5</sec>
+         <sec name="R2" unit="mm">11.5</sec>
+         <sec name="R3" unit="mm">18.5</sec>
+         <sec name="R4" unit="mm">18.5</sec>
+         <sec name="R5" unit="mm">18</sec>
+         <sec name="R6" unit="mm">18</sec>
+         <sec name="R7" unit="mm">18</sec>
+         <sec name="R8" unit="mm">24.9</sec>
+         <sec name="R9" unit="mm">24.9</sec>
+         <sec name="R10" unit="mm">24.9</sec>
+         <sec name="R11" unit="mm">24.9</sec>
+         <sec name="R12" unit="mm">38.15</sec>
+         <sec name="R13" unit="mm">38.15</sec>
+         <sec name="r0" unit="mm">8.5</sec>
+         <sec name="r1" unit="mm">8.5</sec>
+         <sec name="r2" unit="mm">0</sec>
+         <sec name="r3" unit="mm">0</sec>
+         <sec name="r4" unit="mm">0</sec>
+         <sec name="r5" unit="mm">0</sec>
+         <sec name="r6" unit="mm">15</sec>
+         <sec name="r7" unit="mm">15</sec>
+         <sec name="r8" unit="mm">22</sec>
+         <sec name="r9" unit="mm">22</sec>
+         <sec name="r10" unit="mm">23</sec>
+         <sec name="r11" unit="mm">23</sec>
+         <sec name="r12" unit="mm">35.15</sec>
+         <sec name="r13" unit="mm">35.15</sec>
          <MotherVolume>D1spc1</MotherVolume>
          <Material>SUS316L</Material>
          <Desc>Left HER additional beam pipe sleeve (SUS316L)</Desc>
@@ -2237,60 +2315,67 @@
          <Desc>Vacuum vessel</Desc>
       </Straight>
       <Straight name="E2Ta">
-         <!-- (2026-08-06) Replaced the constant 8mm/11mm bore with a taper
-              matching SAD's own LER aperture model SetIRApertLERPostLS2." -->
-         <N desc="Number of planes">17</N>
+         <N desc="Number of planes">19</N>
+         <sec name="BoreHF" desc="LER QC1 bore horizontal half axis in the flat section" unit="mm">10.5</sec>
+         <sec name="BoreVF" desc="LER QC1 bore vertical half axis in the flat section" unit="mm">13.5</sec>
+         <sec name="BoreDST" desc="LER QC1 bore start of the horizontal taper, distance towards the IP from the end of the vertical flat" unit="mm">60.0</sec>
          <sec name="Z0" unit="cm">-32.027</sec>
          <sec name="Z1" unit="cm">-33.426</sec>
-         <sec name="Z2" unit="cm">-39.58</sec>
-         <sec name="Z3" unit="cm">-45.7</sec>
-         <sec name="Z4" unit="cm">-51.8</sec>
-         <sec name="Z5" unit="cm">-57.9</sec>
-         <sec name="Z6" unit="cm">-64.2</sec>
-         <sec name="Z7" unit="cm">-108.185</sec>
-         <sec name="Z8" unit="cm">-111.5</sec>
-         <sec name="Z9" unit="cm">-114.85</sec>
-         <sec name="Z10" unit="cm">-117.185</sec>
-         <sec name="Z11" unit="cm">-119.185</sec>
-         <sec name="Z12" unit="cm">-126.185</sec>
-         <sec name="Z13" unit="cm">-158.985</sec>
-         <sec name="Z14" unit="cm">-162.985</sec>
-         <sec name="Z15" unit="cm">-174.985</sec>
-         <sec name="Z16" unit="cm">-227.3</sec>
+         <sec name="Z2" unit="cm">-33.426</sec>
+         <sec name="Z3" unit="cm">-39.58</sec>
+         <sec name="Z4" unit="cm">-45.7</sec>
+         <sec name="Z5" unit="cm">-51.8</sec>
+         <sec name="Z6" unit="cm">-57.9</sec>
+         <sec name="Z7" unit="cm">-64.2</sec>
+         <sec name="Z8" unit="cm">-108.185</sec>
+         <sec name="Z9" unit="cm">-111.5</sec>
+         <sec name="Z10" unit="cm">-114.85</sec>
+         <sec name="Z11" unit="cm">-117.185</sec>
+         <sec name="Z12" unit="cm">-117.185</sec>
+         <sec name="Z13" unit="cm">-119.185</sec>
+         <sec name="Z14" unit="cm">-126.185</sec>
+         <sec name="Z15" unit="cm">-158.985</sec>
+         <sec name="Z16" unit="cm">-162.985</sec>
+         <sec name="Z17" unit="cm">-174.985</sec>
+         <sec name="Z18" unit="cm">-227.3</sec>
          <sec name="R0" unit="cm">1.1</sec>
          <sec name="R1" unit="cm">1.1</sec>
-         <sec name="R2" unit="cm">1.25</sec>
-         <sec name="R3" unit="cm">1.3991</sec>
-         <sec name="R4" unit="cm">1.5478</sec>
-         <sec name="R5" unit="cm">1.6965</sec>
-         <sec name="R6" unit="cm">1.85</sec>
+         <sec name="R2" unit="cm">1.1</sec>
+         <sec name="R3" unit="cm">1.25</sec>
+         <sec name="R4" unit="cm">1.3991</sec>
+         <sec name="R5" unit="cm">1.5478</sec>
+         <sec name="R6" unit="cm">1.6965</sec>
          <sec name="R7" unit="cm">1.85</sec>
-         <sec name="R8" unit="cm">1.8316</sec>
-         <sec name="R9" unit="cm">1.813</sec>
-         <sec name="R10" unit="cm">1.8</sec>
+         <sec name="R8" unit="cm">1.85</sec>
+         <sec name="R9" unit="cm">1.8316</sec>
+         <sec name="R10" unit="cm">1.813</sec>
          <sec name="R11" unit="cm">1.8</sec>
-         <sec name="R12" unit="cm">2.5</sec>
-         <sec name="R13" unit="cm">2.5</sec>
-         <sec name="R14" unit="cm">2.6</sec>
-         <sec name="R15" unit="cm">3.815</sec>
-         <sec name="R16" unit="cm">3.815</sec>
+         <sec name="R12" unit="cm">1.8</sec>
+         <sec name="R13" unit="cm">1.8</sec>
+         <sec name="R14" unit="cm">2.5</sec>
+         <sec name="R15" unit="cm">2.5</sec>
+         <sec name="R16" unit="cm">2.6</sec>
+         <sec name="R17" unit="cm">3.815</sec>
+         <sec name="R18" unit="cm">3.815</sec>
          <sec name="r0" unit="cm">0.8</sec>
          <sec name="r1" unit="cm">0.8</sec>
-         <sec name="r2" unit="cm">0.95</sec>
-         <sec name="r3" unit="cm">1.0991</sec>
-         <sec name="r4" unit="cm">1.2478</sec>
-         <sec name="r5" unit="cm">1.3965</sec>
-         <sec name="r6" unit="cm">1.55</sec>
-         <sec name="r7" unit="cm">1.55</sec>
-         <sec name="r8" unit="cm">1.5316</sec>
-         <sec name="r9" unit="cm">1.513</sec>
-         <sec name="r10" unit="cm">1.5</sec>
-         <sec name="r11" unit="cm">1.5</sec>
-         <sec name="r12" unit="cm">2.2</sec>
-         <sec name="r13" unit="cm">2.2</sec>
-         <sec name="r14" unit="cm">2.3</sec>
-         <sec name="r15" unit="cm">3.515</sec>
-         <sec name="r16" unit="cm">3.515</sec>
+         <sec name="r2" unit="cm">0.0</sec>
+         <sec name="r3" unit="cm">0.0</sec>
+         <sec name="r4" unit="cm">0.0</sec>
+         <sec name="r5" unit="cm">0.0</sec>
+         <sec name="r6" unit="cm">0.0</sec>
+         <sec name="r7" unit="cm">0.0</sec>
+         <sec name="r8" unit="cm">0.0</sec>
+         <sec name="r9" unit="cm">0.0</sec>
+         <sec name="r10" unit="cm">0.0</sec>
+         <sec name="r11" unit="cm">0.0</sec>
+         <sec name="r12" unit="cm">1.5</sec>
+         <sec name="r13" unit="cm">1.5</sec>
+         <sec name="r14" unit="cm">2.2</sec>
+         <sec name="r15" unit="cm">2.2</sec>
+         <sec name="r16" unit="cm">2.3</sec>
+         <sec name="r17" unit="cm">3.515</sec>
+         <sec name="r18" unit="cm">3.515</sec>
          <MotherVolume>E1spc1</MotherVolume>
          <sec name="ClipMother" unit="cm">0</sec>
          <Material>SUS316L</Material>

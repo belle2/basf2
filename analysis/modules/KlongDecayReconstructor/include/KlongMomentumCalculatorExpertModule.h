@@ -59,6 +59,8 @@ namespace Belle2 {
 
     int m_maximumNumberOfCandidates; /**< drop all candidates if more candidates than this parameter are produced */
 
+    double m_acollinearityCut; /**< Maximum transverse LAB acollinearity in radians; pi disables the cut. */
+
   };
 
 } // Belle2 namespace

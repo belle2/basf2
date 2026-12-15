@@ -16,6 +16,7 @@
 
 // ROOT
 #include <Math/Vector4D.h>
+#include <TMath.h>
 
 #include <cmath>
 #include <vector>
@@ -33,13 +34,15 @@ namespace Belle2 {
      * @param daughters Original daughters of the B-meson
      * @param m_b PDG-mass of the B-meson
      * @param idx Array index of the other daughter. This will be assigned to the extraInfo, permID, of Klong.
-     * @return true if the kinematics is physical
+     * @param acollinearity_cut Maximum transverse LAB acollinearity in radians; pi disables the cut.
+     * @return true if the angular selection is passed and the kinematics is physical
      */
     static bool calculateBtoKlongX(ROOT::Math::PxPyPzEVector& BMomentum,
                                    ROOT::Math::PxPyPzEVector& KMomentum,
                                    const std::vector<Particle*>& daughters,
                                    const double m_b,
-                                   int& idx)
+                                   int& idx,
+                                   double acollinearity_cut = TMath::Pi())
     {
 
       bool k_check = false;
@@ -75,6 +78,21 @@ namespace Belle2 {
 
       if (!k_check)
         B2FATAL("This tool is meant to reconstruct decays with a K_L0 in the final state. There is no K_L0 in this decay!");
+
+      // Preselect the transverse LAB geometry before solving for the K_L momentum.
+      if (acollinearity_cut < TMath::Pi()) {
+        const double klPt = klDaughters.Pt();
+        const double xPt = pDaughters.Pt();
+        if (!std::isfinite(klPt) || !std::isfinite(xPt) || klPt <= 0.0 || xPt <= 0.0)
+          return false;
+
+        // Phi is in [-pi, pi]; both absolute values are needed across its branch cut.
+        const double deltaPhi = std::abs(klDaughters.Phi() - pDaughters.Phi());
+        if (!std::isfinite(deltaPhi))
+          return false;
+        if (std::abs(deltaPhi - TMath::Pi()) > acollinearity_cut)
+          return false;
+      }
 
       // if there are more than two daughters, use the invariant mass of sum of the other daughters.
       if (daughters.size() == 3) {

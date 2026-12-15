@@ -19,6 +19,8 @@
 #include <analysis/utility/ParticleCopy.h>
 #include <analysis/utility/KlongCalculatorUtils.h>
 
+#include <TMath.h>
+
 using namespace Belle2;
 
 //-----------------------------------------------------------------
@@ -68,7 +70,8 @@ void KlongMomentumUpdaterExpertModule::event()
     ROOT::Math::PxPyPzEVector BMomentum;
     ROOT::Math::PxPyPzEVector KMomentum;
     int idx = 0;
-    bool is_physical = KlongCalculatorUtils::calculateBtoKlongX(BMomentum, KMomentum, daughters, m_b, idx);
+    // Updating an existing candidate after a fit must not introduce a new preselection.
+    bool is_physical = KlongCalculatorUtils::calculateBtoKlongX(BMomentum, KMomentum, daughters, m_b, idx, TMath::Pi());
 
     if (!is_physical) {
       B2ERROR("Recalculation of two body B-decay with Klong gives unphysical results. "

@@ -28,7 +28,9 @@
 #include <analysis/utility/KlongCalculatorUtils.h>
 
 #include <Math/Vector4D.h>
+#include <TMath.h>
 
+#include <cmath>
 #include <memory>
 
 using namespace std;
@@ -64,6 +66,8 @@ kinematic constraints of the initial state.
            "Don't reconstruct channel if more candidates than given are produced.", 10000);
   addParam("writeOut", m_writeOut,
            "If true, the output ParticleList will be saved by RootOutput. If false, it will be ignored when writing the file.", false);
+  addParam("acollinearityCut", m_acollinearityCut,
+           "Maximum transverse LAB acollinearity in radians. Pi disables this preselection.", TMath::Pi());
   addParam("recoList", m_recoList,
            "Suffix attached to the output K_L list, if not defined it is set to '_reco' \n", std::string("_reco"));
 }
@@ -71,6 +75,9 @@ kinematic constraints of the initial state.
 void KlongMomentumCalculatorExpertModule::initialize()
 {
   StoreArray<Particle>().isRequired();
+
+  if (!std::isfinite(m_acollinearityCut) || m_acollinearityCut < 0.0 || m_acollinearityCut > TMath::Pi())
+    B2FATAL("acollinearityCut must be finite and between zero and pi radians.");
 
   // obtain the input and output particle lists from the decay string
   bool valid = m_decaydescriptor.init(m_decayString);
@@ -124,7 +131,8 @@ void KlongMomentumCalculatorExpertModule::event()
     ROOT::Math::PxPyPzEVector MotherMomentum;
     ROOT::Math::PxPyPzEVector KMomentum;
     int idx = 0;
-    bool is_physical = KlongCalculatorUtils::calculateBtoKlongX(MotherMomentum, KMomentum, daughters, motherMass, idx);
+    bool is_physical = KlongCalculatorUtils::calculateBtoKlongX(MotherMomentum, KMomentum, daughters, motherMass, idx,
+                                                              m_acollinearityCut);
 
     if (!is_physical)
       continue;

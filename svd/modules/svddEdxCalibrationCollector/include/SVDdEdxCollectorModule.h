@@ -39,7 +39,7 @@ namespace Belle2 {
 
   private:
 
-    int m_evt = 0; /**<  event number */
+    unsigned int m_evt = 0; /**<  event number */
     int m_exp = 0; /**<  experiment number */
     int m_run = 0; /**<  run number */
 

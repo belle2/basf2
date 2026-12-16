@@ -57,17 +57,17 @@ void SVDdEdxCollectorModule::prepare()
   TTree* GenericTree = new TTree(objectNameGeneric.c_str(), "");
 
   // Event info for all trees
-  LambdaTree->Branch<int>("event", &m_evt);
+  LambdaTree->Branch<unsigned int>("event", &m_evt);
   LambdaTree->Branch<int>("exp", &m_exp);
   LambdaTree->Branch<int>("run", &m_run);
   LambdaTree->Branch<double>("time", &m_time);
 
-  DstarTree->Branch<int>("event", &m_evt);
+  DstarTree->Branch<unsigned int>("event", &m_evt);
   DstarTree->Branch<int>("exp", &m_exp);
   DstarTree->Branch<int>("run", &m_run);
   DstarTree->Branch<double>("time", &m_time);
 
-  GammaTree->Branch<int>("event", &m_evt);
+  GammaTree->Branch<unsigned int>("event", &m_evt);
   GammaTree->Branch<int>("exp", &m_exp);
   GammaTree->Branch<int>("run", &m_run);
   GammaTree->Branch<double>("time", &m_time);
@@ -189,7 +189,7 @@ void SVDdEdxCollectorModule::collect()
 
       std::vector<int> indicesLambda = LambdaParticles->getParticle(iParticle)->getDaughterIndices();
       if (indicesLambda.size() != 2)
-        return;
+        continue;
       const Particle* partLambda = LambdaParticles->getParticle(iParticle);
       const Particle* partPFromLambda = LambdaParticles->getParticle(iParticle)->getDaughter(0);
       const Particle* partPiFromLambda = LambdaParticles->getParticle(iParticle)->getDaughter(1);
@@ -246,7 +246,7 @@ void SVDdEdxCollectorModule::collect()
 
       std::vector<int> indicesDstar = DstarParticles->getParticle(iParticle)->getDaughterIndices();
       if (indicesDstar.size() != 2)
-        return;
+        continue;
 
       const Particle* partDstar = DstarParticles->getParticle(iParticle);
       const Particle* partD0 = DstarParticles->getParticle(iParticle)->getDaughter(0);
@@ -327,10 +327,10 @@ void SVDdEdxCollectorModule::collect()
   }
 
   if (GammaParticles->getListSize() > 0) {
-    for (unsigned int iParticle = 0; iParticle < GammaParticles->getListSize(); ++iParticle) {
+    for (unsigned int iParticle = 0; iParticle < GammaParticles->getListSize() && iParticle < 5; ++iParticle) {
       std::vector<int> indicesGamma = GammaParticles->getParticle(iParticle)->getDaughterIndices();
       if (indicesGamma.size() != 2)
-        return;
+        continue;
 
       const Particle* partGamma = GammaParticles->getParticle(iParticle);
       const Particle* partE1FromGamma = GammaParticles->getParticle(iParticle)->getDaughter(0);
@@ -388,7 +388,7 @@ void SVDdEdxCollectorModule::collect()
   }
 
   if (GenericParticles->getListSize() > 0) {
-    for (unsigned int iParticle = 0; iParticle < GenericParticles->getListSize(); ++iParticle) {
+    for (unsigned int iParticle = 0; iParticle < GenericParticles->getListSize() && iParticle < 5; ++iParticle) {
 
       const Particle* partGeneric = GenericParticles->getParticle(iParticle);
 

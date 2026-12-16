@@ -327,16 +327,14 @@ std::unique_ptr<TList> SVDdEdxCalibrationAlgorithm::LambdaHistogramming(TTree* i
 
   TKDTreeBinning* kdBinsP = new TKDTreeBinning(((inputTree->GetEntries()) / m_numBGBins)*m_numBGBins, 1, ProtonMomentumDataset,
                                                m_numBGBins);
-  const double* binsMinEdgesP_pointer = kdBinsP->SortOneDimBinEdges();
-  double* binsMinEdgesP =  const_cast<double*>(binsMinEdgesP_pointer);
-
-
-  binsMinEdgesP[0] = 0.1;
-  binsMinEdgesP[m_numBGBins + 1] = 50.;
+  const double* sourceEdgesP = kdBinsP->SortOneDimBinEdges();
+  std::vector<double> binsMinEdgesP(sourceEdgesP, sourceEdgesP + m_numBGBins + 1);
+  binsMinEdgesP.front() = 0.1;
+  binsMinEdgesP.back() = 50.;
 
 
   TH2F* hLambdaPBetaGamma = new TH2F("hist_d1_2212_truncBetaGamma", "hist_d1_2212_truncBetaGamma;#beta*#gamma;dEdx [arb. units]",
-                                     m_numBGBins, binsMinEdgesP, m_numDEdxBins,
+                                     m_numBGBins, binsMinEdgesP.data(), m_numDEdxBins,
                                      0,
                                      m_dedxMaxPossible);
 
@@ -556,10 +554,10 @@ std::unique_ptr<TList> SVDdEdxCalibrationAlgorithm::DstarHistogramming(TTree* in
   double* KaonMomentumDataset = inputTree->GetV1();
   TKDTreeBinning* kdBinsK = new TKDTreeBinning(((inputTree->GetEntries()) / m_numBGBins)*m_numBGBins, 1, KaonMomentumDataset,
                                                m_numBGBins);
-  const double* binsMinEdgesKOriginal = kdBinsK->SortOneDimBinEdges();
-  double* binsMinEdgesK =  const_cast<double*>(binsMinEdgesKOriginal);
-  binsMinEdgesK[0] = 0.1;
-  binsMinEdgesK[m_numBGBins + 1] = 50.;
+  const double* sourceEdgesK = kdBinsK->SortOneDimBinEdges();
+  std::vector<double> binsMinEdgesK(sourceEdgesK, sourceEdgesK + m_numBGBins + 1);
+  binsMinEdgesK.front() = 0.1;
+  binsMinEdgesK.back() = 50.;
 
 // get a distribution that contains both pions to get a typical kinematics for the binning scheme
   inputTree->Draw(Form("SlowPionSVDdEdxTrackMomentum/%f * (event %% 2 == 0) + PionDSVDdEdxTrackMomentum/%f * (event %% 2 ==1)",
@@ -569,19 +567,19 @@ std::unique_ptr<TList> SVDdEdxCalibrationAlgorithm::DstarHistogramming(TTree* in
 
   TKDTreeBinning* kdBinsPi = new TKDTreeBinning(((inputTree->GetEntries()) / m_numBGBins)*m_numBGBins, 1, PionMomentumDataset,
                                                 m_numBGBins);
-  const double* binsMinEdgesPiOriginal = kdBinsPi->SortOneDimBinEdges();
-  double* binsMinEdgesPi =  const_cast<double*>(binsMinEdgesPiOriginal);
-  binsMinEdgesPi[0] = 0.1;
-  binsMinEdgesPi[m_numBGBins + 1] = 50.;
+  const double* sourceEdgesPi = kdBinsPi->SortOneDimBinEdges();
+  std::vector<double> binsMinEdgesPi(sourceEdgesPi, sourceEdgesPi + m_numBGBins + 1);
+  binsMinEdgesPi.front() = 0.1;
+  binsMinEdgesPi.back() = 50.;
 
   TH2F* hDstarKBetaGamma = new TH2F("hist_d1_321_truncBetaGamma", "hist_d1_321_truncBetaGamma;#beta*#gamma;dEdx [arb. units]",
                                     m_numBGBins,
-                                    binsMinEdgesK,
+                                    binsMinEdgesK.data(),
                                     m_numDEdxBins, 0, m_dedxMaxPossible);
   // the pion payload
   TH2F* hDstarPiBetaGamma = new TH2F("hist_d1_211_truncBetaGamma", "hist_d1_211_truncBetaGamma;#beta*#gamma;dEdx [arb. units]",
                                      m_numBGBins,
-                                     binsMinEdgesPi,
+                                     binsMinEdgesPi.data(),
                                      m_numDEdxBins, 0, m_dedxMaxPossible);
 
   inputTree->Draw(Form("KaonSVDdEdx:KaonSVDdEdxTrackMomentum/%f>>hist_d1_321_truncBetaGamma", m_KaonPDGMass),
@@ -703,15 +701,14 @@ std::unique_ptr<TList> SVDdEdxCalibrationAlgorithm::GammaHistogramming(std::shar
 
   TKDTreeBinning* kdBinsE = new TKDTreeBinning(((preselTree->GetEntries()) / m_numBGBins)*m_numBGBins, 1, ElectronMomentumDataset,
                                                m_numBGBins);
-  const double* binsMinEdgesEOriginal = kdBinsE->SortOneDimBinEdges();
-  double* binsMinEdgesE =  const_cast<double*>(binsMinEdgesEOriginal);
-  binsMinEdgesE[0] = 0.;
-  binsMinEdgesE[m_numBGBins + 1] = 10000.;
-
+  const double* sourceEdgesE = kdBinsE->SortOneDimBinEdges();
+  std::vector<double> binsMinEdgesE(sourceEdgesE, sourceEdgesE + m_numBGBins + 1);
+  binsMinEdgesE.front() = 0.1;
+  binsMinEdgesE.back() = 10000.;
 
   TH2F* hGammaEBetaGamma = new TH2F("hist_d1_11_truncBetaGamma", "hist_d1_11_truncBetaGamma;#beta*#gamma;dEdx [arb. units]",
                                     m_numBGBins,
-                                    binsMinEdgesE,
+                                    binsMinEdgesE.data(),
                                     m_numDEdxBins, 0, m_dedxMaxPossible);
   TH2F* hGammaEPart1BetaGamma = static_cast<TH2F*>(hGammaEBetaGamma->Clone("hist_d1_11_truncPart1BetaGamma"));
   TH2F* hGammaEPart2BetaGamma = static_cast<TH2F*>(hGammaEBetaGamma->Clone("hist_d1_11_truncPart2BetaGamma"));
@@ -821,7 +818,7 @@ std::unique_ptr<TList> SVDdEdxCalibrationAlgorithm::GenerateNewHistograms(std::s
   auto PionEdges = PionProfileBetaGamma->GetXaxis()->GetXbins()->GetArray();
   auto ProtonEdges = ProtonProfileBetaGamma->GetXaxis()->GetXbins()->GetArray();
 
-  std::vector<float> CombinedEdgesVector;
+  std::vector<double> CombinedEdgesVector;
 
   double borderline = 3.;
 
@@ -862,7 +859,7 @@ std::unique_ptr<TList> SVDdEdxCalibrationAlgorithm::GenerateNewHistograms(std::s
 
   BetaGammaFunctionPion->SetParLimits(0, 3.e5, 7.e5);
   BetaGammaFunctionPion->SetParLimits(1, -3.e4, 1.e4);
-  BetaGammaFunctionPion->SetParLimits(3, 0.1, 0.2);
+  BetaGammaFunctionPion->SetParLimits(3, 0.05, 0.2);
   BetaGammaFunctionPion->SetParLimits(4, 0.9, 1.6);
   BetaGammaFunctionPion->SetParLimits(5, 3.e5, 7.e5);
   BetaGammaFunctionPion->SetParLimits(6, 0., 1.e6);

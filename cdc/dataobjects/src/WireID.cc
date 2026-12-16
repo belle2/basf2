@@ -31,6 +31,13 @@ unsigned short WireID::getICLayer() const
 unsigned short WireID::getIDenseWire() const
 {
   const unsigned short iSuperLayer = getISuperLayer();
+  if (iSuperLayer >= c_nSuperLayers
+      or getILayer() >= c_nLayersPerSuperLayer[iSuperLayer]
+      or getIWire() >= c_nWiresPerLayer[iSuperLayer]) {
+    B2ERROR("WireID::getIDenseWire() called for an invalid wire ID."
+            << LogVar("superlayer", iSuperLayer) << LogVar("layer", getILayer()) << LogVar("wire", getIWire()));
+    return c_nSenseWires;
+  }
   unsigned short iDenseWire = 0;
   for (unsigned short sl = 0; sl < iSuperLayer; ++sl) {
     iDenseWire += c_nLayersPerSuperLayer[sl] * c_nWiresPerLayer[sl];

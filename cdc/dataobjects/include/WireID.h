@@ -150,6 +150,8 @@ namespace Belle2 {
      *
      *  This is the index used by wire-based calibration payloads such as CDCDedxWireGain.
      *  It always refers to the full CDC, also when a reduced CDC geometry is simulated.
+     *  For an invalid wire ID (e.g. a default-constructed WireID) a B2ERROR is issued and
+     *  c_nSenseWires (14336, outside the valid range) is returned.
      */
     unsigned short getIDenseWire() const;
 

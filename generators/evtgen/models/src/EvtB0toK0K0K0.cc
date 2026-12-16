@@ -150,37 +150,36 @@ namespace Belle2 {
   std::complex<double> EvtB0toK0K0K0::Amplitude(double s13, double s23, const char* resonance)
   {
 
-    // this factors scale each resonance. Target FFs are written in the paper
-    double MagicNumber_f980 = std::sqrt(0.44 / 30.222805945);
-    double MagicNumber_f1710 = std::sqrt(0.07 / 136.555962030);
-    double MagicNumber_f2010 = std::sqrt(0.09 / 310762.546712675);
-    double MagicNumber_chic0 = std::sqrt(0.07 / 677.282967269);
-    double MagicNumber_NR = std::sqrt(2.16 / 51.262701105);
+    // MagicNumber_* factors scale each resonance. Target FFs are written in the paper
 
     double s12 = mB0 * mB0 + mKS0 * mKS0 + mKL0 * mKL0 + mKL0 * mKL0 - s13 - s23;
 
     if (strcmp(resonance, "f980") == 0) {
+      double MagicNumber_f980 = std::sqrt(0.44 / 30.222805945);
       std::complex<double> a;
       a = c_f980 * std::exp(1i * phi_f980);
       return MagicNumber_f980 * a * (DynamicalAmplitude(s13, s23, resonance) + DynamicalAmplitude(s12, s23,
                                      resonance) + DynamicalAmplitude(s12, s13, resonance));
     } else if (strcmp(resonance, "f1710") == 0) {
+      double MagicNumber_f1710 = std::sqrt(0.07 / 136.555962030);
       std::complex<double> a;
       a = c_f1710 * std::exp(1i * phi_f1710);
       return MagicNumber_f1710 * a * (DynamicalAmplitude(s13, s23, resonance) + DynamicalAmplitude(s12, s23,
                                       resonance) + DynamicalAmplitude(s12, s13, resonance));
     } else if (strcmp(resonance, "f2010") == 0) {
+      double MagicNumber_f2010 = std::sqrt(0.09 / 310762.546712675);
       std::complex<double> a;
       a = c_f2010 * std::exp(1i * phi_f2010);
       return MagicNumber_f2010 * a * (DynamicalAmplitude(s13, s23, resonance) + DynamicalAmplitude(s12, s23,
                                       resonance) + DynamicalAmplitude(s12, s13, resonance));
     } else if (strcmp(resonance, "chic0") == 0) {
+      double MagicNumber_chic0 = std::sqrt(0.07 / 677.282967269);
       std::complex<double> a;
       a = c_chic0 * std::exp(1i * phi_chic0);
       return MagicNumber_chic0 * a * (DynamicalAmplitude(s13, s23, resonance) + DynamicalAmplitude(s12, s23,
                                       resonance) + DynamicalAmplitude(s12, s13, resonance));
     } else if (strcmp(resonance, "NR") == 0) {
-
+      double MagicNumber_NR = std::sqrt(2.16 / 51.262701105);
       std::complex<double> a;
       a = c_NR * std::exp(1i * phi_NR);
 

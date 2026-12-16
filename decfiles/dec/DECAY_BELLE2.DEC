@@ -13274,6 +13274,7 @@ Decay Xi_cc++
 0.0030000   Sigma_c+   e+   nu_e                       PHSP;
 0.0029000   Sigma_c+   mu+  nu_mu                      PHSP;
 
+# ----------------------------------------------------------
 # Hadronic decays
 # Adopt theoretical BF(Xi_cc++ -> Xi_c+ pi+) = 0.0224 from arXiv:2211.12960.
 # Other observed modes normalized to this one using LHCb measurements.

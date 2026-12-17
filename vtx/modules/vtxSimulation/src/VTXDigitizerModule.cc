@@ -70,8 +70,8 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns for ENC jitter",
            float(60.0));
   addParam("TDCJitter", m_tdcJitter,
-           "Post-calibration PTD resolution in ns (OBELIX-1: 3.57 ns conservative, before trigger-jitter subtraction)",
-           float(3.57));
+           "Post-calibration PTD resolution in ns (conservative average placeholder)",
+           float(6.0));
 
 
 

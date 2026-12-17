@@ -1,0 +1,24 @@
+# EventType: 1120000000
+# Descriptor: [B0 -> rho- K*(892)+]cc
+# NickName: Bd_rhoKst_SVV_HELAMP_fL038
+# Documentation: [B0 -> rho- K*(892)+]cc
+# Responsible: Quan Wen
+# Email: 26110200033@m.fudan.edu.cn
+# Tested: yes
+# PhysicsWG: BHadronic
+# Cuts: None
+# Date: 2026/11/30
+
+# Based on EventType 1110024100. The PDG 2026 central value is f_L = 0.38.
+# The transverse helicity amplitudes have equal magnitude and all phases are zero.
+
+Decay Upsilon(4S)
+  1.0 B0sig anti-B0sig B0 anti-B0 VSS_BMIX dm;
+Enddecay
+
+Decay B0sig
+  1.0 rho- K*+ PHOTOS SVV_HELAMP 1.0 0.0 1.1071614388 0.0 1.0 0.0;
+Enddecay
+CDecay anti-B0sig
+
+End

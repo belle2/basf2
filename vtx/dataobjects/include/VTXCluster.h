@@ -214,8 +214,8 @@ namespace Belle2 {
      */
     void setRho(float NewRho) { m_uvRho = NewRho; }
 
-    /** Get charge-weighted mean TDC leading-edge time in ns (uncorrected
-     * for time-walk; 0 if the cluster has no timestamps). */
+    /** Get charge-weighted mean PTD leading-edge time in ns (0 if the cluster
+     * has no matched HitOr timestamp). */
     float getClsTime() const { return m_clsTime; }
     /** Get RMS spread of the pixel TDC times in the cluster, in ns. */
     float getClsTimeSigma() const { return m_clsTimeSigma; }

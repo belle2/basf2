@@ -34,19 +34,19 @@ namespace Belle2 {
     public:
       /** Construct using only an index, used for testing. */
       explicit Pixel(unsigned int index = 0): m_index(index), m_u(0), m_v(0),
-        m_charge(0), m_time(0) {}
+        m_charge(0) {}
       /** Construct from a given VTXDigit and its store index */
       Pixel(const VTXDigit* digit, unsigned int index): m_index(index),
         m_u(digit->getUCellID()), m_v(digit->getVCellID()),
-        m_charge(digit->getCharge()), m_time(digit->getTime()) {}
+        m_charge(digit->getCharge()) {}
       /** Construct from a given PXDRawHit and its store index */
       Pixel(const PXDRawHit* rawhit, unsigned int index): m_index(index),
         m_u(rawhit->getColumn()), m_v(rawhit->getRow()),
-        m_charge(rawhit->getCharge()), m_time(0) {}
+        m_charge(rawhit->getCharge()) {}
 
       /** Construct using an index, coordinates and charge. */
-      Pixel(unsigned int index, unsigned short u, unsigned short v, float charge, float time = 0):
-        m_index(index), m_u(u), m_v(v), m_charge(charge), m_time(time) {}
+      Pixel(unsigned int index, unsigned short u, unsigned short v, float charge):
+        m_index(index), m_u(u), m_v(v), m_charge(charge) {}
 
       /** Comparison operator, sorting by row,column in ascending order */
       bool operator<(const Pixel& b) const { return m_v < b.m_v || (m_v == b.m_v && m_u < b.m_u); }
@@ -65,8 +65,6 @@ namespace Belle2 {
       unsigned short getV() const { return m_v; }
       /** Return the Charge of the Pixel */
       float getCharge() const { return m_charge; }
-      /** Return the TDC time of the Pixel in ns (0 = none) */
-      float getTime() const { return m_time; }
       /** Return the Index of the digit */
       unsigned int getIndex() const { return m_index; }
       /** Adjust the charge of a pixel */
@@ -81,8 +79,6 @@ namespace Belle2 {
       unsigned short m_v;
       /** Charge of the pixel */
       float m_charge;
-      /** TDC leading-edge time of the pixel in ns */
-      float m_time;
     };
 
   } // VTX namespace

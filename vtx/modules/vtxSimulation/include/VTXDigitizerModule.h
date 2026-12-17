@@ -139,6 +139,8 @@ namespace Belle2 {
       std::string m_storeMCParticlesName;
       /** Name of the collection for the VTXDigits */
       std::string m_storeDigitsName;
+      /** Name of the collection for the VTXHitOrs */
+      std::string m_storeHitOrsName;
       /** Name of the collection for the VTXSimhits */
       std::string m_storeSimHitsName;
       /** Name of the collection for the VTXTrueHits */
@@ -165,8 +167,12 @@ namespace Belle2 {
       float m_cce;
       /** ToT to DAC conversion factor*/
       float m_tot2Dac;
-      /** Apply synthetic per-pixel TDC timestamp */
+      /** Apply synthetic per-trigger-group PTD timestamp */
       bool m_applyTDC;
+      /** Layers for which VTXHitOr objects are emitted (default: outer layers 3-5) */
+      std::vector<int> m_hitOrLayers;
+      /** Number of columns per HitOr / PTD trigger group (8 for OBELIX-1) */
+      int m_hitOrGroupWidth;
       /** TDC clock bin width in ns */
       float m_tdcBinWidth;
       /** Front-end pulse rise-time constant in ns; sets noise-slope TDC jitter */

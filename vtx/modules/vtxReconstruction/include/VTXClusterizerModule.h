@@ -16,6 +16,7 @@
 #include <vtx/reconstruction/NoiseMap.h>
 #include <string>
 #include <memory>
+#include <unordered_map>
 
 namespace Belle2 {
   class RelationArray;
@@ -97,6 +98,10 @@ namespace Belle2 {
       double m_cutAdjacentSignal;
       /** Name of the collection to use for the VTXDigits */
       std::string m_storeDigitsName;
+      /** Name of the collection to use for the VTXHitOrs */
+      std::string m_storeHitOrsName;
+      /** Columns per HitOr / PTD trigger group (8 for OBELIX-1) */
+      int m_hitOrGroupWidth;
       /** Name of the collection to use for the VTXClusters */
       std::string m_storeClustersName;
       /** Name of the collection to use for the VTXTrueHits */
@@ -128,6 +133,8 @@ namespace Belle2 {
       RelationLookup m_mcRelation;
       /** Lookup table for VTXDigit->VTXTrueHit relation */
       RelationLookup m_trueRelation;
+      /** Per-event HitOr lookup: sensorID -> (triggerGroup -> time in ns) */
+      std::unordered_map<unsigned short, std::unordered_map<unsigned short, float>> m_hitOrLookup;
 
     };//end class declaration
 

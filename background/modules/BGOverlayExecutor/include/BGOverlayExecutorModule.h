@@ -48,6 +48,7 @@ namespace Belle2 {
     std::string m_TOPDigitsName; /**< name of TOP collection to overlay with BG */
     std::string m_ARICHDigitsName; /**< name of ARICH collection to overlay with BG */
     std::string m_VTXDigitsName; /**< name of VTX collection to overlay with BG */
+    std::string m_VTXHitOrsName; /**< name of VTXHitOr collection to overlay with BG */
     std::string m_STLDigitsName; /**< name of STL collection to overlay with BG */
     std::string m_KLMDigitsName; /**< name of KLM collection to overlay with BG */
 

@@ -24,6 +24,8 @@
 #include <mdst/dataobjects/MCParticle.h>
 #include <vtx/dataobjects/VTXTrueHit.h>
 #include <vtx/dataobjects/VTXDigit.h>
+#include <vtx/dataobjects/VTXHitOr.h>
+#include <algorithm>
 #include <cmath>
 
 #include <TRandom.h>
@@ -50,6 +52,7 @@ VTXDigitizerModule::VTXDigitizerModule() :
   setPropertyFlags(c_ParallelProcessingCertified);
   addParam("MCParticles", m_storeMCParticlesName, "MCParticle collection name", string(""));
   addParam("Digits", m_storeDigitsName, "Digits collection name", string(""));
+  addParam("HitOrs", m_storeHitOrsName, "HitOr collection name", string(""));
   addParam("SimHits", m_storeSimHitsName, "SimHit collection name", string(""));
   addParam("TrueHits", m_storeTrueHitsName, "TrueHit collection name", string(""));
   addParam("UseToTCalibration", m_useTotCalibration, "Apply ToT calibration", false);
@@ -60,6 +63,9 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("ToTCoefficientT", m_totCalibrationT, "ToT calibration coefficient T in ToT = A*Q + B - C/(Q-T) ", float(4e1));
   addParam("ChargeCollectionEfficiency", m_cce, "Fraction CE of deposited charge that is collected", float(1.0));
   addParam("ApplyTDC", m_applyTDC, "Apply synthetic per-trigger-group PTD leading-edge timestamp", true);
+  addParam("HitOrLayers", m_hitOrLayers, "VTX layers for which HitOr timing objects are emitted",
+           std::vector<int> {3, 4, 5});
+  addParam("HitOrGroupWidth", m_hitOrGroupWidth, "Columns per HitOr / PTD trigger group (OBELIX-1: 8)", 8);
   addParam("TDCBinWidth", m_tdcBinWidth, "PTD clock bin width in ns (OBELIX-1: 1/16 BCID = 2.95 ns)", float(2.95));
   addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns for ENC jitter",
            float(60.0));
@@ -83,6 +89,8 @@ void VTXDigitizerModule::initialize()
   //Register output collections
   StoreArray<VTXDigit> storeDigits(m_storeDigitsName);
   storeDigits.registerInDataStore();
+  StoreArray<VTXHitOr> storeHitOrs(m_storeHitOrsName);
+  storeHitOrs.registerInDataStore();
   StoreArray<MCParticle> storeParticles(m_storeMCParticlesName);
   storeDigits.registerRelationTo(storeParticles);
   StoreArray<VTXTrueHit> storeTrueHits(m_storeTrueHitsName);
@@ -444,6 +452,7 @@ void VTXDigitizerModule::saveDigits()
   StoreArray<MCParticle> storeMCParticles(m_storeMCParticlesName);
   StoreArray<VTXTrueHit> storeTrueHits(m_storeTrueHitsName);
   StoreArray<VTXDigit> storeDigits(m_storeDigitsName);
+  StoreArray<VTXHitOr> storeHitOrs(m_storeHitOrsName);
   RelationArray relDigitMCParticle(storeDigits, storeMCParticles,
                                    m_relDigitMCParticleName);
   RelationArray relDigitTrueHit(storeDigits, storeTrueHits,
@@ -454,9 +463,11 @@ void VTXDigitizerModule::saveDigits()
     auto sensorID = sensor.first;
     const SensorInfo& info =
       dynamic_cast<const SensorInfo&>(VXD::GeoCache::getInstance().getSensorInfo(sensorID));
-    // OBELIX-1: one PTD per 8-column trigger group; keep earliest leading-edge time per group.
-    std::map<int, double> ptdTime;
-    std::vector<std::pair<int, int>> tgDigits;
+    const bool emitHitOr = m_applyTDC && m_hitOrGroupWidth > 0 &&
+                           std::find(m_hitOrLayers.begin(), m_hitOrLayers.end(),
+                                     sensorID.getLayerNumber()) != m_hitOrLayers.end();
+    // Earliest leading-edge PTD time per trigger group (e.g. 8 columns in OBELIX-1).
+    std::map<unsigned short, double> hitOrTimes;
     for (Sensor::value_type& digitAndValue : sensor.second) {
       const Digit& d = digitAndValue.first;
       const DigitValue& v = digitAndValue.second;
@@ -496,20 +507,19 @@ void VTXDigitizerModule::saveDigits()
         charge = (int) charge % (int) info.getMaxADUCode();
       }
 
-      // TDC timestamp from the (noisy) collected charge, before ADC/binary scaling;
-      // noise-only or zero-charge digits get no timestamp
-      double time = (v.charge() > 0 && charge > 0) ? tdcTime(info, v.time(), rawCharge) : 0;
+      if (emitHitOr && v.charge() > 0 && charge > 0) {
+        double time = tdcTime(info, v.time(), rawCharge);
+        if (time != 0) {
+          unsigned short tg = d.u() / m_hitOrGroupWidth;
+          auto [it, inserted] = hitOrTimes.emplace(tg, time);
+          if (!inserted && time < it->second) it->second = time;
+        }
+      }
 
-      //Add the digit to datastore
+      //Add the digit to datastore (spatial + charge only; timing is in VTXHitOr)
       int digIndex = storeDigits.getEntries();
       storeDigits.appendNew(
-        VTXDigit(sensorID, d.u(), d.v(), charge, time));
-      if (time != 0) {
-        int tg = d.u() / 8;
-        auto [it, inserted] = ptdTime.emplace(tg, time);
-        if (!inserted && time < it->second) it->second = time;
-        tgDigits.emplace_back(digIndex, tg);
-      }
+        VTXDigit(sensorID, d.u(), d.v(), charge));
 
       //If the digit has any relations to MCParticles, add the Relation
       if (v.particles().size() > 0) {
@@ -522,8 +532,8 @@ void VTXDigitizerModule::saveDigits()
                             v.truehits().end());
       }
     }
-    for (const auto& [digIndex, tg] : tgDigits) {
-      storeDigits[digIndex]->setTime(ptdTime[tg]);
+    for (const auto& [tg, time] : hitOrTimes) {
+      storeHitOrs.appendNew(sensorID, tg, time);
     }
   }
 }

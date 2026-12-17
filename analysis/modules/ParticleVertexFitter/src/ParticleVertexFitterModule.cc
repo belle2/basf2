@@ -99,9 +99,7 @@ void ParticleVertexFitterModule::initialize()
   // magnetic field
   m_Bfield = BFieldManager::getFieldInTesla(ROOT::Math::XYZVector(0, 0, 0)).Z();
 
-  // RAVE setup
-  if (m_vertexFitter == "Rave")
-    analysis::RaveSetup::initialize(1, m_Bfield);
+  // RAVE is set up in event() and reset at its end, see TagVertexModule::initialize()
 
   B2DEBUG(1, "ParticleVertexFitterModule : magnetic field = " << m_Bfield);
 

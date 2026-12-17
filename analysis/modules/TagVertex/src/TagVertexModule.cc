@@ -127,8 +127,9 @@ void TagVertexModule::initialize()
 {
   // magnetic field
   m_Bfield = BFieldManager::getFieldInTesla(m_BeamSpotCenter).Z();
-  // RAVE setup
-  analysis::RaveSetup::initialize(1, m_Bfield);
+  // RAVE is set up in event() and reset at its end. Setting it up here would leave the rave factory alive until
+  // program exit in processes that never run event(), e.g. the workers with parallel processing, where it is
+  // destroyed after the rave memory pool it uses.
   B2INFO("TagVertexModule : magnetic field = " << m_Bfield);
   // truth fit status will be set to 2 only if the MC info cannot be recovered
   if (m_useTruthInFit) m_fitTruthStatus = 1;

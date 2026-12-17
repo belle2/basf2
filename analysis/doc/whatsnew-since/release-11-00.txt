@@ -1,5 +1,6 @@
 Changes in the analysis package in light-2701-n
 -----------------------------------------------
+
 Modules and Modular Analysis
 ++++++++++++++++++++++++++++
 
@@ -8,9 +9,12 @@ Modules and Modular Analysis
   LAB acollinearity via ``acollinearityCut``. Both are disabled by default,
   preserving the previous behavior.
 
+Tools
++++++
 
-Changes in the analysis package in light-2611-m
------------------------------------------------
+* The tools ``decay_hash_interpreter.py``, ``externClusterTeacher``, ``fei_merge_files``, ``remove_broken_root_files`` and ``variableCutParser`` have been removed.
+  Their equivalents that follow the basf2 naming conventions, such as ``analysis-fei-mergefiles``, are still available.
+
 Changes in the analysis package in light-2611-makemake
 ------------------------------------------------------
 

@@ -1,0 +1,33 @@
+# EventType: 1110042105
+# Descriptor: B0 -> K_S0 (-> pi+ pi-) K_S0 (-> pi+ pi-) pi0 (-> gamma gamma)
+# NickName: Bd_KSKSpi0
+# Documentation: Three-body phase-space signal with one generic neutral B.
+# Responsible: MingKuan Yuan
+# Email: mkyuan23@m.fudan.edu.cn
+# Tested: yes
+# PhysicsWG: BHadronic
+# Cuts: None
+# Date: 2026/12/07
+
+# B0sig and anti-B0sig are defined in DECAY_BELLE2.DEC.
+Alias K_S0sig K_S0
+Alias pi0sig pi0
+
+Decay Upsilon(4S)
+  1.0 B0sig anti-B0sig B0 anti-B0 VSS_BMIX dm;
+Enddecay
+
+Decay B0sig
+  1.0 K_S0sig K_S0sig pi0sig PHOTOS PHSP;
+Enddecay
+CDecay anti-B0sig
+
+Decay K_S0sig
+  1.0 pi+ pi- PHSP;
+Enddecay
+
+Decay pi0sig
+  1.0 gamma gamma PHSP;
+Enddecay
+
+End

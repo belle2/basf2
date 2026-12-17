@@ -169,8 +169,16 @@ namespace Belle2 {
       bool m_applyTDC;
       /** TDC clock bin width in ns */
       float m_tdcBinWidth;
-      /** Front-end pulse rise-time constant in ns; sets time-walk and jitter */
+      /** Front-end pulse rise-time constant in ns; sets noise-slope TDC jitter */
       float m_tdcRiseTime;
+      /** OBELIX-1 time-walk scale k in ns: walk = k / (ToT(q/Q_thr) + c) */
+      float m_tdcWalkK;
+      /** OBELIX-1 time-walk offset c in ToT counts */
+      float m_tdcWalkC;
+      /** OBELIX-1 ToT-vs-charge parameter a in ToT(x) = (a/x + b)*(x - 1), x = q/Q_thr */
+      float m_tdcWalkA;
+      /** OBELIX-1 ToT-vs-charge slope b = Q_thr_DAC / b_DAC in ToT(x) = (a/x + b)*(x - 1) */
+      float m_tdcWalkB;
       /** Additional (clock) TDC jitter in ns, added in quadrature */
       float m_tdcJitter;
 

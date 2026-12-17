@@ -61,8 +61,14 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("ChargeCollectionEfficiency", m_cce, "Fraction CE of deposited charge that is collected", float(1.0));
   addParam("ApplyTDC", m_applyTDC, "Apply synthetic per-trigger-group PTD leading-edge timestamp", true);
   addParam("TDCBinWidth", m_tdcBinWidth, "PTD clock bin width in ns (OBELIX-1: 1/16 BCID = 2.95 ns)", float(2.95));
-  addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns, sets time-walk (OBELIX-1 PTD)",
+  addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns for ENC jitter",
            float(60.0));
+  addParam("TDCTimeWalkK", m_tdcWalkK, "OBELIX-1 time-walk scale k in ns: k / (ToT(x) + c)", float(144.0));
+  addParam("TDCTimeWalkC", m_tdcWalkC, "OBELIX-1 time-walk offset c in ToT counts", float(1.70));
+  addParam("TDCTimeWalkA", m_tdcWalkA, "OBELIX-1 ToT parameter a in ToT(x) = (a/x + b)*(x - 1), x = q/Q_thr",
+           float(10.84));
+  addParam("TDCTimeWalkB", m_tdcWalkB, "OBELIX-1 ToT parameter b (= Q_thr/b_DAC) in ToT(x) = (a/x + b)*(x - 1)",
+           float(25.0 / 13.78));
   addParam("TDCJitter", m_tdcJitter,
            "Calibrated PTD jitter in ns (OBELIX-1: 3.57 ns conservative, before trigger-jitter subtraction)",
            float(3.57));
@@ -334,9 +340,14 @@ double VTXDigitizerModule::tdcTime(const SensorInfo& info, double arrivalTime, d
                      ? info.getBinaryHitThreshold()
                      : info.getChargeThreshold() * info.getElectronToADU();
   double q = std::max(chargeElectrons, threshold);
-  // Leading-edge crossing of a pulse rising with time constant m_tdcRiseTime:
-  // delay = rise * threshold / amplitude, jitter = noise / slope (+ clock jitter).
-  double walk = m_tdcRiseTime * threshold / q;
+  // OBELIX-1 ToT-based time-walk (relative to Q -> inf, i.e. t0 subtracted):
+  // ToT(x) = (a/x + b)*(x - 1) for x = q/threshold, walk = k / (ToT(x) + c).
+  double walk = 0;
+  if (threshold > 0) {
+    double x = q / threshold;
+    double tot = (m_tdcWalkA / x + m_tdcWalkB) * (x - 1.0);
+    walk = m_tdcWalkK / (tot + m_tdcWalkC);
+  }
   double jitter = sqrt(pow(info.getElectronicNoise() * m_tdcRiseTime / q, 2) + pow(m_tdcJitter, 2));
   double t = arrivalTime + walk + gRandom->Gaus(0., jitter);
   double binWidth = std::max<double>(m_tdcBinWidth, 1e-6);

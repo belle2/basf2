@@ -119,8 +119,8 @@ namespace Belle2 {
       /** Drift time in ns for charge deposited at position r, integrating
        * 1/v_z along the E field to the readout plane. */
       double driftTime(const ROOT::Math::XYZVector& r);
-      /** Synthetic TDC timestamp in ns: arrival + time-walk + jitter,
-       * quantized to the TDC bin (bin centre). 0 if disabled or no charge. */
+      /** Post-calibration PTD timestamp in ns: arrival + jitter,
+       * quantized to the PTD bin (bin centre). 0 if disabled or no charge. */
       double tdcTime(const SensorInfo& info, double arrivalTime, double chargeElectrons);
       /** Save all digits to the datastore */
       void saveDigits();

@@ -430,16 +430,6 @@ void VTXClusterizerModule::writeClusters(VxdID sensorID)
   }
 
   m_cache->clear();
-  m_hitOrLookup.clear();
-  const StoreArray<VTXHitOr> storeHitOrs(m_storeHitOrsName);
-  if (storeHitOrs.isValid()) {
-    for (const VTXHitOr& hitOr : storeHitOrs) {
-      if (hitOr.getTime() == 0) continue;
-      auto& byGroup = m_hitOrLookup[hitOr.getSensorID().getID()];
-      auto [it, inserted] = byGroup.emplace(hitOr.getTriggerGroup(), hitOr.getTime());
-      if (!inserted && hitOr.getTime() < it->second) it->second = hitOr.getTime();
-    }
-  }
 }
 
 void VTXClusterizerModule::calculatePositionError(const ClusterCandidate& cls, ClusterProjection& primary,

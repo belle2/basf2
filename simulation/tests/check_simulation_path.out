@@ -211,6 +211,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['CDC', 'TOP', 'ARICH', 'KLM']
   14. BGOverlayExecutor_TRGCDC
@@ -222,6 +223,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['CDC']
   15. CDCTriggerTSF
@@ -507,6 +509,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['SVD']
   33. SVDShaperDigitSorter
@@ -558,6 +561,7 @@
             SVDShaperDigitsName=
             TOPDigitsName=
             VTXDigitsName=
+            VTXHitOrsName=
             bkgInfoName=
             components=['PXD']
         5. PXDDigitSorter
@@ -813,6 +817,7 @@
             SVDShaperDigitsName=
             TOPDigitsName=
             VTXDigitsName=
+            VTXHitOrsName=
             bkgInfoName=
             components=['PXD']
         5. PXDDigitSorter

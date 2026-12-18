@@ -68,11 +68,6 @@ namespace Belle2 {
     m_dedxTracks.registerInDataStore();
     m_tracks.registerRelationTo(m_dedxTracks);
 
-    m_nLayerWires[0] = 1280;
-    for (int i = 1; i < 9; ++i) {
-      m_nLayerWires[i] = m_nLayerWires[i - 1] + 6 * (160 + (i - 1) * 32);
-    }
-
     if (not m_trackLevel)
       B2WARNING("Hit-level MC still needs a precise calibration to perform well! Until then please use track-level MC.");
 
@@ -212,7 +207,7 @@ namespace Belle2 {
 
         // wire gain calibration (iwire is a continuous wire number)
         int wire = wireID.getIWire();
-        int iwire = (superlayer == 0) ? 160 * layer + wire : m_nLayerWires[superlayer - 1] + (160 + 32 * (superlayer - 1)) * layer + wire;
+        int iwire = wireID.getIDenseWire();
         double wiregain = isData ? m_DBWireGains->getWireGain(iwire) : 1.0;
 
         // re-scaled (RS) doca and entAng variable: map to square cell

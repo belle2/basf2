@@ -1211,17 +1211,16 @@ void CDCDigitizerModule::setSemiTotalGain()
   float  wgSL[c_nSuperLayers] = {};
   int nGoodAll = 0;
   float  wgAll = 0;
-  int iw = -1;
   for (int lyr = 0; lyr < nLyrs; ++lyr) {
     int nWs = m_cdcgp->nWiresInLayer(lyr);
     for (int w = 0; w < nWs; ++w) {
-      ++iw;
-      float wg = (*m_wireGainFromDB)->getWireGain(iw);
+      // The payload uses the dense wire numbering of the full CDC, also for a reduced CDC geometry
+      WireID wid(lyr, w);
+      float wg = (*m_wireGainFromDB)->getWireGain(wid.getIDenseWire());
       m_semiTotalGain[lyr][w] = wg;
       if (wg > 0) {
         ++nGoodL[lyr];
         wgL[lyr] += wg;
-        WireID wid(lyr, w);
         ++nGoodSL[wid.getISuperLayer()];
         wgSL[wid.getISuperLayer()] += wg;
         ++nGoodAll;

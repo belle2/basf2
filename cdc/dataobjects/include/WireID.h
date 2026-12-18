@@ -146,6 +146,15 @@ namespace Belle2 {
     /** Getter for continuous layer numbering. */
     unsigned short getICLayer() const;
 
+    /** Getter for the dense wire numbering (0-14335) of the full CDC.
+     *
+     *  This is the index used by wire-based calibration payloads such as CDCDedxWireGain.
+     *  It always refers to the full CDC, also when a reduced CDC geometry is simulated.
+     *  For an invalid wire ID (e.g. a default-constructed WireID) a B2ERROR is issued and
+     *  c_nSenseWires (14336, outside the valid range) is returned.
+     */
+    unsigned short getIDenseWire() const;
+
     /** Getter for encoded wire number. */
     unsigned short getEWire() const
     {

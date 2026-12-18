@@ -119,9 +119,6 @@ namespace Belle2 {
       /** Drift time in ns for charge deposited at position r, integrating
        * 1/v_z along the E field to the readout plane. */
       double driftTime(const ROOT::Math::XYZVector& r);
-      /** Post-calibration PTD timestamp in ns: arrival + jitter,
-       * quantized to the PTD bin (bin centre). 0 if disabled or no charge. */
-      double tdcTime(const SensorInfo& info, double arrivalTime, double chargeElectrons);
       /** Save all digits to the datastore */
       void saveDigits();
 
@@ -173,12 +170,6 @@ namespace Belle2 {
       std::vector<int> m_hitOrLayers;
       /** Number of columns per HitOr / PTD trigger group (8 for OBELIX-1) */
       int m_hitOrGroupWidth;
-      /** TDC clock bin width in ns */
-      float m_tdcBinWidth;
-      /** Front-end pulse rise-time constant in ns; sets noise-slope TDC jitter */
-      float m_tdcRiseTime;
-      /** Post-calibration PTD resolution in ns (includes residual walk/clock jitter), added in quadrature */
-      float m_tdcJitter;
 
       /** Structure containing all existing sensors */
       Sensors m_sensors;

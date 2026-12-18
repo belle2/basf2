@@ -24,6 +24,7 @@
 #include <unordered_set>
 
 #include <vtx/reconstruction/VTXClusterPositionEstimator.h>
+#include <TRandom.h>
 
 using namespace std;
 using namespace Belle2;
@@ -40,7 +41,7 @@ REG_MODULE(VTXClusterizer);
 
 VTXClusterizerModule::VTXClusterizerModule() : Module()
   , m_elNoise(0.7), m_cutSeed(1.0), m_cutAdjacent(1.0), m_cutCluster(1.0)
-  , m_cutAdjacentSignal(0), m_hitOrGroupWidth(8), m_sizeHeadTail(3), m_clusterCacheSize(0)
+  , m_cutAdjacentSignal(0), m_hitOrGroupWidth(8), m_timeResolution(6.0), m_sizeHeadTail(3), m_clusterCacheSize(0)
 {
   //Set module properties
   setDescription("Cluster VTXHits");
@@ -61,6 +62,7 @@ VTXClusterizerModule::VTXClusterizerModule() : Module()
   addParam("Digits", m_storeDigitsName, "Digits collection name", string(""));
   addParam("HitOrs", m_storeHitOrsName, "HitOr collection name", string(""));
   addParam("HitOrGroupWidth", m_hitOrGroupWidth, "Columns per HitOr / PTD trigger group (OBELIX-1: 8)", 8);
+  addParam("TimeResolution", m_timeResolution, "Post-calibration cluster time resolution in ns (0 = no smearing)", 6.0);
   addParam("Clusters", m_storeClustersName, "Cluster collection name",
            string(""));
   addParam("TrueHits", m_storeTrueHitsName, "TrueHit collection name",
@@ -414,6 +416,10 @@ void VTXClusterizerModule::writeClusters(VxdID sensorID)
 
     double clsTime = timeWeight > 0 ? timeSum / timeWeight : 0;
     double clsTimeSigma = timeWeight > 0 ? sqrt(std::max(0., timeSumSq / timeWeight - clsTime * clsTime)) : 0;
+    if (timeWeight > 0 && m_timeResolution > 0) {
+      clsTime += gRandom->Gaus(0., m_timeResolution);
+      if (clsTime == 0) clsTime = 1e-6; // 0 is reserved for "no timestamp"
+    }
 
     //Store Cluster into Datastore ...
     int clsIndex = storeClusters.getEntries();

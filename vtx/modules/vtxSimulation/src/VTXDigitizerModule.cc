@@ -66,12 +66,6 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("HitOrLayers", m_hitOrLayers, "VTX layers for which HitOr timing objects are emitted",
            std::vector<int> {3, 4, 5});
   addParam("HitOrGroupWidth", m_hitOrGroupWidth, "Columns per HitOr / PTD trigger group (OBELIX-1: 8)", 8);
-  addParam("TDCBinWidth", m_tdcBinWidth, "PTD clock bin width in ns (OBELIX-1: 1/16 BCID = 2.95 ns)", float(2.95));
-  addParam("TDCRiseTime", m_tdcRiseTime, "Front-end pulse rise-time constant in ns for ENC jitter",
-           float(60.0));
-  addParam("TDCJitter", m_tdcJitter,
-           "Post-calibration PTD resolution in ns (conservative average placeholder)",
-           float(6.0));
 
 
 
@@ -335,20 +329,6 @@ double VTXDigitizerModule::driftTime(const ROOT::Math::XYZVector& r)
   return time; // cm / (cm/ns) = ns
 }
 
-double VTXDigitizerModule::tdcTime(const SensorInfo& info, double arrivalTime, double chargeElectrons)
-{
-  if (!m_applyTDC || chargeElectrons <= 0) return 0;
-  double threshold = (info.getApplyBinaryReadout() || m_useTotCalibration)
-                     ? info.getBinaryHitThreshold()
-                     : info.getChargeThreshold() * info.getElectronToADU();
-  double q = std::max(chargeElectrons, threshold);
-  // Post-calibration time: no systematic time-walk bias; smear with ENC slope jitter + calibrated PTD resolution.
-  double jitter = sqrt(pow(info.getElectronicNoise() * m_tdcRiseTime / q, 2) + pow(m_tdcJitter, 2));
-  double t = arrivalTime + gRandom->Gaus(0., jitter);
-  double binWidth = std::max<double>(m_tdcBinWidth, 1e-6);
-  return (floor(t / binWidth) + 0.5) * binWidth; // bin centre, bin 0 at t=0
-}
-
 void VTXDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double electrons)
 {
 
@@ -453,8 +433,9 @@ void VTXDigitizerModule::saveDigits()
     const bool emitHitOr = m_applyTDC && m_hitOrGroupWidth > 0 &&
                            std::find(m_hitOrLayers.begin(), m_hitOrLayers.end(),
                                      sensorID.getLayerNumber()) != m_hitOrLayers.end();
-    // Earliest leading-edge PTD time per trigger group (e.g. 8 columns in OBELIX-1).
-    std::map<unsigned short, double> hitOrTimes;
+    // Earliest true arrival time per trigger group (e.g. 8 columns in OBELIX-1);
+    // final resolution smearing is applied on clsTime in VTXClusterizer.
+    std::map<unsigned short, double> hitOrArrivals;
     for (Sensor::value_type& digitAndValue : sensor.second) {
       const Digit& d = digitAndValue.first;
       const DigitValue& v = digitAndValue.second;
@@ -466,8 +447,7 @@ void VTXDigitizerModule::saveDigits()
       // }
 
       //Add Noise where applicable
-      double rawCharge = addNoise(info, v.charge());
-      double charge = rawCharge;
+      double charge = addNoise(info, v.charge());
 
       //Signal processing
       if (info.getApplyBinaryReadout()) {
@@ -495,12 +475,9 @@ void VTXDigitizerModule::saveDigits()
       }
 
       if (emitHitOr && v.charge() > 0 && charge > 0) {
-        double time = tdcTime(info, v.time(), rawCharge);
-        if (time != 0) {
-          unsigned short tg = d.u() / m_hitOrGroupWidth;
-          auto [it, inserted] = hitOrTimes.emplace(tg, time);
-          if (!inserted && time < it->second) it->second = time;
-        }
+        unsigned short tg = d.u() / m_hitOrGroupWidth;
+        auto [it, inserted] = hitOrArrivals.emplace(tg, v.time());
+        if (!inserted && v.time() < it->second) it->second = v.time();
       }
 
       //Add the digit to datastore (spatial + charge only; timing is in VTXHitOr)
@@ -519,8 +496,8 @@ void VTXDigitizerModule::saveDigits()
                             v.truehits().end());
       }
     }
-    for (const auto& [tg, time] : hitOrTimes) {
-      storeHitOrs.appendNew(sensorID, tg, time);
+    for (const auto& [tg, arrival] : hitOrArrivals) {
+      storeHitOrs.appendNew(sensorID, tg, arrival != 0 ? arrival : 1e-6);
     }
   }
 }

@@ -102,6 +102,8 @@ namespace Belle2 {
       std::string m_storeHitOrsName;
       /** Columns per HitOr / PTD trigger group (8 for OBELIX-1) */
       int m_hitOrGroupWidth;
+      /** Post-calibration cluster time resolution in ns (0 = no smearing) */
+      double m_timeResolution;
       /** Name of the collection to use for the VTXClusters */
       std::string m_storeClustersName;
       /** Name of the collection to use for the VTXTrueHits */

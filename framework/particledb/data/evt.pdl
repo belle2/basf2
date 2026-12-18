@@ -717,17 +717,19 @@ add  p Particle  anti-Omega_c*0                 -4334      2765.9e-3            
 *---------------------------------------------------------------------------------------------------------------------------------------
 * Doubly-charmed baryons
 *---------------------------------------------------------------------------------------------------------------------------------------
-* Only the Xi_cc++ has been observed. Parameters of other states are the same as in the original EvtGen evt.pdl file.
-add  p Particle  Xi_cc++                         4422      3621.2e-3              0              0     6     1  7.6746869e-02       4422
-add  p Particle  anti-Xi_cc--                   -4422      3621.2e-3              0              0    -6     1  7.6746869e-02      -4422
-add  p Particle  Xi_cc+                          4412     3597.98e-3              0              0     3     1         100e-3       4412
-add  p Particle  anti-Xi_cc-                    -4412     3597.98e-3              0              0    -3     1         100e-3      -4412
+* Xi_cc++ mass and lifetime from PDG 2026.
+add  p Particle  Xi_cc++                         4422     3621.55e-3              0              0     6     1  7.6746869e-02       4422
+add  p Particle  anti-Xi_cc--                   -4422     3621.55e-3              0              0    -6     1  7.6746869e-02      -4422
+* Xi_cc+ mass from LHCb (arXiv:2603.28456). Lifetime is unknown, use the LHCb assumption of 45 fs.
+add  p Particle  Xi_cc+                          4412     3619.97e-3              0              0     3     1  1.3490661e-02       4412
+add  p Particle  anti-Xi_cc-                    -4412     3619.97e-3              0              0    -3     1  1.3490661e-02      -4412
 add  p Particle  Xi_cc*++                        4424     3656.48e-3              0              0     6     3              0       4424
 add  p Particle  anti-Xi_cc*--                  -4424     3656.48e-3              0              0    -6     3              0      -4424
 add  p Particle  Xi_cc*+                         4414     3656.48e-3              0              0     3     3              0       4414
 add  p Particle  anti-Xi_cc*-                   -4414     3656.48e-3              0              0    -3     3              0      -4414
-add  p Particle  Omega_cc+                       4432     3786.63e-3              0              0     3     1         100e-3       4432
-add  p Particle  anti-Omega_cc-                 -4432     3786.63e-3              0              0    -3     1         100e-3      -4432
+* Omega_cc+ mass from LHCb (arXiv:2609.21921). Lifetime is unknown, use the LHCb assumption of 140 fs. 
+add  p Particle  Omega_cc+                       4432      3725.9e-3              0              0     3     1  4.1970944e-02       4432
+add  p Particle  anti-Omega_cc-                 -4432      3725.9e-3              0              0    -3     1  4.1970944e-02      -4432
 add  p Particle  Omega_cc*+                      4434     3824.66e-3              0              0     3     3              0       4434
 add  p Particle  anti-Omega_cc*-                -4434     3824.66e-3              0              0    -3     3              0      -4434
 *---------------------------------------------------------------------------------------------------------------------------------------

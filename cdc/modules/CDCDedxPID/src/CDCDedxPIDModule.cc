@@ -129,12 +129,6 @@ void CDCDedxPIDModule::initialize()
   m_DBDedxPDFs.addCallback([this]() { checkPDFs(); });
   checkPDFs();
 
-  // lookup table for number of wires per layer (indexed on superlayer)
-  m_nLayerWires[0] = 1280;
-  for (int i = 1; i < 9; ++i) {
-    m_nLayerWires[i] = m_nLayerWires[i - 1] + 6 * (160 + (i - 1) * 32);
-  }
-
   // make sure the mean and resolution parameters are reasonable
   if (!m_DBMeanPars || m_DBMeanPars->getSize() == 0) {
     B2WARNING("No dE/dx mean parameters!");
@@ -350,8 +344,7 @@ void CDCDedxPIDModule::event()
       int nextLayer = currentLayer;
 
       // dense packed wire number (between 0 and 14336)
-      const int iwire = (superlayer == 0) ? 160 * layer + wire : m_nLayerWires[superlayer - 1] + (160 + 32 *
-                        (superlayer - 1)) * layer + wire;
+      const int iwire = wireID.getIDenseWire();
 
       // if multiple hits in a layer, we may combine the hits
       const bool lastHit = (tp + 1 == gftrackPoints.end());

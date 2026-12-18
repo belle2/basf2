@@ -50,6 +50,11 @@
         <Rmax unit="mm">1140.0</Rmax>
       </ZBound>
       <ZBound id="4">
+        <Z unit="mm">1328.9</Z>
+        <Rmin unit="mm">345.0</Rmin>
+        <Rmax unit="mm">1140.0</Rmax>
+      </ZBound>
+      <ZBound id="5">
         <Z unit="mm">1655.0</Z>
         <Rmin unit="mm">437.0</Rmin>
         <Rmax unit="mm">1140.0</Rmax>

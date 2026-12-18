@@ -83,7 +83,6 @@ void CDCDedxCorrectionModule::initialize()
     m_hadronpars.push_back(1.0);
   } else m_hadronpars = m_DBHadronCor->getHadronPars();
 
-  int jwire = -1;
   B2INFO("Creating CDCGeometryPar object");
   const CDCGeometryPar& cdcgeo = CDCGeometryPar::Instance();
 
@@ -92,7 +91,8 @@ void CDCDedxCorrectionModule::initialize()
     m_lgainavg[il] = 0.0;
 
     for (unsigned int iw = 0; iw < cdcgeo.nWiresInLayer(il); ++iw) {
-      jwire++;
+      // The payload uses the dense wire numbering of the full CDC, also for a reduced CDC geometry
+      const int jwire = WireID(il, iw).getIDenseWire();
       if (m_DBWireGains->getWireGain(jwire) > 0.) {
         //active wire only
         m_lgainavg[il] += m_DBWireGains->getWireGain(jwire);

@@ -72,10 +72,8 @@ namespace Belle2 {
     };
 
   private:
-    /** Note, we are using dense packed wire number (0-14336) defined as follows:
-    const int iwire = (superlayer == 0) ?
-    160*layer+wire : m_nLayerWires[superlayer-1]+(160+32*(superlayer-1))*layer+wire;
-        -see cdc/modules/CDCDedxPIDModule */
+    /** Note, we are using the dense wire numbering of the full CDC (0-14335),
+        see WireID::getIDenseWire() */
     std::vector<double> m_wiregains; /**< dE/dx gains for each wire */
 
 

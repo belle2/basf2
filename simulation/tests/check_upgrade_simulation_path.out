@@ -10,7 +10,6 @@
                              WWW : http://geant4.org/
 **************************************************************
 
-[WARNING] Beam background is not supported for the STL yet: no background is added to the STL.
 [INFO] Modules and parameter settings in the path:
   1. Sum_PreSimulation
   2. BGOverlayInput
@@ -149,6 +148,7 @@
       CDCHitsName=
       KLMDigitsName=
       PXDDigitsName=
+      STLDigitsName=
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
@@ -159,6 +159,7 @@
       CDCHitsName=CDCHits4Trg
       KLMDigitsName=
       PXDDigitsName=
+      STLDigitsName=
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
@@ -423,6 +424,7 @@
       CDCHitsName=
       KLMDigitsName=
       PXDDigitsName=
+      STLDigitsName=
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
@@ -448,7 +450,18 @@
       ToTCoefficientT=40.0
       TrueHits=
       UseToTCalibration=False
-  33. STLDigitSorter
+  33. BGOverlayExecutor_STL
+      ARICHDigitsName=
+      CDCHitsName=
+      KLMDigitsName=
+      PXDDigitsName=
+      STLDigitsName=
+      SVDShaperDigitsName=
+      TOPDigitsName=
+      VTXDigitsName=
+      bkgInfoName=
+      components=['STL']
+  34. STLDigitSorter
       digits=
       digitsToMCParticles=
       digitsToTrueHits=
@@ -456,4 +469,4 @@
       particles=
       trimDigits=True
       truehits=
-  34. Sum_Simulation
+  35. Sum_Simulation

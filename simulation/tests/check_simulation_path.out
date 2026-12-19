@@ -207,6 +207,7 @@
       CDCHitsName=
       KLMDigitsName=
       PXDDigitsName=
+      STLDigitsName=
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
@@ -217,6 +218,7 @@
       CDCHitsName=CDCHits4Trg
       KLMDigitsName=
       PXDDigitsName=
+      STLDigitsName=
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
@@ -501,6 +503,7 @@
       CDCHitsName=
       KLMDigitsName=
       PXDDigitsName=
+      STLDigitsName=
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
@@ -551,6 +554,7 @@
             CDCHitsName=
             KLMDigitsName=
             PXDDigitsName=pxd_unfiltered_digits
+            STLDigitsName=
             SVDShaperDigitsName=
             TOPDigitsName=
             VTXDigitsName=
@@ -805,6 +809,7 @@
             CDCHitsName=
             KLMDigitsName=
             PXDDigitsName=PXDDigits
+            STLDigitsName=
             SVDShaperDigitsName=
             TOPDigitsName=
             VTXDigitsName=

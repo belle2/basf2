@@ -283,12 +283,13 @@ def add_simulation(
             m.set_name('BGOverlayExecutor_VTX')
         path.add_module("VTXDigitSorter")
 
-    # STL digitization and sorting. The STL is not part of the default geometry,
-    # so it is only simulated if it is explicitly requested in the components.
+    # STL digitization, BG overlay and sorting. The STL is not part of the default
+    # geometry, so it is only simulated if it is explicitly requested in the components.
     if components is not None and is_detector_present("STL", components):
         add_stl_simulation(path)
-        if bkgfiles is not None:
-            b2.B2WARNING("Beam background is not supported for the STL yet: no background is added to the STL.")
+        if bkgfiles is not None and bkgOverlay:
+            m = path.add_module('BGOverlayExecutor', components=['STL'])
+            m.set_name('BGOverlayExecutor_STL')
         path.add_module("STLDigitSorter")
 
     # PXD digitization, BG overlay, sorting and data reduction

@@ -371,12 +371,12 @@ class ConditionsDB:
                 raise ConditionsDB.RequestError(f"{method} {url} returned invalid JSON response {e}")
         return req
 
-    def get_globalTags(self):
+    def get_globalTags(self, message=None):
         """Get a list of all globaltags. Returns a dictionary with the globaltag
         names and the corresponding ids in the database"""
 
         try:
-            req = self.request("GET", "/globalTags")
+            req = self.request("GET", "/globalTags", message)
         except ConditionsDB.RequestError as e:
             B2ERROR(f"Could not get the list of globaltags: {e}")
             return None
@@ -464,7 +464,7 @@ class ConditionsDB:
             Both, exp and run, need to be given at the same time. Just supplying
             an experiment or a run number will not work
         """
-        globalTag = encode_name(globalTag)
+        # globalTag = encode_name(globalTag)
         if message is None:
             message = ""
         if run_range is not None:
@@ -474,14 +474,14 @@ class ConditionsDB:
                 message += f" [valid in {tuple(run_range)}]"
             run_range = IntervalOfValidity(run_range)
 
-        if exp is not None:
-            msg = f"Obtaining list of iovs for globaltag {globalTag}, exp={exp}, run={run}{message}"
-            req = self.request("GET", "/iovPayloads", msg, params={'gtName': globalTag, 'expNumber': exp, 'runNumber': run})
-        else:
-            msg = f"Obtaining list of iovs for globaltag {globalTag}{message}"
-            req = self.request("GET", f"/globalTag/{globalTag}/globalTagPayloads", msg)
+        # if exp is not None:
+        #     msg = f"Obtaining list of iovs for globaltag {globalTag}, exp={exp}, run={run}{message}"
+        #     req = self.request("GET", "/iovPayloads", msg, params={'gtName': globalTag, 'expNumber': exp, 'runNumber': run})
+        # else:
+        #     msg = f"Obtaining list of iovs for globaltag {globalTag}{message}"
+        #     req = self.request("GET", f"/globalTag/{globalTag}/globalTagPayloads", msg)
         all_iovs = []
-        for item in req.json():
+        for item in self.get_raw_iovs(globalTag, exp, run, message):
             payload = item["payload" if 'payload' in item else "payloadId"]
             if "payloadIov" in item:
                 iovs = [item['payloadIov']]
@@ -501,6 +501,37 @@ class ConditionsDB:
 
         all_iovs.sort()
         return all_iovs
+
+    def get_raw_iovs(self, globalTag, exp=None, run=None, message=None):
+        """
+        Return the list of payloads and their given iovs in the given GT exactly
+        as returned by the REST API. use `get_all_iovs` instead unless the full info is needed
+
+        """
+        if message is None:
+            message = ""
+        if exp is not None:
+            msg = f"Obtaining list of iovs for globaltag {globalTag}, exp={exp}, run={run}{message}"
+            req = self.request("GET", "/iovPayloads", msg, params={'gtName': globalTag, 'expNumber': exp, 'runNumber': run})
+        else:
+            msg = f"Obtaining list of iovs for globaltag {globalTag}{message}"
+            req = self.request("GET", f"/globalTag/{encode_name(globalTag)}/globalTagPayloads", msg)
+        return req.json()
+
+    def get_payload(self, payload_id):
+        """
+        Return the `PayloadInformation` for the payload with the given id
+
+        """
+        req = self.request("GET", f"/payload/{payload_id}", f"Obtaining payload information for payload {payload_id}")
+        return PayloadInformation.from_json(req.json())
+
+    def get_module_payloads(self, name):
+        """
+        Return 'PayloadInformation` objects for the all revisions of the payload with the given name
+        """
+        req = self.request("GET", f"/module/{encode_name(name)}/payloads", f"Obtaining payload information for module {name}")
+        return [PayloadInformation.from_json(p) for p in req.json()]
 
     def get_payloads(self, global_tag=None):
         """

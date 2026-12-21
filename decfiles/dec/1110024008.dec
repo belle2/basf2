@@ -1,7 +1,7 @@
 # EventType: 1110024008
-# Descriptor: [B0 -> pi0 [eta -> pi+ pi- [pi0 -> gamma gamma]]]cc
+# Descriptor: [B0 -> [pi0 -> gamma gamma] [eta -> pi+ pi- [pi0 -> gamma gamma]]]cc
 # NickName: Bd_pi0eta,pipipi0_SSD_CP
-# Documentation: [B0 -> pi0 [eta -> pi+ pi- [pi0 -> gamma gamma]]]cc
+# Documentation: [B0 -> [pi0 -> gamma gamma] [eta -> pi+ pi- [pi0 -> gamma gamma]]]cc
 # Responsible: Yiwei Huang
 # Email: huangyw@mail.nankai.edu.cn
 # Tested: yes
@@ -19,7 +19,7 @@ Decay Upsilon(4S)
 Enddecay
 
 Decay B0sig
-  1.0 pi0 etasig SSD_CP dm 0.0 1.0 minusTwoBeta 1.0 gamma 1.0 minusGamma;
+  1.0 pi0sig etasig SSD_CP dm 0.0 1.0 minusTwoBeta 1.0 gamma 1.0 minusGamma;
 Enddecay
 CDecay anti-B0sig
 

@@ -1,0 +1,40 @@
+# EventType: 121305210a
+# Descriptor: [B+ -> [anti-D0 -> [K_S0 -> pi+ pi-] pi+ pi- [pi0 -> gamma gamma]] pi+]cc
+# NickName: Bu_antiD0pi,KSpipipi0,pipi_PHSP
+# Documentation: [B+ -> [anti-D0 -> [K_S0 -> pi+ pi-] pi+ pi- [pi0 -> gamma gamma]] pi+]cc
+# Responsible: Yiwei Huang
+# Email: huangyw@mail.nankai.edu.cn
+# Tested: yes
+# PhysicsWG: BHadronic
+# Cuts: None
+# Date: 2026/11/30
+
+Alias K_S0sig K_S0
+Alias pi0sig pi0
+
+Decay Upsilon(4S)
+  0.50000 B+sig B- VSS;
+  0.50000 B+ B-sig VSS;
+Enddecay
+
+Decay B-sig
+  0.00491 D0sig pi- PHSP;
+  # 0.00037 D0sig K-                       PHSP;
+Enddecay
+CDecay B+sig
+
+Decay D0sig
+  0.006000000 K_S0sig pi+ pi- pi0sig PHSP;
+  # 0.0018    pi+ pi- pi0sig                   D_DALITZ;
+Enddecay
+CDecay anti-D0sig
+
+Decay pi0sig
+  1 gamma gamma PHSP;
+Enddecay
+
+Decay K_S0sig
+  0.691321852 pi+ pi- PHSP;
+Enddecay
+
+End

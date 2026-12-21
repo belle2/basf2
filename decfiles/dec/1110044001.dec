@@ -1,0 +1,37 @@
+# EventType: 1110044001
+# Descriptor: [B0 -> [pi0 -> gamma gamma] [eta' -> pi+ pi- [eta -> pi- pi+ [pi0 -> gamma gamma]]]]cc
+# NickName: Bd_pi0etap,pipieta,pipipi0
+# Documentation: [B0 -> [pi0 -> gamma gamma] [eta' -> pi+ pi- [eta -> pi- pi+ [pi0 -> gamma gamma]]]]cc
+# Responsible: Yiwei Huang
+# Email: huangyw@mail.nankai.edu.cn
+# Tested: yes
+# PhysicsWG: BHadronic
+# Cuts: None
+# Date: 2026/11/30
+
+Alias etapsig eta'
+Alias etasig eta
+Alias pi0sig pi0
+
+Decay Upsilon(4S)
+  1.0 B0sig anti-B0sig B0 anti-B0 VSS_BMIX dm;
+Enddecay
+
+Decay B0sig
+  1.00 pi0sig etapsig SSD_CP dm 0.0 1.0 minusTwoBeta 1.0 gamma 1.0 minusGamma;
+Enddecay
+CDecay anti-B0sig
+
+Decay pi0sig
+  0.98799 gamma gamma PHSP;
+Enddecay
+
+Decay etapsig
+  0.4430 pi+ pi- etasig PHOTOS PHSP;
+Enddecay
+
+Decay etasig
+  0.2260 pi- pi+ pi0sig PHOTOS ETA_DALITZ;
+Enddecay
+
+End

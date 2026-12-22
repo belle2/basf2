@@ -14,6 +14,7 @@ Minimal FTL simulation / digitization smoke test (step0).
 
 Runs ParticleGun → Geometry (VTX + FTL + CDCReduced) → add_simulation(components=["VTX", "FTL"])
 and checks that FTLSimHits, FTLTrueHits and FTLDigits are produced.
+The sensor, cell, charge, time and MC particles of each FTLDigit are printed.
 
 Usage:
   basf2 ftl/examples/ftlSimulationTest.py -- --nevents 5
@@ -45,7 +46,7 @@ b2.conditions.prepend_globaltag(args.globaltag)
 
 
 class CountFTL(b2.Module):
-    """Count FTL sim/digit collections and fail if empty."""
+    """Count FTL sim/digit collections, print each digit and fail if empty."""
 
     def initialize(self):
         self.n_sim = 0
@@ -66,6 +67,14 @@ class CountFTL(b2.Module):
         if nd > 0:
             self.n_evt_with_digit += 1
         b2.B2INFO(f"evt: FTLSimHits={ns} FTLTrueHits={nt} FTLDigits={nd}")
+        for i, digit in enumerate(digits):
+            time = digit.getTime()
+            time_str = f"{time:.3f} ns" if Belle2.FTLDigit.isTimed(time) else "none"
+            pdgs = [particle.getPDG() for particle in digit.getRelationsTo("MCParticles")]
+            b2.B2INFO(
+                f"  digit {i}: sensor={digit.getSensorID()} uCell={digit.getUCellID()} vCell={digit.getVCellID()} "
+                f"charge={digit.getCharge():.0f} ADU time={time_str} MC PDG={pdgs}"
+            )
 
     def terminate(self):
         b2.B2INFO("=== FTLSimulationTest summary ===")
@@ -86,7 +95,7 @@ main.add_module("EventInfoPrinter")
 main.add_module(
     "ParticleGun",
     pdgCodes=[211, -211, 13, -13],
-    nTracks=8,
+    nTracks=1,
     momentumGeneration="uniformPt",
     momentumParams=[0.05, 0.5],
     thetaGeneration="uniform",

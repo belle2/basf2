@@ -146,7 +146,7 @@ void FTLDigitSorterModule::event()
     // Saturation of the readout: a piled-up hit cannot exceed the ADC range
     const double maxCharge = info.getApplyBinaryReadout() ? 1.0 : static_cast<double>(info.getMaxADUCode());
 
-    const FTL::Pixel* lastpx(0);
+    const FTL::Pixel* lastpx = nullptr;
     // Time of the latest digit merged into the current one, the pile-up window is counted from it
     float lastTime = FTLDigit::c_noTime;
     for (const FTL::Pixel& px : pixels) {

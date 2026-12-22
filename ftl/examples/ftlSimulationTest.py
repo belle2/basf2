@@ -12,7 +12,7 @@
 """
 Minimal FTL simulation / digitization smoke test (step0).
 
-Runs ParticleGun → Geometry (VTX + FTL + CDCReduced) → add_simulation(useFTL)
+Runs ParticleGun → Geometry (VTX + FTL + CDCReduced) → add_simulation(components=["VTX", "FTL"])
 and checks that FTLSimHits, FTLTrueHits and FTLDigits are produced.
 
 Usage:
@@ -110,7 +110,7 @@ main.add_module(
     useDB=False,
 )
 
-add_simulation(main, bkgfiles=None, useVTX=True, useFTL=True, simulateT0jitter=False)
+add_simulation(main, components=["VTX", "FTL"], bkgfiles=None, useVTX=True, simulateT0jitter=False)
 main.add_module(CountFTL())
 
 b2.print_path(main)

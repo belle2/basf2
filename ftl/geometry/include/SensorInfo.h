@@ -28,8 +28,7 @@ namespace Belle2 {
         m_electronToADU(0), m_maxADUCode(0), m_applyPoissonSmearing(true), m_applyIntegrationWindow(true),
         m_segmentLength(0), m_electronGroupSize(0), m_electronStepTime(0), m_electronMaxSteps(0), m_hardwareDelay(0),
         m_ADCunit(0), m_cloudSize(0), m_gq(0), m_X0average(0), m_tanLorentzAngle(0), m_resolutionCoefficientU(0),
-        m_resolutionCoefficientV(0), m_timmingResolution(0),
-        m_integrationStart(0), m_integrationEnd(0)
+        m_resolutionCoefficientV(0), m_integrationStart(0), m_integrationEnd(0), m_timmingResolution(0)
       {
         m_hallFactor = (1.13 + 0.0008 * (m_temperature - 273));
         cook();

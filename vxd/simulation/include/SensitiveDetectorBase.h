@@ -39,7 +39,7 @@ namespace Belle2 {
         Simulation::SensitiveDetectorBase((info->getType() == SensorInfoBase::PXD ? "PXD " :
                                            info->getType() == SensorInfoBase::SVD ? "SVD " :
                                            info->getType() == SensorInfoBase::VTX ? "VTX " :
-                                           info->getType() == SensorInfoBase::STL ? "STL " : "FTL") + (std::string)info->getID(),
+                                           info->getType() == SensorInfoBase::STL ? "STL " : "FTL ") + (std::string)info->getID(),
                                           info->getType() == SensorInfoBase::PXD ? Const::PXD :
                                           info->getType() == SensorInfoBase::SVD ? Const::SVD :
                                           info->getType() == SensorInfoBase::VTX ? Const::VTX :

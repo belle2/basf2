@@ -137,8 +137,8 @@ void FTLDigitizerModule::event()
   for (Sensors::value_type& sensor : m_sensors) {
     sensor.second.clear();
   }
-  m_currentSensor = 0;
-  m_currentSensorInfo = 0;
+  m_currentSensor = nullptr;
+  m_currentSensorInfo = nullptr;
   //Clear return value
   setReturnValue(0);
 

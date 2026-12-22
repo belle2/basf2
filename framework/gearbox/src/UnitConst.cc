@@ -319,8 +319,7 @@ const Const::DetectorSet Const::VXDDetectors::c_set = Const::PXD + Const::SVD + 
 
 const Const::DetectorSet Const::TrackingDetectors::c_set = Const::PXD + Const::SVD + Const::VTX + Const::STL + Const::CDC;
 
-const Const::DetectorSet Const::PIDDetectors::c_set = Const::SVD + Const::CDC + Const::TOP + Const::ARICH + Const::ECL + Const::KLM
-                                                      + Const::FTL;
+const Const::DetectorSet Const::PIDDetectors::c_set = Const::SVD + Const::CDC + Const::TOP + Const::ARICH + Const::ECL + Const::KLM;
 
 
 const Const::DetectorSet Const::allDetectors = Const::IR + Const::PXD + Const::SVD + Const::CDC +

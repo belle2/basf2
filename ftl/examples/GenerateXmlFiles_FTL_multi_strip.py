@@ -29,11 +29,11 @@ fileNameC = f"FTL-{R_}-Components.xml"
 
 f = open('../data/' + fileNameC, 'w')
 
-# Mechanical margins around the active area [mm]
+# Mechanical margins around the active area in r-phi [mm]
+# There is no margin along z: the sensors do not overlap there, and the sensor length
+# in the config already divides the ladder length given by the acceptance angles
 MECH_MARGIN_W = 4.0
-MECH_MARGIN_L = 4.0
 ACTIVE_MARGIN_W = 3.0
-ACTIVE_MARGIN_L = 3.0
 
 # Passive r-phi border on EACH side of the active area, as a fraction of activeW.
 # Example: 0.27 → passive strip width = 27% of active width per side (54% total).
@@ -50,12 +50,12 @@ Xi = 0.001  # 0.002
 
 # Active (sensitive) size from config — digitization pixels cover this region only
 activeW = conf_['sensor_width_mm'] + ACTIVE_MARGIN_W
-activeL = conf_['sensor_length_mm'] + ACTIVE_MARGIN_L
+activeL = conf_['sensor_length_mm']
 
 # Physical module: extra passive width in r-phi for windmill overlap (z length unchanged)
 passive_margin_u = PASSIVE_FRAC_U_PER_SIDE * activeW
 sensorW = activeW + 2.0 * passive_margin_u
-sensorL = conf_['sensor_length_mm'] + MECH_MARGIN_L
+sensorL = conf_['sensor_length_mm']
 # sensorH = 0.700  # str(X0Si*X*1e3)  0.75%X0
 # sensorH = 3.3   # str(X0Si*X*1e3)   3.5%X0
 sensorH = 1.14   # str(X0Si*X*1e3)   1.2%X0
@@ -138,7 +138,8 @@ for layer in [15]:
 
     type = 'layerftl'
     nsensor = conf_['n_sensors_z']
-    start = conf_['z_min_mm']  # + sensorL/2.
+    # z_min_mm is the edge of the ladder, the sensor positions are the sensor centers
+    start = conf_['z_min_mm'] + sensorL/2.
     gap = conf_['gap_z_mm']
     n_phi = conf_['n_ladders_phi']
     R = conf_['radius_mm']

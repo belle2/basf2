@@ -140,7 +140,7 @@ namespace Belle2 {
         sensor.getDouble("TanLorentzAngle"),
         sensor.getDouble("ResolutionCoefficientU"),
         sensor.getDouble("ResolutionCoefficientV"),
-        sensor.getDouble("TimingResolution")
+        sensor.getTime("TimingResolution")
       );
       info->setIntegrationWindow(
         sensor.getTime("IntegrationStart"),

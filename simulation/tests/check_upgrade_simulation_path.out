@@ -152,6 +152,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['CDC', 'TOP', 'ARICH', 'KLM']
   13. BGOverlayExecutor_TRGCDC
@@ -163,6 +164,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['CDC']
   14. CDCTriggerTSF
@@ -408,8 +410,12 @@
       timquality_threshold_fine=10.0
       timquality_threshold_sfin=-1.0
   29. VTXDigitizer
+      ApplyTDC=True
       ChargeCollectionEfficiency=1.0
       Digits=
+      HitOrGroupWidth=8
+      HitOrLayers=[3, 4, 5]
+      HitOrs=
       MCParticles=
       SimHits=
       ToT2DAC=10.100000381469727
@@ -428,6 +434,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['VTX']
   31. VTXDigitSorter
@@ -459,6 +466,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['STL']
   34. STLDigitSorter

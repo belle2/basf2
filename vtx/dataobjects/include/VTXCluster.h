@@ -32,7 +32,7 @@ namespace Belle2 {
       m_sensorID(0), m_uPosition(0), m_vPosition(0), m_uPositionSigma(1),
       m_vPositionSigma(1), m_uvRho(0),  m_clsCharge(0), m_seedCharge(0),
       m_clsSize(0), m_uSize(0), m_vSize(0), m_uStart(0), m_vStart(0),
-      m_clsKind(0) {}
+      m_clsKind(0), m_clsTime(0), m_clsTimeSigma(0) {}
 
     /** Constructor.
      * @param sensorID Sensor compact ID.
@@ -50,12 +50,13 @@ namespace Belle2 {
     VTXCluster(VxdID sensorID, float uPosition, float vPosition, float uError,
                float vError, float uvRho, unsigned short clsCharge, unsigned short seedCharge,
                unsigned short clsSize, unsigned short uSize, unsigned short vSize,
-               unsigned short uStart, unsigned short vStart):
+               unsigned short uStart, unsigned short vStart, float clsTime = 0, float clsTimeSigma = 0):
       m_sensorID(sensorID), m_uPosition(uPosition), m_vPosition(vPosition),
       m_uPositionSigma(uError), m_vPositionSigma(vError),
       m_uvRho(uvRho), m_clsCharge(clsCharge),
       m_seedCharge(seedCharge),  m_clsSize(clsSize), m_uSize(uSize),
-      m_vSize(vSize), m_uStart(uStart), m_vStart(vStart), m_clsKind(0)
+      m_vSize(vSize), m_uStart(uStart), m_vStart(vStart), m_clsKind(0),
+      m_clsTime(clsTime), m_clsTimeSigma(clsTimeSigma)
     {}
 
     /** Constructor for who want to add also cluster kind in one step.
@@ -75,12 +76,13 @@ namespace Belle2 {
     VTXCluster(VxdID sensorID, float uPosition, float vPosition, float uError,
                float vError, float uvRho, unsigned short clsCharge, unsigned short seedCharge,
                unsigned short clsSize, unsigned short uSize, unsigned short vSize,
-               unsigned short uStart, unsigned short vStart, int clsKind):
+               unsigned short uStart, unsigned short vStart, int clsKind, float clsTime = 0, float clsTimeSigma = 0):
       m_sensorID(sensorID), m_uPosition(uPosition), m_vPosition(vPosition),
       m_uPositionSigma(uError), m_vPositionSigma(vError),
       m_uvRho(uvRho), m_clsCharge(clsCharge),
       m_seedCharge(seedCharge),  m_clsSize(clsSize), m_uSize(uSize),
-      m_vSize(vSize), m_uStart(uStart), m_vStart(vStart), m_clsKind(clsKind)
+      m_vSize(vSize), m_uStart(uStart), m_vStart(vStart), m_clsKind(clsKind),
+      m_clsTime(clsTime), m_clsTimeSigma(clsTimeSigma)
     {}
 
     /** Constructor for who want to add also cluster kind, shape indices and eta values in one step.
@@ -103,12 +105,13 @@ namespace Belle2 {
                float vError, float uvRho, unsigned short clsCharge, unsigned short seedCharge,
                unsigned short clsSize, unsigned short uSize, unsigned short vSize,
                unsigned short uStart, unsigned short vStart, int clsKind, const std::vector<float>& etaValues,
-               const std::vector<int>& shapeIndices):
+               const std::vector<int>& shapeIndices, float clsTime = 0, float clsTimeSigma = 0):
       m_sensorID(sensorID), m_uPosition(uPosition), m_vPosition(vPosition),
       m_uPositionSigma(uError), m_vPositionSigma(vError),
       m_uvRho(uvRho), m_clsCharge(clsCharge),
       m_seedCharge(seedCharge),  m_clsSize(clsSize), m_uSize(uSize),
-      m_vSize(vSize), m_uStart(uStart), m_vStart(vStart), m_clsKind(clsKind), m_etaValues(etaValues), m_shapeIndices(shapeIndices)
+      m_vSize(vSize), m_uStart(uStart), m_vStart(vStart), m_clsKind(clsKind), m_etaValues(etaValues), m_shapeIndices(shapeIndices),
+      m_clsTime(clsTime), m_clsTimeSigma(clsTimeSigma)
     {}
 
     /** Get the sensor ID.
@@ -211,6 +214,16 @@ namespace Belle2 {
      */
     void setRho(float NewRho) { m_uvRho = NewRho; }
 
+    /** Get charge-weighted mean PTD leading-edge time in ns (0 if the cluster
+     * has no matched HitOr timestamp). */
+    float getClsTime() const { return m_clsTime; }
+    /** Get RMS spread of the pixel TDC times in the cluster, in ns. */
+    float getClsTimeSigma() const { return m_clsTimeSigma; }
+    /** Set cluster TDC time in ns. */
+    void setClsTime(float time) { m_clsTime = time; }
+    /** Set cluster TDC time RMS in ns. */
+    void setClsTimeSigma(float sigma) { m_clsTimeSigma = sigma; }
+
     /** Get vector of sector shape indices. Sectors in thetaU and thetaV are numbered ++, -+, --, +-.
      */
     const std::vector<int>& getSectorShapeIndices() const { return m_shapeIndices; }
@@ -244,9 +257,10 @@ namespace Belle2 {
     int m_clsKind;                /**< Cluster kind */
     std::vector<float> m_etaValues;    /**< Vector of eta values for four angle sectors */
     std::vector<int> m_shapeIndices;   /**< Vector of shape indices for four angle sectors */
+    float m_clsTime;              /**< Charge-weighted mean TDC time in ns */
+    float m_clsTimeSigma;         /**< RMS of pixel TDC times in ns */
 
-
-    ClassDef(VTXCluster, 5)
+    ClassDef(VTXCluster, 6)
   };
 
 

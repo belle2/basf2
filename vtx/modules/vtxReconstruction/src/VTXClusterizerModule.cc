@@ -18,10 +18,13 @@
 #include <mdst/dataobjects/MCParticle.h>
 #include <vtx/dataobjects/VTXDigit.h>
 #include <vtx/dataobjects/VTXCluster.h>
+#include <vtx/dataobjects/VTXHitOr.h>
 #include <vtx/dataobjects/VTXTrueHit.h>
 #include <vtx/geometry/SensorInfo.h>
+#include <unordered_set>
 
 #include <vtx/reconstruction/VTXClusterPositionEstimator.h>
+#include <TRandom.h>
 
 using namespace std;
 using namespace Belle2;
@@ -38,7 +41,7 @@ REG_MODULE(VTXClusterizer);
 
 VTXClusterizerModule::VTXClusterizerModule() : Module()
   , m_elNoise(0.7), m_cutSeed(1.0), m_cutAdjacent(1.0), m_cutCluster(1.0)
-  , m_cutAdjacentSignal(0), m_sizeHeadTail(3), m_clusterCacheSize(0)
+  , m_cutAdjacentSignal(0), m_hitOrGroupWidth(8), m_timeResolution(6.0), m_sizeHeadTail(3), m_clusterCacheSize(0)
 {
   //Set module properties
   setDescription("Cluster VTXHits");
@@ -57,6 +60,9 @@ VTXClusterizerModule::VTXClusterizerModule() : Module()
            "Minimum cluster size to switch to Analog head tail algorithm for cluster center",
            m_sizeHeadTail);
   addParam("Digits", m_storeDigitsName, "Digits collection name", string(""));
+  addParam("HitOrs", m_storeHitOrsName, "HitOr collection name", string(""));
+  addParam("HitOrGroupWidth", m_hitOrGroupWidth, "Columns per HitOr / PTD trigger group (OBELIX-1: 8)", 8);
+  addParam("TimeResolution", m_timeResolution, "Post-calibration cluster time resolution in ns (0 = no smearing)", 6.0);
   addParam("Clusters", m_storeClustersName, "Cluster collection name",
            string(""));
   addParam("TrueHits", m_storeTrueHitsName, "TrueHit collection name",
@@ -71,11 +77,13 @@ void VTXClusterizerModule::initialize()
   //Register collections
   StoreArray<VTXCluster> storeClusters(m_storeClustersName);
   StoreArray<VTXDigit>   storeDigits(m_storeDigitsName);
+  StoreArray<VTXHitOr>   storeHitOrs(m_storeHitOrsName);
   StoreArray<VTXTrueHit> storeTrueHits(m_storeTrueHitsName);
   StoreArray<MCParticle> storeMCParticles(m_storeMCParticlesName);
 
   storeClusters.registerInDataStore(DataStore::c_ErrorIfAlreadyRegistered);
   storeDigits.isRequired();
+  storeHitOrs.isOptional();
   storeTrueHits.isOptional();
   storeMCParticles.isOptional();
 
@@ -98,6 +106,7 @@ void VTXClusterizerModule::initialize()
   //Now save all names to speed creation later, mainly if they had default names
   m_storeClustersName = storeClusters.getName();
   m_storeDigitsName = storeDigits.getName();
+  m_storeHitOrsName = storeHitOrs.getName();
   m_storeTrueHitsName = storeTrueHits.getName();
   m_storeMCParticlesName = storeMCParticles.getName();
 
@@ -168,6 +177,16 @@ void VTXClusterizerModule::event()
   createRelationLookup(relDigitTrueHit, m_trueRelation, storeDigits.getEntries());
 
   m_cache->clear();
+  m_hitOrLookup.clear();
+  const StoreArray<VTXHitOr> storeHitOrs(m_storeHitOrsName);
+  if (storeHitOrs.isValid()) {
+    for (const VTXHitOr& hitOr : storeHitOrs) {
+      if (hitOr.getTime() == 0) continue;
+      auto& byGroup = m_hitOrLookup[hitOr.getSensorID().getID()];
+      auto [it, inserted] = byGroup.emplace(hitOr.getTriggerGroup(), hitOr.getTime());
+      if (!inserted && hitOr.getTime() < it->second) it->second = hitOr.getTime();
+    }
+  }
 
   //We require all pixels are already sorted and directly cluster them. Once
   //the sensorID changes, we write out all existing clusters and continue.
@@ -277,6 +296,23 @@ void VTXClusterizerModule::writeClusters(VxdID sensorID)
   vector<pair<unsigned int, float> > digit_weights;
 
 
+  // Count how many valid clusters touch each trigger group on this sensor;
+  // if > 1 cluster shares a trigger group, HitOr matching is ambiguous and fails.
+  std::unordered_map<unsigned short, int> clusterCountByGroup;
+  const auto hitOrIt = (m_hitOrGroupWidth > 0) ? m_hitOrLookup.find(sensorID.getID()) : m_hitOrLookup.end();
+  if (hitOrIt != m_hitOrLookup.end()) {
+    for (ClusterCandidate& cls : *m_cache) {
+      if (!(cls.size() > 0 && m_noiseMap(cls.getCharge(), m_cutCluster) && m_noiseMap(cls.getSeed(), m_cutSeed))) continue;
+      std::unordered_set<unsigned short> seenGroups;
+      for (const VTX::Pixel& px : cls.pixels()) {
+        seenGroups.insert(px.getU() / m_hitOrGroupWidth);
+      }
+      for (unsigned short tg : seenGroups) {
+        ++clusterCountByGroup[tg];
+      }
+    }
+  }
+
   for (ClusterCandidate& cls : *m_cache) {
     //Check for noise cuts
     if (!(cls.size() > 0 && m_noiseMap(cls.getCharge(), m_cutCluster) && m_noiseMap(cls.getSeed(), m_cutSeed))) continue;
@@ -289,8 +325,22 @@ void VTXClusterizerModule::writeClusters(VxdID sensorID)
     digit_weights.reserve(cls.size());
 
     const Pixel& seed = cls.getSeed();
+    // Charge-weighted mean/RMS of matched HitOr PTD times (0 if unmatched/ambiguous)
+    double timeWeight(0), timeSum(0), timeSumSq(0);
 
     for (const VTX::Pixel& px : cls.pixels()) {
+      if (hitOrIt != m_hitOrLookup.end() && px.getCharge() > 0) {
+        unsigned short tg = px.getU() / m_hitOrGroupWidth;
+        if (clusterCountByGroup[tg] == 1) {
+          auto tgIt = hitOrIt->second.find(tg);
+          if (tgIt != hitOrIt->second.end()) {
+            double hTime = tgIt->second;
+            timeWeight += px.getCharge();
+            timeSum += px.getCharge() * hTime;
+            timeSumSq += px.getCharge() * hTime * hTime;
+          }
+        }
+      }
       //Add the Pixel information to the two projections
       projU.add(px.getU(), info.getUCellPosition(px.getU()), px.getCharge());
       projV.add(px.getV(), info.getVCellPosition(px.getV()), px.getCharge());
@@ -364,12 +414,19 @@ void VTXClusterizerModule::writeClusters(VxdID sensorID)
                             projV.getMinCell(), projV.getSize(), +1.0, -1.0);
 
 
+    double clsTime = timeWeight > 0 ? timeSum / timeWeight : 0;
+    double clsTimeSigma = timeWeight > 0 ? sqrt(std::max(0., timeSumSq / timeWeight - clsTime * clsTime)) : 0;
+    if (timeWeight > 0 && m_timeResolution > 0) {
+      clsTime += gRandom->Gaus(0., m_timeResolution);
+      if (clsTime == 0) clsTime = 1e-6; // 0 is reserved for "no timestamp"
+    }
+
     //Store Cluster into Datastore ...
     int clsIndex = storeClusters.getEntries();
     storeClusters.appendNew(sensorID, projU.getPos(), projV.getPos(), projU.getError(), projV.getError(),
                             rho, cls.getCharge(), seed.getCharge(),
                             cls.size(), projU.getSize(), projV.getSize(), projU.getMinCell(), projV.getMinCell(), clusterkind,
-                            sectorEtaValues, sectorShapeIndices
+                            sectorEtaValues, sectorShapeIndices, clsTime, clsTimeSigma
                            );
 
     //Create Relations to this Digit

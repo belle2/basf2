@@ -24,6 +24,8 @@
 #include <mdst/dataobjects/MCParticle.h>
 #include <vtx/dataobjects/VTXTrueHit.h>
 #include <vtx/dataobjects/VTXDigit.h>
+#include <vtx/dataobjects/VTXHitOr.h>
+#include <algorithm>
 #include <cmath>
 
 #include <TRandom.h>
@@ -50,6 +52,7 @@ VTXDigitizerModule::VTXDigitizerModule() :
   setPropertyFlags(c_ParallelProcessingCertified);
   addParam("MCParticles", m_storeMCParticlesName, "MCParticle collection name", string(""));
   addParam("Digits", m_storeDigitsName, "Digits collection name", string(""));
+  addParam("HitOrs", m_storeHitOrsName, "HitOr collection name", string(""));
   addParam("SimHits", m_storeSimHitsName, "SimHit collection name", string(""));
   addParam("TrueHits", m_storeTrueHitsName, "TrueHit collection name", string(""));
   addParam("UseToTCalibration", m_useTotCalibration, "Apply ToT calibration", false);
@@ -59,6 +62,10 @@ VTXDigitizerModule::VTXDigitizerModule() :
   addParam("ToTCoefficientC", m_totCalibrationC, "ToT calibration coefficient C in ToT = A*Q + B - C/(Q-T) ", float(1.4e2));
   addParam("ToTCoefficientT", m_totCalibrationT, "ToT calibration coefficient T in ToT = A*Q + B - C/(Q-T) ", float(4e1));
   addParam("ChargeCollectionEfficiency", m_cce, "Fraction CE of deposited charge that is collected", float(1.0));
+  addParam("ApplyTDC", m_applyTDC, "Apply synthetic per-trigger-group PTD leading-edge timestamp", true);
+  addParam("HitOrLayers", m_hitOrLayers, "VTX layers for which HitOr timing objects are emitted",
+           std::vector<int> {3, 4, 5});
+  addParam("HitOrGroupWidth", m_hitOrGroupWidth, "Columns per HitOr / PTD trigger group (OBELIX-1: 8)", 8);
 
 
 
@@ -70,6 +77,8 @@ void VTXDigitizerModule::initialize()
   //Register output collections
   StoreArray<VTXDigit> storeDigits(m_storeDigitsName);
   storeDigits.registerInDataStore();
+  StoreArray<VTXHitOr> storeHitOrs(m_storeHitOrsName);
+  storeHitOrs.registerInDataStore();
   StoreArray<MCParticle> storeParticles(m_storeMCParticlesName);
   storeDigits.registerRelationTo(storeParticles);
   StoreArray<VTXTrueHit> storeTrueHits(m_storeTrueHitsName);
@@ -302,6 +311,24 @@ inline double pol3(double x, const double* c)
   return c[0] + x * (c[1] + x * (c[2] + x * c[3]));
 };
 
+double VTXDigitizerModule::driftTime(const ROOT::Math::XYZVector& r)
+{
+  const SensorInfo& info = *m_currentSensorInfo;
+  double distToReadout = 0.5 * info.getThickness() - r.z();
+  if (distToReadout <= 0) return 0;
+  // Integrate dz / v_z(z) to the readout plane (3 midpoint steps).
+  double time = 0;
+  const int nSteps = 3;
+  for (int i = 0; i < nSteps; ++i) {
+    double zMid = r.z() + (i + 0.5) / nSteps * distToReadout;
+    ROOT::Math::XYZVector E = info.getEField(ROOT::Math::XYZVector(r.x(), r.y(), zMid));
+    ROOT::Math::XYZVector v = info.getDriftVelocity(E, m_currentBField);
+    if (v.Z() <= 0) return 0; // no drift field at this depth: do not invent a time
+    time += (distToReadout / nSteps) / v.Z();
+  }
+  return time; // cm / (cm/ns) = ns
+}
+
 void VTXDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double electrons)
 {
 
@@ -313,6 +340,8 @@ void VTXDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double elec
   // Two configurations: with default B field (B~1.5T) and B=0T
   double lorentzShift = fabs(m_currentBField.y()) > Unit::T ? info.getTanLorentzAngle() * distAlongEfield : 0;
   double sigmaDiffus = sqrt(info.getCloudSize() *  distAlongEfield);
+  // Arrival time at the readout plane; diffusion spread folds into TDC jitter.
+  double arrivalTime = m_currentHit->getGlobalTime() + driftTime(r);
 
   int nGroups = (int)(electrons / info.getElectronGroupSize()) + 1;
   double groupCharge = electrons / nGroups;
@@ -323,7 +352,7 @@ void VTXDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double elec
 
     // Cloud is not trapped, save it anyway into the closest pixel
     int iu = info.getUCellID(uPos, vPos, 1), iv = info.getVCellID(vPos, 1);
-    sensor[Digit(iu, iv)].add(groupCharge, m_currentParticle, m_currentTrueHit);
+    sensor[Digit(iu, iv)].add(groupCharge, m_currentParticle, m_currentTrueHit, arrivalTime);
   }
 
 }
@@ -390,6 +419,7 @@ void VTXDigitizerModule::saveDigits()
   StoreArray<MCParticle> storeMCParticles(m_storeMCParticlesName);
   StoreArray<VTXTrueHit> storeTrueHits(m_storeTrueHitsName);
   StoreArray<VTXDigit> storeDigits(m_storeDigitsName);
+  StoreArray<VTXHitOr> storeHitOrs(m_storeHitOrsName);
   RelationArray relDigitMCParticle(storeDigits, storeMCParticles,
                                    m_relDigitMCParticleName);
   RelationArray relDigitTrueHit(storeDigits, storeTrueHits,
@@ -400,7 +430,12 @@ void VTXDigitizerModule::saveDigits()
     auto sensorID = sensor.first;
     const SensorInfo& info =
       dynamic_cast<const SensorInfo&>(VXD::GeoCache::getInstance().getSensorInfo(sensorID));
-    double m_chargeThreshold = info.getChargeThreshold();
+    const bool emitHitOr = m_applyTDC && m_hitOrGroupWidth > 0 &&
+                           std::find(m_hitOrLayers.begin(), m_hitOrLayers.end(),
+                                     sensorID.getLayerNumber()) != m_hitOrLayers.end();
+    // Earliest true arrival time per trigger group (e.g. 8 columns in OBELIX-1);
+    // final resolution smearing is applied on clsTime in VTXClusterizer.
+    std::map<unsigned short, double> hitOrArrivals;
     for (Sensor::value_type& digitAndValue : sensor.second) {
       const Digit& d = digitAndValue.first;
       const DigitValue& v = digitAndValue.second;
@@ -439,7 +474,13 @@ void VTXDigitizerModule::saveDigits()
         charge = (int) charge % (int) info.getMaxADUCode();
       }
 
-      //Add the digit to datastore
+      if (emitHitOr && v.charge() > 0 && charge > 0) {
+        unsigned short tg = d.u() / m_hitOrGroupWidth;
+        auto [it, inserted] = hitOrArrivals.emplace(tg, v.time());
+        if (!inserted && v.time() < it->second) it->second = v.time();
+      }
+
+      //Add the digit to datastore (spatial + charge only; timing is in VTXHitOr)
       int digIndex = storeDigits.getEntries();
       storeDigits.appendNew(
         VTXDigit(sensorID, d.u(), d.v(), charge));
@@ -454,6 +495,9 @@ void VTXDigitizerModule::saveDigits()
         relDigitTrueHit.add(digIndex, v.truehits().begin(),
                             v.truehits().end());
       }
+    }
+    for (const auto& [tg, arrival] : hitOrArrivals) {
+      storeHitOrs.appendNew(sensorID, tg, arrival != 0 ? arrival : 1e-6);
     }
   }
 }

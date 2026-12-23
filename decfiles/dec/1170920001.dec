@@ -1,0 +1,29 @@
+# EventType: 1170920001
+# Descriptor: [B0 -> e tau (tau -> mu nu nu)]cc
+# NickName: Bd_etau_mununu
+# Documentation: LFV B0 -> e tau, tau -> mu nu nu
+# Tested: Yes
+# PhysicsWG: EWP
+# Responsible: Nihar Pawar
+# Email: ph24resch11018@iith.ac.in
+# Cuts: None
+# Date: 20261220
+
+Decay Upsilon(4S)
+1.0 B0sig anti-B0sig B0 anti-B0 VSS_BMIX dm;
+Enddecay
+
+Decay B0sig
+0.5 e+ tau-sig PHOTOS PHSP;
+0.5 e- tau+sig PHOTOS PHSP;
+Enddecay
+
+CDecay anti-B0sig
+
+Decay tau-sig
+1.0 mu- anti-nu_mu nu_tau PHOTOS TAULNUNU;
+Enddecay
+
+CDecay tau+sig
+
+End

@@ -15,8 +15,6 @@ Functions related to building or using the simulation/reconstruction geometry
 import basf2
 import re
 
-ALLOWED_COMPONENTS = ['STL', 'FTL', 'VTX', 'PXD', 'SVD', 'CDC', 'ECL', 'TOP', 'ARICH', 'KLM', 'TRG']
-
 
 def base_name(component: str) -> str:
     """

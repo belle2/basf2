@@ -504,6 +504,7 @@
       SVDShaperDigitsName=
       TOPDigitsName=
       VTXDigitsName=
+      VTXHitOrsName=
       bkgInfoName=
       components=['FTL']
   37. FTLDigitSorter

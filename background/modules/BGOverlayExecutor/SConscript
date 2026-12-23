@@ -1,6 +1,7 @@
 Import('env')
 
 env['LIBS'] = ['framework',
+               'ftl_dataobjects',
                'vtx_dataobjects',
                'stl_dataobjects',
                'pxd_dataobjects',

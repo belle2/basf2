@@ -22,6 +22,7 @@
 // SimHits
 #include <vtx/dataobjects/VTXSimHit.h>
 #include <stl/dataobjects/STLSimHit.h>
+#include <ftl/dataobjects/FTLSimHit.h>
 #include <pxd/dataobjects/PXDSimHit.h>
 #include <svd/dataobjects/SVDSimHit.h>
 #include <cdc/dataobjects/CDCSimHit.h>
@@ -118,6 +119,7 @@ void BeamBkgMixerModule::initialize()
   m_KLM = isComponentIncluded(components, "KLM");
   m_VTX = isComponentIncluded(components, "VTX");
   m_STL = isComponentIncluded(components, "STL");
+  m_FTL = isComponentIncluded(components, "FTL");
 
   // ignore these ones
 
@@ -261,6 +263,8 @@ void BeamBkgMixerModule::initialize()
       bkg.tree->SetBranchAddress("VTXSimHits", &m_simHits.VTX);
     if (m_STL and bkg.tree->GetBranch("STLSimHits"))
       bkg.tree->SetBranchAddress("STLSimHits", &m_simHits.STL);
+    if (m_FTL and bkg.tree->GetBranch("FTLSimHits"))
+      bkg.tree->SetBranchAddress("FTLSimHits", &m_simHits.FTL);
 
     if (m_BeamBackHits and bkg.tree->GetBranch("BeamBackHits"))
       bkg.tree->SetBranchAddress("BeamBackHits", &m_simHits.BeamBackHits);
@@ -311,6 +315,9 @@ void BeamBkgMixerModule::initialize()
   StoreArray<STLSimHit> stlSimHits;
   if (m_STL) stlSimHits.registerInDataStore();
 
+  StoreArray<FTLSimHit> ftlSimHits;
+  if (m_FTL) ftlSimHits.registerInDataStore();
+
   StoreArray<BeamBackHit> beamBackHits;
   if (m_BeamBackHits) beamBackHits.registerInDataStore();
 
@@ -357,6 +364,7 @@ void BeamBkgMixerModule::event()
   StoreArray<KLMSimHit> klmSimHits;
   StoreArray<VTXSimHit> vtxSimHits;
   StoreArray<STLSimHit> stlSimHits;
+  StoreArray<FTLSimHit> ftlSimHits;
   StoreArray<BeamBackHit> beamBackHits;
   StoreObjPtr<BackgroundInfo> bkgInfo("", DataStore::c_Persistent);
 
@@ -381,6 +389,7 @@ void BeamBkgMixerModule::event()
         addSimHits(klmSimHits, m_simHits.KLM, timeShift, m_minTime, m_maxTime);
         addSimHits(vtxSimHits, m_simHits.VTX, timeShift, m_minTime, m_maxTime);
         addSimHits(stlSimHits, m_simHits.STL, timeShift, m_minTime, m_maxTime);
+        addSimHits(ftlSimHits, m_simHits.FTL, timeShift, m_minTime, m_maxTime);
         addBeamBackHits(beamBackHits, m_simHits.BeamBackHits, timeShift,
                         m_minTime, m_maxTime);
       } else {

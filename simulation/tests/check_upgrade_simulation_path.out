@@ -146,6 +146,7 @@
   12. BGOverlayExecutor_CDC...KLM
       ARICHDigitsName=
       CDCHitsName=
+      FTLDigitsName=
       KLMDigitsName=
       PXDDigitsName=
       STLDigitsName=
@@ -158,6 +159,7 @@
   13. BGOverlayExecutor_TRGCDC
       ARICHDigitsName=
       CDCHitsName=CDCHits4Trg
+      FTLDigitsName=
       KLMDigitsName=
       PXDDigitsName=
       STLDigitsName=
@@ -428,6 +430,7 @@
   30. BGOverlayExecutor_VTX
       ARICHDigitsName=
       CDCHitsName=
+      FTLDigitsName=
       KLMDigitsName=
       PXDDigitsName=
       STLDigitsName=
@@ -460,6 +463,7 @@
   33. BGOverlayExecutor_STL
       ARICHDigitsName=
       CDCHitsName=
+      FTLDigitsName=
       KLMDigitsName=
       PXDDigitsName=
       STLDigitsName=
@@ -477,4 +481,39 @@
       particles=
       trimDigits=True
       truehits=
-  35. Sum_Simulation
+  35. FTLDigitizer
+      ChargeCollectionEfficiency=1.0
+      Digits=
+      DoubleHitResolution=0.0
+      MCParticles=
+      SimHits=
+      ToT2DAC=10.100000381469727
+      ToTCoefficientA=0.11800000071525574
+      ToTCoefficientB=1.2999999523162842
+      ToTCoefficientC=140.0
+      ToTCoefficientT=40.0
+      TrueHits=
+      UseToTCalibration=False
+  36. BGOverlayExecutor_FTL
+      ARICHDigitsName=
+      CDCHitsName=
+      FTLDigitsName=
+      KLMDigitsName=
+      PXDDigitsName=
+      STLDigitsName=
+      SVDShaperDigitsName=
+      TOPDigitsName=
+      VTXDigitsName=
+      VTXHitOrsName=
+      bkgInfoName=
+      components=['FTL']
+  37. FTLDigitSorter
+      digits=
+      digitsToMCParticles=
+      digitsToTrueHits=
+      doubleHitResolution=0.0
+      merge=True
+      particles=
+      trimDigits=True
+      truehits=
+  38. Sum_Simulation

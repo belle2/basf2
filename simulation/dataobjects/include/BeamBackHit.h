@@ -71,6 +71,9 @@ namespace Belle2 {
         case 6: return "ECL";
         case 7: return "EKLM";
         case 8: return "BKLM";
+        case 9: return "VTX";
+        case 10: return "STL";
+        case 11: return "FTL";
       }
       return "";
     }

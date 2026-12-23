@@ -98,6 +98,7 @@ void BeamBkgTagSetterModule::initialize()
   m_eclHits.isOptional();
   m_klmSimHits.isOptional();
   m_vtxSimHits.isOptional();
+  m_ftlSimHits.isOptional();
 
   // registration of beast simHits
   m_diaSimHits.isOptional();
@@ -126,6 +127,7 @@ void BeamBkgTagSetterModule::event()
     n += setBackgroundTag(m_eclHits);
     n += setBackgroundTag(m_klmSimHits);
     n += setBackgroundTag(m_vtxSimHits);
+    n += setBackgroundTag(m_ftlSimHits);
   }
   // BEAST addition
   if (m_phase == 1 || m_phase == 2) {

@@ -53,6 +53,7 @@ namespace Belle2 {
     else if (subDet ==  "BKLM") m_subDet = 8;
     else if (subDet ==  "VTX") m_subDet = 9;
     else if (subDet ==  "STL") m_subDet = 10;
+    else if (subDet ==  "FTL") m_subDet = 11;
     else m_subDet = 99;
 
     if (m_subDet == 6) {

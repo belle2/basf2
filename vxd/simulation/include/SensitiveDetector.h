@@ -18,12 +18,12 @@
 #endif
 
 namespace Belle2 {
-  /** Namespace to provide code needed by both Vertex Detectors, PXD, SVD, VTX and STL */
+  /** Namespace to provide code needed by both Vertex Detectors, PXD, SVD, VTX, STL and FTL */
   namespace VXD {
 
-    /** Sensitive Detector implementation of PXD, SVD, VTX and STL.
+    /** Sensitive Detector implementation of PXD, SVD, VTX, STL and FTL.
      * This class provides the actual implementation of the hit generation for
-     * PXD, SVD, VTX and STL. It is templated to be able to create the corresponding
+     * PXD, SVD, VTX. STL and FTL. It is templated to be able to create the corresponding
      * output collection.
      *
      * It generates two different kinds of Hits:

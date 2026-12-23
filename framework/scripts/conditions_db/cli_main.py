@@ -161,11 +161,12 @@ def command_tag_list(args, db=None):
     if not tagfilter.check_arguments():
         return 1
 
-    req = db.request("GET", "/globalTags", f"Getting list of globaltags{tagfilter}")
+    all_tags = db.get_globalTags(f"Getting list of globaltags{tagfilter}")
+    if all_tags is None:
+        return 1
 
-    # now let's filter the tags
     taglist = []
-    for item in req.json():
+    for item in all_tags.values():
         if not tagfilter.check(item["name"]):
             continue
         tagstatus = item["globalTagStatus"]["name"]
@@ -208,16 +209,11 @@ def print_globaltag(db, *tags):
             continue
 
         if isinstance(info, str):
-            try:
-                req = db.request("GET", f"/globalTag/{encode_name(info)}",
-                                 f"Getting info for globaltag {info}")
-            except ConditionsDB.RequestError as e:
-                # ok, there's an error for this one, let's continue with the other
-                # ones
-                B2ERROR(str(e))
+            B2INFO(f"Getting info for the GT {info}")
+            info = db.get_globalTagInfo(info)
+            if info is None:
+                # error already printed by the get_globalTagInfo, continue with others
                 continue
-
-            info = req.json()
 
         created = parse_date(info["dtmIns"])
         modified = parse_date(info["dtmMod"])
@@ -340,12 +336,11 @@ def command_tag_modify(args, db=None):
 
     set_cdb_authentication_token(db, args.auth_token)
 
-    # first we need to get the old tag information
-    req = db.request("GET", f"/globalTag/{encode_name(args.tag)}",
-                     f"Getting info for globaltag {args.tag}")
+    B2INFO(f"Getting info for the GT {args.tag}")
+    info = db.get_globalTagInfo(args.tag)
+    if info is None:
+        return 1
 
-    # now we update the tag information
-    info = req.json()
     old_name = info["name"]
     changed = False
     for key in ["name", "description"]:
@@ -393,9 +388,10 @@ def command_tag_clone(args, db=None):
     set_cdb_authentication_token(db, args.auth_token)
 
     # first we need to get the old tag information
-    req = db.request("GET", f"/globalTag/{encode_name(args.tag)}",
-                     f"Getting info for globaltag {args.tag}")
-    info = req.json()
+    B2INFO(f"Getting info for the GT {args.tag}")
+    info = db.get_globalTagInfo(args.tag)
+    if info is None:
+        return 1
 
     # now we clone the tag. id came from the database so no need for escape
     req = db.request("POST", "/globalTags/{globalTagId}".format(**info),
@@ -715,16 +711,13 @@ def command_iov(args, db):
     args.run_range = IntervalOfValidity(args.run_range) if args.run_range else None
 
     if args.run is not None:
-        msg = f"Obtaining list of iovs for globaltag {args.tag}, exp={args.run[0]}, run={args.run[1]}{iovfilter}"
-        req = db.request("GET", "/iovPayloads", msg, params={'gtName': args.tag, 'expNumber': args.run[0],
-                                                             'runNumber': args.run[1]})
+        items = db.get_raw_iovs(args.tag, args.run[0], args.run[1], message=f"{iovfilter}")
     else:
-        msg = f"Obtaining list of iovs for globaltag {args.tag}{iovfilter}{run_range_str}"
-        req = db.request("GET", f"/globalTag/{encode_name(args.tag)}/globalTagPayloads", msg)
+        items = db.get_raw_iovs(args.tag, message=f"{iovfilter}{run_range_str}")
 
     with Pager(f"List of IoVs{iovfilter}{run_range_str}{' (detailed)' if args.detail else ''}", True):
         payloads = []
-        for item in req.json():
+        for item in items:
             payload = item["payload" if 'payload' in item else "payloadId"]
             if "payloadIov" in item:
                 iovs = [item['payloadIov']]
@@ -881,16 +874,14 @@ def command_dump(args, db):
         # otherwise do just that: query the database for either payload id or
         # the name,revision
         if args.id:
-            req = db.request("GET", f"/payload/{args.id}", "Getting payload info")
-            payload = PayloadInformation.from_json(req.json())
+            payload = db.get_payload(args.id)
             name = payload.name
         elif args.revision:
             name, rev = args.revision
             rev = int(rev)
-            req = db.request("GET", f"/module/{encode_name(name)}/payloads", "Getting payload info")
-            for p in req.json():
-                if p["revision"] == rev:
-                    payload = PayloadInformation.from_json(p)
+            for p in db.get_module_payloads(name):
+                if p.revision == rev:
+                    payload = p
                     break
             else:
                 B2ERROR(f"Cannot find payload {name} with revision {rev}")

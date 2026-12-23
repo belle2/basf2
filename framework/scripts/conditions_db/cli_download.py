@@ -24,7 +24,7 @@ import re
 import functools
 import textwrap
 from urllib.parse import urljoin
-from . import ConditionsDB, encode_name, file_checksum
+from . import ConditionsDB, file_checksum
 from .cli_utils import ItemFilter
 from .iov import IntervalOfValidity
 from .local_metadata import LocalMetadataProvider
@@ -212,14 +212,13 @@ def command_legacydownload(args, db=None):
     failed = 0
     for tagname in sorted(tagnames):
         try:
-            req = db.request("GET", f"/globalTag/{encode_name(tagname)}/globalTagPayloads",
-                             f"Downloading list of payloads for {tagname} tag{payloadfilter}{run_range_str}")
+            items = db.get_raw_iovs(tagname, message=f"{payloadfilter}{run_range_str}")
         except ConditionsDB.RequestError as e:
             B2ERROR(str(e))
             continue
 
         download_list = {}
-        for payload in req.json():
+        for payload in items:
             name = payload["payloadId"]["basf2Module"]["name"]
             if payloadfilter.check(name):
                 local_file, remote_file, checksum, iovlist = check_payload(args.destination, payload, args.run_range)

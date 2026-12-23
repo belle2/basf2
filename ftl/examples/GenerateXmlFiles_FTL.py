@@ -78,7 +78,7 @@ IntegrationStart = -50
 IntegrationEnd = 50
 unitThinU = 2.0
 unitThinV = 0.0
-timmingRes = 0.050  # ns
+timingRes = 0.050  # ns
 
 nlayer = 1  # FTL :7
 nsensor = 0
@@ -144,7 +144,7 @@ lengthA = [activeL]
 widthA = [activeW]
 heightA = [activeH]
 pixels = [pixelsV]
-timming_reso = [timmingRes]
+timing_reso = [timingRes]
 ApplyBinaryReadouts = [ApplyBinaryReadout]
 BinaryHitThresholds = [100]
 
@@ -225,8 +225,8 @@ for i in range(0, 1):
     f.write('      <!-- Integration time for Generic Pixel -->\n')
     f.write('      <IntegrationStart unit=\"ns\">' + str(IntegrationStart) + '</IntegrationStart>\n')
     f.write('      <IntegrationEnd   unit=\"ns\">' + str(IntegrationEnd) + '</IntegrationEnd>\n')
-    f.write('      <!-- Timming Resolution -->\n')
-    f.write('      <TimmingResolution unit=\"ns\">' + str(timming_reso[i]) + '</TimmingResolution>\n')
+    f.write('      <!-- Timing Resolution -->\n')
+    f.write('      <TimingResolution unit=\"ns\">' + str(timing_reso[i]) + '</TimingResolution>\n')
     f.write('    </Active>\n')
     f.write('  </Sensor>\n')
     f.write('\n')

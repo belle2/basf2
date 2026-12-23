@@ -13,20 +13,6 @@ Functions related to building or using the simulation/reconstruction geometry
 """
 
 import basf2
-import re
-
-
-def base_name(component: str) -> str:
-    """
-    Strip any suffix from a detector component name, e.g. 'PXD-22' -> 'PXD'.
-
-    Parameters:
-    :param component (str): Detector component, optionally with a suffix
-        separated by '-', '_', '.' or ':'.
-    :returns Upper-case base name of the detector component.
-    """
-
-    return re.split(r'[-_.:]', component, maxsplit=1)[0].upper()
 
 
 ALLOWED_COMPONENTS = ['VTX', 'PXD', 'SVD', 'STL', 'FTL', 'rCDC', 'CDC', 'ECL', 'TOP', 'ARICH', 'KLM', 'TRG']

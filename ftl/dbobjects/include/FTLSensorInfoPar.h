@@ -27,7 +27,7 @@ namespace Belle2 {
       m_electronToADU(0), m_maxADUCode(0), m_applyPoissonSmearing(true), m_applyIntegrationWindow(true),
       m_segmentLength(0), m_electronGroupSize(0), m_electronStepTime(0), m_electronMaxSteps(0), m_hardwareDelay(0),
       m_ADCunit(0), m_cloudSize(0), m_gq(0), m_X0average(0), m_tanLorentzAngle(0), m_resolutionCoefficientU(0),
-      m_resolutionCoefficientV(0), m_integrationStart(0), m_integrationEnd(0), m_timmingResolution(0)
+      m_resolutionCoefficientV(0), m_integrationStart(0), m_integrationEnd(0), m_timingResolution(0)
     {
     }
 
@@ -43,7 +43,7 @@ namespace Belle2 {
                             double electronGroupSize, double electronStepTime, double electronMaxSteps,
                             double hardwareDelay, double ADCunit, double cloudSize, double gq, double X0average,
                             double tanLorentzAngle, double resolutionCoefficientU, double resolutionCoefficientV,
-                            double  timmingResolution)
+                            double  timingResolution)
     {
       m_bulkDoping = bulkDoping;
       m_backVoltage = backVoltage;
@@ -72,7 +72,7 @@ namespace Belle2 {
       m_tanLorentzAngle = tanLorentzAngle;
       m_resolutionCoefficientU = resolutionCoefficientU;
       m_resolutionCoefficientV = resolutionCoefficientV;
-      m_timmingResolution = timmingResolution;
+      m_timingResolution = timingResolution;
     }
 
     /** Set the time window in which the sensor is active */
@@ -140,8 +140,8 @@ namespace Belle2 {
     double getIntegrationStart() const { return m_integrationStart; }
     /** Return the end of the integration window, the timeframe the FTL is sensitive */
     double getIntegrationEnd() const { return m_integrationEnd; }
-    /** Return the Timming Resolution */
-    double getTimmingResolution() const {return m_timmingResolution;}
+    /** Return the Timing Resolution */
+    double getTimingResolution() const {return m_timingResolution;}
 
   private:
 
@@ -203,8 +203,8 @@ namespace Belle2 {
     double m_integrationStart;
     /** The end of the integration window, the timeframe the FTL is sensitive */
     double m_integrationEnd;
-    /** Timming resolution */
-    double m_timmingResolution;
+    /** Timing resolution */
+    double m_timingResolution;
 
     ClassDef(FTLSensorInfoPar, 1);  /**< ClassDef, must be the last term before the closing {}*/
   };

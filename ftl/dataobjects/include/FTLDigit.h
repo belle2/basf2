@@ -35,7 +35,7 @@ namespace Belle2 {
     {}
 
     /** Set time.
-     * @param timming info .
+     * @param timing info .
      */
     void setTime(float time) { m_time = time; }
 

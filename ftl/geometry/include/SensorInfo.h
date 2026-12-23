@@ -28,7 +28,7 @@ namespace Belle2 {
         m_electronToADU(0), m_maxADUCode(0), m_applyPoissonSmearing(true), m_applyIntegrationWindow(true),
         m_segmentLength(0), m_electronGroupSize(0), m_electronStepTime(0), m_electronMaxSteps(0), m_hardwareDelay(0),
         m_ADCunit(0), m_cloudSize(0), m_gq(0), m_X0average(0), m_tanLorentzAngle(0), m_resolutionCoefficientU(0),
-        m_resolutionCoefficientV(0), m_integrationStart(0), m_integrationEnd(0), m_timmingResolution(0)
+        m_resolutionCoefficientV(0), m_integrationStart(0), m_integrationEnd(0), m_timingResolution(0)
       {
         m_hallFactor = (1.13 + 0.0008 * (m_temperature - 273));
         cook();
@@ -45,7 +45,7 @@ namespace Belle2 {
                               double electronGroupSize, double electronStepTime, double electronMaxSteps,
                               double hardwareDelay, double ADCunit, double cloudSize, double gq, double X0average,
                               double tanLorentzAngle, double resolutionCoefficientU, double resolutionCoefficientV,
-                              double timmingResolution)
+                              double timingResolution)
       {
         m_bulkDoping = bulkDoping;
         m_backVoltage = backVoltage;
@@ -74,7 +74,7 @@ namespace Belle2 {
         m_tanLorentzAngle = tanLorentzAngle;
         m_resolutionCoefficientU = resolutionCoefficientU;
         m_resolutionCoefficientV = resolutionCoefficientV;
-        m_timmingResolution = timmingResolution;
+        m_timingResolution = timingResolution;
         cook();
       }
 
@@ -154,8 +154,8 @@ namespace Belle2 {
       double getIntegrationEnd() const { return m_integrationEnd; }
       /** Return the Hall factor for electrons at sensor temperature.*/
       double getHallFactor() const { return m_hallFactor; }
-      /** Return the TimmingResolution*/
-      double getTimmingResolution() const { return m_timmingResolution;}
+      /** Return the TimingResolution*/
+      double getTimingResolution() const { return m_timingResolution;}
       /** Calculate electron mobility at a given electric field.
        * Based on C. Canali et al., IEEE, ED-22, (1975) 1045
        * @param eField Electric field, V/cm
@@ -269,8 +269,8 @@ namespace Belle2 {
       /** The end of the integration window, the timeframe the FTL is sensitive */
       double m_integrationEnd;
 
-      /** timmingResolution **/
-      double m_timmingResolution;
+      /** timingResolution **/
+      double m_timingResolution;
 
       // Note : Not usefull for FTL?
       // double m_up; /**< pixel pitch in u direction */

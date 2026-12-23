@@ -237,7 +237,7 @@ void FTLDigitizerModule::event()
               << " --> ADCunit:                " << m_currentSensorInfo->getADCunit() << endl
               << " --> CloudSize:              " << m_currentSensorInfo->getCloudSize() << endl
               << " --> Gq:                     " << m_currentSensorInfo->getGq() << endl
-              << " --> TimmingResolution:      " << m_currentSensorInfo->getTimmingResolution() << endl
+              << " --> TimingResolution:      " << m_currentSensorInfo->getTimingResolution() << endl
               << " --> X0average:              " << m_currentSensorInfo->getX0average() << endl
               << " --> TanLorentzAngle:        " << m_currentSensorInfo->getTanLorentzAngle() << endl
               << " --> Integration time:       " << m_currentSensorInfo->getIntegrationEnd() - m_currentSensorInfo->getIntegrationStart() <<
@@ -318,7 +318,8 @@ void FTLDigitizerModule::driftCharge(const ROOT::Math::XYZVector& r, double elec
   const SensorInfo& info = *m_currentSensorInfo;
   Sensor& sensor = *m_currentSensor;
 
-  double distAlongEfield = r.z() + (info.getThickness() / 2);
+  // Rounding can put a position on the sensor surface slightly outside of the sensor: the drift distance cannot be negative
+  double distAlongEfield = std::max(0.0, r.z() + (info.getThickness() / 2));
   // Two configurations: with default B field (B~1.5T) and B=0T
   double lorentzShift = fabs(m_currentBField.y()) > Unit::T ? info.getTanLorentzAngle() * distAlongEfield : 0;
   double sigmaDiffus = sqrt(info.getCloudSize() *  distAlongEfield);
@@ -380,7 +381,7 @@ void FTLDigitizerModule::addNoiseDigits()
     const SensorInfo& info =
       dynamic_cast<const SensorInfo&>(VXD::GeoCache::getInstance().getSensorInfo(sensor.first));
 
-    if (!info.getApplyElectronicEffects()) {return;}
+    if (!info.getApplyElectronicEffects()) {continue;}
 
     int nU = info.getUCells();
     int nV = info.getVCells();
@@ -435,7 +436,7 @@ void FTLDigitizerModule::saveDigits()
         // Apply the front-end timing resolution once per hit to its leading edge
         double time = pulse.time();
         if (hasTime(time)) {
-          time += gRandom->Gaus(0.0, info.getTimmingResolution());
+          time += gRandom->Gaus(0.0, info.getTimingResolution());
         }
 
         //Signal processing

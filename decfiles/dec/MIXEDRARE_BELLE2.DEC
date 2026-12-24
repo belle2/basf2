@@ -204,7 +204,7 @@ Decay B0Rare
 0.000003140   p+  anti-Lambda0  pi-                        PHSP;
 0.000004760   anti-Lambda0  Lambda0  K0                    PHSP; #[BF update - PG 09/2020]
 0.000002460   anti-Lambda0  Lambda0  K*0                   PHSP; #[BF update - PG 09/2020]
-0.000010010   anti-Lambda0  Lambda0  D0                    PHSP; #[BF update - PG 09/2020]
+0.000010010   anti-Lambda0  Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'
@@ -1290,16 +1290,12 @@ Decay B0Rare
 
 # Exchange(Scattering) ccbar
 # J/psi anti-D0/D*0:Phys.Rev.D64;hep-ph/0101162 C.V.Chang et al. ASSUMING Br(J/Psi D(*))=0.5*10^-5 (no intrinsic charm)
-# psi(2S)X/J/psiX = 0.4 is assumed.
+# psi(2S) anti-D0 is kinematically forbidden.
 #
 0.000005000   J/psi  anti-D0                               SVS;
 0.000005000   J/psi  anti-D*0                              SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
 0.000005000   J/psi  D-  pi+                               PHSP;
 0.000005000   J/psi  anti-D0  pi0                          PHSP;
-0.000002000   psi(2S)  anti-D0                             SVS;
-0.000002000   psi(2S)  anti-D*0                            SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
-0.000002000   psi(2S)  D-  pi+                             PHSP;
-0.000002000   psi(2S)  anti-D0  pi0                        PHSP;
 
 # Exchange radiative
 # Phys.Rev.D36, R.R.Mendel and P.Sitarski.
@@ -1515,7 +1511,7 @@ Decay anti-B0Rare
 0.000003140   anti-p-  Lambda0  pi+                        PHSP;
 0.000004760   Lambda0  anti-Lambda0  anti-K0               PHSP; #[BF update - PG 09/2020]
 0.000002460   Lambda0  anti-Lambda0  anti-K*0              PHSP; #[BF update - PG 09/2020]
-0.000010010   Lambda0  anti-Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020]
+0.000010010   Lambda0  anti-Lambda0  D0                    PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body by John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'
@@ -2601,16 +2597,12 @@ Decay anti-B0Rare
 
 # Exchange(Scattering) ccbar
 # J/psi anti-D0/D*0:Phys.Rev.D64;hep-ph/0101162 C.V.Chang et al. ASSUMING Br(J/Psi D(*))=0.5*10^-5 (no intrinsic charm)
-# psi(2S)X/J/psiX = 0.4 is assumed.
+# psi(2S) D0 is kinematically forbidden.
 #
 0.000005000   J/psi  D0                                    SVS;
 0.000005000   J/psi  D*0                                   SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
 0.000005000   J/psi  D+  pi-                               PHSP;
 0.000005000   J/psi  D0  pi0                               PHSP;
-0.000002000   psi(2S)  D0                                  SVS;
-0.000002000   psi(2S)  D*0                                 SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
-0.000002000   psi(2S)  D+  pi-                             PHSP;
-0.000002000   psi(2S)  D0  pi0                             PHSP;
 
 # Exchange radiative
 # Phys.Rev.D36, R.R.Mendel and P.Sitarski.

@@ -762,8 +762,6 @@ Decay B0
 0.000329710   D*-  K*+                                     SVV_HELAMP  0.283 0.0 0.932 0.0 0.228 0.0; #[BF update - PG 09/2020]
 0.000445780   K*+  D-                                      SVS;  #[BF update - PG 09/2020]
 
-0.000036000   anti-D*0  anti-K0                            SVS;
-0.000052000   anti-D0  anti-K0                             PHSP;
 
 0.000002190   K*0  D0                                      SVS;  #[BF update - PG 09/2020]
 0.000003840   D0  K+  pi-                                  PHSP; #Gamma_156 PDGLive => 0.000005300 includes K*0. Subtract K*0 component: BF(D0 K+ pi-) = 0.000005300 - 2/3 * 0.000002190. #[BF update - PG 09/2020]
@@ -810,8 +808,8 @@ Decay B0
 0.000830000   D'_s1+  D*-                                  PHSP;
 
 0.000052310   anti-D0  K0                                  PHSP; #[BF update - PG 09/2020]
-0.000036000   anti-D*0  K0                                 PHSP;
-0.002718500   D*0  pi+  pi+  pi-  pi-                      PHSP; #[BF update - PG 09/2020]
+0.000036000   anti-D*0  K0                                 SVS;
+0.002718500   anti-D*0  pi+  pi+  pi-  pi-                 PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 0.000170000   K0  D0  anti-D0  pi0                         PHSP;
 
 0.000103560   anti-D0  p+  anti-p-                         PHSP; #[BF update - PG 09/2020]
@@ -1007,7 +1005,7 @@ Decay B0
 0.000003140   p+  anti-Lambda0  pi-                        PHSP;
 0.000004760   anti-Lambda0  Lambda0  K0                    PHSP; #[BF update - PG 09/2020]
 0.000002460   anti-Lambda0  Lambda0  K*0                   PHSP; #[BF update - PG 09/2020]
-0.000010010   anti-Lambda0  Lambda0  D0                    PHSP; #[BF update - PG 09/2020]
+0.000010010   anti-Lambda0  Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'
@@ -2093,16 +2091,12 @@ Decay B0
 
 # Exchange(Scattering) ccbar
 # J/psi anti-D0/D*0:Phys.Rev.D64;hep-ph/0101162 C.V.Chang et al. ASSUMING Br(J/Psi D(*))=0.5*10^-5 (no intrinsic charm)
-# psi(2S)X/J/psiX = 0.4 is assumed.
+# psi(2S) anti-D0 is kinematically forbidden.
 #
 0.000005000   J/psi  anti-D0                               SVS;
 0.000005000   J/psi  anti-D*0                              SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
 0.000005000   J/psi  D-  pi+                               PHSP;
 0.000005000   J/psi  anti-D0  pi0                          PHSP;
-0.000002000   psi(2S)  anti-D0                             SVS;
-0.000002000   psi(2S)  anti-D*0                            SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
-0.000002000   psi(2S)  D-  pi+                             PHSP;
-0.000002000   psi(2S)  anti-D0  pi0                        PHSP;
 
 # Exchange radiative
 # Phys.Rev.D36, R.R.Mendel and P.Sitarski.
@@ -2139,31 +2133,31 @@ Decay B0
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.01118243    anti-cd_0  ud_0                              PYTHIA 63;
-0.02236500    anti-cd_1  ud_1                              PYTHIA 63;
+0.01118456    anti-cd_0  ud_0                              PYTHIA 63;
+0.02236924    anti-cd_1  ud_1                              PYTHIA 63;
 
 # Xi_c X      2.5%
-0.00304958    anti-cs_0  ud_0                              PYTHIA 63;
-0.00609912    anti-cs_1  ud_1                              PYTHIA 63;
+0.00305016    anti-cs_0  ud_0                              PYTHIA 63;
+0.00610028    anti-cs_1  ud_1                              PYTHIA 63;
 
-0.27430729    u  anti-d  anti-c  d                         PYTHIA 23;
-0.04675983    u  anti-d  anti-c  d                         PYTHIA 43;
-0.02134689    u  anti-s  anti-c  d                         PYTHIA 43;
-0.01829735    u  anti-c  anti-d  d                         PYTHIA 23;
-0.00091486    u  anti-c  anti-s  d                         PYTHIA 23;
+0.27435937    u  anti-d  anti-c  d                         PYTHIA 23;
+0.04676871    u  anti-d  anti-c  d                         PYTHIA 43;
+0.02135095    u  anti-s  anti-c  d                         PYTHIA 43;
+0.01830082    u  anti-c  anti-d  d                         PYTHIA 23;
+0.00091503    u  anti-c  anti-s  d                         PYTHIA 23;
 # Try to crank up the psi production (Lange).
-0.07522756    c  anti-s  anti-c  d                         PYTHIA 43;
-0.00609955    c  anti-d  anti-c  d                         PYTHIA 43;
-0.00304979    u  anti-d  anti-u  d                         PYTHIA 23;
-0.00406639    c  anti-s  anti-u  d                         PYTHIA 23;
+0.07524184    c  anti-s  anti-c  d                         PYTHIA 43;
+0.00610071    c  anti-d  anti-c  d                         PYTHIA 43;
+0.00305037    u  anti-d  anti-u  d                         PYTHIA 23;
+0.00406716    c  anti-s  anti-u  d                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
-0.00208397    u  anti-u  anti-d  d                         PYTHIA 23;
-0.00007117    d  anti-d  anti-d  d                         PYTHIA 23;
-0.00009149    s  anti-s  anti-d  d                         PYTHIA 23;
-0.00223645    u  anti-u  anti-s  d                         PYTHIA 23;
-0.00182982    d  anti-d  anti-s  d                         PYTHIA 23;
-0.00152489    s  anti-s  anti-s  d                         PYTHIA 23;
-0.00508296    anti-s  d                                    PYTHIA 91;
+0.00208436    u  anti-u  anti-d  d                         PYTHIA 23;
+0.00007118    d  anti-d  anti-d  d                         PYTHIA 23;
+0.00009151    s  anti-s  anti-d  d                         PYTHIA 23;
+0.00223688    u  anti-u  anti-s  d                         PYTHIA 23;
+0.00183017    d  anti-d  anti-s  d                         PYTHIA 23;
+0.00152518    s  anti-s  anti-s  d                         PYTHIA 23;
+0.00508392    anti-s  d                                    PYTHIA 91;
 
 Enddecay
 
@@ -2572,8 +2566,6 @@ Decay anti-B0
 0.000329710   D*+  K*-                                     SVV_HELAMP 0.228 0.0 0.932 0.0 0.283 0.0; #[BF update - PG 09/2020]
 0.000445780   K*-  D+                                      SVS;  #[BF update - PG 09/2020]
 
-0.000036000   D*0  K0                                      SVS;
-0.000052000   D0  K0                                       PHSP;
 
 0.000002190   anti-K*0  anti-D0                            SVS;  #[BF update - PG 09/2020]
 0.000003840   anti-D0  K-  pi+                             PHSP; #Gamma_156 PDGLive => 0.000005300 includes K*0. Subtract K*0 component: BF(D0 K+ pi-) = 0.000005300 - 2/3 * 0.000002190. #[BF update - PG 09/2020]
@@ -2620,8 +2612,8 @@ Decay anti-B0
 0.000830000   D'_s1-  D*+                                  PHSP;
 
 0.000052310   D0  anti-K0                                  PHSP; #[BF update - PG 09/2020]
-0.000036000   D*0  anti-K0                                 PHSP;
-0.002718500   anti-D*0  pi-  pi-  pi+  pi+                 PHSP; #[BF update - PG 09/2020]
+0.000036000   D*0  anti-K0                                 SVS;
+0.002718500   D*0  pi-  pi-  pi+  pi+                      PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 0.000170000   anti-K0  anti-D0  D0  pi0                    PHSP;
 
 0.000103560   D0  anti-p-  p+                              PHSP; #[BF update - PG 09/2020]
@@ -2817,7 +2809,7 @@ Decay anti-B0
 0.000003140   anti-p-  Lambda0  pi+                        PHSP;
 0.000004760   Lambda0  anti-Lambda0  anti-K0               PHSP; #[BF update - PG 09/2020]
 0.000002460   Lambda0  anti-Lambda0  anti-K*0              PHSP; #[BF update - PG 09/2020]
-0.000010010   Lambda0  anti-Lambda0  anti-D0               PHSP; #[BF update - PG 09/2020]
+0.000010010   Lambda0  anti-Lambda0  D0                    PHSP; #[BF update - PG 09/2020, D flavour update 11/2026]
 
 # 3-body by John Back (jback@slac.stanford.edu) - Oct 15, 2002
 # JGS intersperses modes with pi0->eta,eta'
@@ -3903,16 +3895,12 @@ Decay anti-B0
 
 # Exchange(Scattering) ccbar
 # J/psi anti-D0/D*0:Phys.Rev.D64;hep-ph/0101162 C.V.Chang et al. ASSUMING Br(J/Psi D(*))=0.5*10^-5 (no intrinsic charm)
-# psi(2S)X/J/psiX = 0.4 is assumed.
+# psi(2S) D0 is kinematically forbidden.
 #
 0.000005000   J/psi  D0                                    SVS;
 0.000005000   J/psi  D*0                                   SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
 0.000005000   J/psi  D+  pi-                               PHSP;
 0.000005000   J/psi  D0  pi0                               PHSP;
-0.000002000   psi(2S)  D0                                  SVS;
-0.000002000   psi(2S)  D*0                                 SVV_HELAMP  1.0 0.0 1.0 0.0 1.0 0.0;
-0.000002000   psi(2S)  D+  pi-                             PHSP;
-0.000002000   psi(2S)  D0  pi0                             PHSP;
 
 # Exchange radiative
 # Phys.Rev.D36, R.R.Mendel and P.Sitarski.
@@ -3949,31 +3937,31 @@ Decay anti-B0
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.01118243    cd_0  anti-ud_0                              PYTHIA 63;
-0.02236500    cd_1  anti-ud_1                              PYTHIA 63;
+0.01118456    cd_0  anti-ud_0                              PYTHIA 63;
+0.02236924    cd_1  anti-ud_1                              PYTHIA 63;
 
 # Xi_c X      2.5%
-0.00304958    cs_0  anti-ud_0                              PYTHIA 63;
-0.00609912    cs_1  anti-ud_1                              PYTHIA 63;
+0.00305016    cs_0  anti-ud_0                              PYTHIA 63;
+0.00610028    cs_1  anti-ud_1                              PYTHIA 63;
 
-0.27430729    anti-u  d  c  anti-d                         PYTHIA 23;
-0.04675983    anti-u  d  c  anti-d                         PYTHIA 43; # PYTHIA 65 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
-0.02134689    anti-u  s  c  anti-d                         PYTHIA 43; # PYTHIA 63 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
-0.01829735    anti-u  c  d  anti-d                         PYTHIA 23;
-0.00091486    anti-u  c  s  anti-d                         PYTHIA 23;
+0.27435937    anti-u  d  c  anti-d                         PYTHIA 23;
+0.04676871    anti-u  d  c  anti-d                         PYTHIA 43; # PYTHIA 65 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
+0.02135095    anti-u  s  c  anti-d                         PYTHIA 43; # PYTHIA 63 changed to PYTHIA 43 to match corresponding B0 PYTHIA decay
+0.01830082    anti-u  c  d  anti-d                         PYTHIA 23;
+0.00091503    anti-u  c  s  anti-d                         PYTHIA 23;
 # Try to crank up the psi production (Lange).
-0.07522756    anti-c  s  c  anti-d                         PYTHIA 43;
-0.00609955    anti-c  d  c  anti-d                         PYTHIA 43;
-0.00304979    anti-u  d  u  anti-d                         PYTHIA 23;
-0.00406639    anti-c  s  u  anti-d                         PYTHIA 23;
+0.07524184    anti-c  s  c  anti-d                         PYTHIA 43;
+0.00610071    anti-c  d  c  anti-d                         PYTHIA 43;
+0.00305037    anti-u  d  u  anti-d                         PYTHIA 23;
+0.00406716    anti-c  s  u  anti-d                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
-0.00208397    anti-u  u  d  anti-d                         PYTHIA 23;
-0.00007117    anti-d  d  d  anti-d                         PYTHIA 23;
-0.00009149    anti-s  s  d  anti-d                         PYTHIA 23;
-0.00223645    anti-u  u  s  anti-d                         PYTHIA 23;
-0.00182982    anti-d  d  s  anti-d                         PYTHIA 23;
-0.00152489    anti-s  s  s  anti-d                         PYTHIA 23;
-0.00508296    s  anti-d                                    PYTHIA 91;
+0.00208436    anti-u  u  d  anti-d                         PYTHIA 23;
+0.00007118    anti-d  d  d  anti-d                         PYTHIA 23;
+0.00009151    anti-s  s  d  anti-d                         PYTHIA 23;
+0.00223688    anti-u  u  s  anti-d                         PYTHIA 23;
+0.00183017    anti-d  d  s  anti-d                         PYTHIA 23;
+0.00152518    anti-s  s  s  anti-d                         PYTHIA 23;
+0.00508392    s  anti-d                                    PYTHIA 91;
 
 Enddecay
 
@@ -4344,8 +4332,8 @@ Decay B+
 0.000812400   anti-D*0  K*+                                SVV_HELAMP 0.283 0.0 0.932 0.0 0.228 0.0; #[BF update - PG 09/2020]
 0.000000500   D+  pi0                                      PHSP;
 0.000000500   D*+  pi0                                     SVS;
-0.000011000   D+  anti-K0                                  PHSP;
-0.000006000   D*+  anti-K0                                 SVS;
+0.000011000   D+   K0                                      PHSP;
+0.000006000   D*+  K0                                      SVS;
 0.000790000   anti-D0  D_s0*+                              PHSP; #[BF update - VG 2025] Based on PDG 2025, D_s0*+ == D_s0+
 0.000900000   anti-D*0  D_s0*+                             SVS;  #[BF update - VG 2025]   Based on PDG 2025, D_s0*+ == D_s0+
 0.003091320   D_s1+  anti-D0                               SVS;  #[BF update - PG 09/2020]
@@ -4356,7 +4344,6 @@ Decay B+
 0.000450000   anti-D0  D'_s1+                              PHSP;
 0.000940000   anti-D*0  D'_s1+                             PHSP;
 
-0.001500000   anti-D*0  K+  K*0                            PHSP;
 0.005700000   anti-D*0  pi+  pi+  pi+  pi-  pi-            PHSP;
 0.002560000   D*-  pi+  pi+  pi+  pi-                      PHSP; #[BF update - PG 09/2020]
 0.000180230   D_s-  pi+  K+                                PHSP; #[BF update - PG 09/2020]
@@ -5018,7 +5005,6 @@ Decay B+
 0.000010060   K*0  pi+                                     PHSP; #[BF update - PG 09/2020]
 0.000001070   f_2  K+                                      PHSP;
 0.000005560   K_2*0  pi+                                   PHSP; #[BF update - PG 09/2020]
-0.000000910   K*+  K*0                                     PHSP; #[BF update - PG 09/2020]
 0.000006100   phi  K_1+                                    PHSP;
 0.000008400   phi  K_2*+                                   PHSP;
 0.000007880   eta  K+  gamma                               PHSP; #[BF update - PG 09/2020]
@@ -5065,7 +5051,7 @@ Decay B+
 0.000003000   f'_0  pi+                                    PHSP; #UL
 0.000003400   f'_2  K+                                     STS;  #UL
 0.000012000   K''*0  pi+                                   SVS;  #UL
-0.000000590   K*0  K+                                      SVS;  #[BF update - PG 09/2020]
+0.000000590   anti-K*0  K+                                 SVS;  #[BF update - PG 09/2020, K flavour update 12/2026]
 0.000005000   rho(3S)0  K+                                 SVS;
 0.000005000   rho(2S)+  K0                                 SVS;
 0.000002500   rho(3S)+  K0                                 SVS;
@@ -5510,27 +5496,27 @@ Decay B+
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.03177809    anti-cd_1  uu_1                              PYTHIA 63;
+0.03188170    anti-cd_1  uu_1                              PYTHIA 63;
 
 # Xi_c X      2.4%
-0.00866681    anti-cs_1  uu_1                              PYTHIA 63;
+0.00869507    anti-cs_1  uu_1                              PYTHIA 63;
 
-0.25388570    u  anti-d  anti-c  u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.05025020    u  anti-d  anti-c  u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.02166688    u  anti-s  anti-c  u                         PYTHIA 43;
+0.25471348    u  anti-d  anti-c  u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.05041404    u  anti-d  anti-c  u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.02173752    u  anti-s  anti-c  u                         PYTHIA 43;
 # Try to crank up the psi production (Lange).
-0.07126002    c  anti-s  anti-c  u                         PYTHIA 43;
-0.00385188    c  anti-d  anti-c  u                         PYTHIA 43;
-0.00288890    u  anti-d  anti-u  u                         PYTHIA 23;
-0.00385188    c  anti-s  anti-u  u                         PYTHIA 23;
+0.07149236    c  anti-s  anti-c  u                         PYTHIA 43;
+0.00386444    c  anti-d  anti-c  u                         PYTHIA 43;
+0.00289832    u  anti-d  anti-u  u                         PYTHIA 23;
+0.00386444    c  anti-s  anti-u  u                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
-0.00197410    u  anti-u  anti-d  u                         PYTHIA 23;
-0.00006744    d  anti-d  anti-d  u                         PYTHIA 23;
-0.00008667    s  anti-s  anti-d  u                         PYTHIA 23;
-0.00211858    u  anti-u  anti-s  u                         PYTHIA 23;
-0.00173336    d  anti-d  anti-s  u                         PYTHIA 23;
-0.00144451    s  anti-s  anti-s  u                         PYTHIA 23;
-0.00481482    anti-s  u                                    PYTHIA 91;
+0.00198053    u  anti-u  anti-d  u                         PYTHIA 23;
+0.00006766    d  anti-d  anti-d  u                         PYTHIA 23;
+0.00008695    s  anti-s  anti-d  u                         PYTHIA 23;
+0.00212548    u  anti-u  anti-s  u                         PYTHIA 23;
+0.00173901    d  anti-d  anti-s  u                         PYTHIA 23;
+0.00144922    s  anti-s  anti-s  u                         PYTHIA 23;
+0.00483052    anti-s  u                                    PYTHIA 91;
 
 Enddecay
 
@@ -5895,13 +5881,12 @@ Decay B-
 0.000900000   D*0  D_s0*-                                  SVS;  #[BF update - VG 2025] Based on PDG 2025, D_s0*- == D_s0-
 0.003091320   D_s1-  D0                                    SVS;  #[BF update - PG 09/2020]
 0.011960470   D*0  D_s1-                                   SVV_HELAMP 0.4904 0.0 0.7204 0.0 0.4904 0.0;  #[BF update - PG 09/2020]
-0.000550000   D0  K-  anti-K0                              PHSP;
-0.000525000   D0  K-  anti-K*0                             PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D0 a_1- component, BR(R+NR)=0.00075]
-0.000590000   D*0  K-  anti-K*0                            PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D*0 a_1- component, BR(R+NR)=0.00153]
+0.000550000   D0  K-  K0                                   PHSP; #[K flavour fix 11/2026]
+0.000525000   D0  K-  K*0                                  PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D0 a_1- component, BR(R+NR)=0.00075, K flavour fix 11/2026]
+0.000590000   D*0  K-  K*0                                 PHSP; #[BF update - VB 12/2021, subtracted resonant anti-D*0 a_1- component, BR(R+NR)=0.00153, K flavour fix 11/2026]
 0.000450000   D0  D'_s1-                                   PHSP;
 0.000940000   D*0  D'_s1-                                  PHSP;
 
-0.001500000   D*0  K-  K*0                                 PHSP;
 0.005700000   D*0  pi-  pi-  pi-  pi+  pi+                 PHSP;
 0.002560000   D*+  pi-  pi-  pi-  pi+                      PHSP; #[BF update - PG 09/2020]
 0.000180230   D_s+  pi-  K-                                PHSP; #[BF update - PG 09/2020]
@@ -6563,7 +6548,6 @@ Decay B-
 0.000010060   anti-K*0  pi-                                PHSP; #[BF update - PG 09/2020]
 0.000001070   f_2  K-                                      PHSP;
 0.000005560   anti-K_2*0  pi-                              PHSP; #[BF update - PG 09/2020]
-0.000000910   K*-  anti-K*0                                PHSP; #[BF update - PG 09/2020]
 0.000006100   phi  K_1-                                    PHSP;
 0.000008400   phi  K_2*-                                   PHSP;
 0.000007880   eta  K-  gamma                               PHSP; #[BF update - PG 09/2020]
@@ -6610,7 +6594,7 @@ Decay B-
 0.000003000   f'_0  pi-                                    PHSP; #UL
 0.000003400   f'_2  K-                                     STS;  #UL
 0.000012000   anti-K''*0  pi-                              SVS;  #UL
-0.000000590   anti-K*0  K-                                 SVS;  #[BF update - PG 09/2020]
+0.000000590   K*0  K-                                      SVS;  #[BF update - PG 09/2020, K flavour update 12/2026]
 0.000005000   rho(3S)0  K-                                 SVS;
 0.000005000   rho(2S)-  anti-K0                            SVS;
 0.000002500   rho(3S)-  anti-K0                            SVS;
@@ -7055,27 +7039,27 @@ Decay B-
 # Pythia contributions rescaled after each update such that the total B meson BF is compatible with 1 (decfiles/tools/b2dec-correct-pythiaBFs).
 
 # Lam_c X  / Sigma_c X   4.0 %
-0.03177809    cd_1  anti-uu_1                              PYTHIA 63;
+0.03188170    cd_1  anti-uu_1                              PYTHIA 63;
 
 # Xi_c X      2.4%
-0.00866681    cs_1  anti-uu_1                              PYTHIA 63;
+0.00869507    cs_1  anti-uu_1                              PYTHIA 63;
 
-0.25388570    anti-u  d  c  anti-u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.05025020    anti-u  d  c  anti-u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
-0.02166688    anti-u  s  c  anti-u                         PYTHIA 43;
+0.25471348    anti-u  d  c  anti-u                         PYTHIA 23; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.05041404    anti-u  d  c  anti-u                         PYTHIA 43; # changed according to remaining BFs from 100%; the ratio of PYTHIA 23 to 43 is kept constant [BF update - NR 06/2023]
+0.02173752    anti-u  s  c  anti-u                         PYTHIA 43;
 # Try to crank up the psi production (Lange).
-0.07126002    anti-c  s  c  anti-u                         PYTHIA 43;
-0.00385188    anti-c  d  c  anti-u                         PYTHIA 43;
-0.00288890    anti-u  d  u  anti-u                         PYTHIA 23;
-0.00385188    anti-c  s  u  anti-u                         PYTHIA 23;
+0.07149236    anti-c  s  c  anti-u                         PYTHIA 43;
+0.00386444    anti-c  d  c  anti-u                         PYTHIA 43;
+0.00289832    anti-u  d  u  anti-u                         PYTHIA 23;
+0.00386444    anti-c  s  u  anti-u                         PYTHIA 23;
 # This and similar a few lines above have been divided by two to solve a double-counting problem for this channel (JGS 11/5/02).
-0.00197410    anti-u  u  d  anti-u                         PYTHIA 23;
-0.00006744    anti-d  d  d  anti-u                         PYTHIA 23;
-0.00008667    anti-s  s  d  anti-u                         PYTHIA 23;
-0.00211858    anti-u  u  s  anti-u                         PYTHIA 23;
-0.00173336    anti-d  d  s  anti-u                         PYTHIA 23;
-0.00144451    anti-s  s  s  anti-u                         PYTHIA 23;
-0.00481482    s  anti-u                                    PYTHIA 91;
+0.00198053    anti-u  u  d  anti-u                         PYTHIA 23;
+0.00006766    anti-d  d  d  anti-u                         PYTHIA 23;
+0.00008695    anti-s  s  d  anti-u                         PYTHIA 23;
+0.00212548    anti-u  u  s  anti-u                         PYTHIA 23;
+0.00173901    anti-d  d  s  anti-u                         PYTHIA 23;
+0.00144922    anti-s  s  s  anti-u                         PYTHIA 23;
+0.00483052    s  anti-u                                    PYTHIA 91;
 
 Enddecay
 

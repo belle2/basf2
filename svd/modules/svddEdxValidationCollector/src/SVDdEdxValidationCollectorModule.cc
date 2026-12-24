@@ -342,12 +342,12 @@ void SVDdEdxValidationCollectorModule::collect()
   if (LambdaParticles->getListSize() > 0) {
     for (unsigned int iParticle = 0; iParticle < LambdaParticles->getListSize(); ++iParticle) {
 
-      std::vector<int> indicesLambda = LambdaParticles->getParticle(0)->getDaughterIndices();
+      std::vector<int> indicesLambda = LambdaParticles->getParticle(iParticle)->getDaughterIndices();
       if (indicesLambda.size() != 2)
         return;
-      const Particle* partLambda = LambdaParticles->getParticle(0);
-      const Particle* partPFromLambda = LambdaParticles->getParticle(0)->getDaughter(0);
-      // const Particle* partPiFromLambda = LambdaParticles->getParticle(0)->getDaughter(1);
+      const Particle* partLambda = LambdaParticles->getParticle(iParticle);
+      const Particle* partPFromLambda = LambdaParticles->getParticle(iParticle)->getDaughter(0);
+      // const Particle* partPiFromLambda = LambdaParticles->getParticle(iParticle)->getDaughter(1);
 
       const VXDDedxTrack* dedxTrackPFromLambda = getSVDDedxFromParticle(partPFromLambda);
       // const VXDDedxTrack* dedxTrackPiFromLambda = getSVDDedxFromParticle(partPiFromLambda);
@@ -407,15 +407,15 @@ void SVDdEdxValidationCollectorModule::collect()
   if (DstarParticles->getListSize() > 0) {
     for (unsigned int iParticle = 0; iParticle < DstarParticles->getListSize(); ++iParticle) {
 
-      std::vector<int> indicesDstar = DstarParticles->getParticle(0)->getDaughterIndices();
+      std::vector<int> indicesDstar = DstarParticles->getParticle(iParticle)->getDaughterIndices();
       if (indicesDstar.size() != 2)
         return;
 
-      const Particle* partDstar = DstarParticles->getParticle(0);
-      const Particle* partD0 = DstarParticles->getParticle(0)->getDaughter(0);
-      const Particle* partPiS = DstarParticles->getParticle(0)->getDaughter(1);
-      const Particle* partKFromD = DstarParticles->getParticle(0)->getDaughter(0)->getDaughter(0);
-      const Particle* partPiFromD = DstarParticles->getParticle(0)->getDaughter(0)->getDaughter(1);
+      const Particle* partDstar = DstarParticles->getParticle(iParticle);
+      const Particle* partD0 = DstarParticles->getParticle(iParticle)->getDaughter(0);
+      const Particle* partPiS = DstarParticles->getParticle(iParticle)->getDaughter(1);
+      const Particle* partKFromD = DstarParticles->getParticle(iParticle)->getDaughter(0)->getDaughter(0);
+      const Particle* partPiFromD = DstarParticles->getParticle(iParticle)->getDaughter(0)->getDaughter(1);
 
       const VXDDedxTrack* dedxTrackPiS = getSVDDedxFromParticle(partPiS);
       const VXDDedxTrack* dedxTrackKFromD = getSVDDedxFromParticle(partKFromD);
@@ -571,13 +571,13 @@ void SVDdEdxValidationCollectorModule::collect()
 
   if (GammaParticles->getListSize() > 0) {
     for (unsigned int iParticle = 0; iParticle < GammaParticles->getListSize(); ++iParticle) {
-      std::vector<int> indicesGamma = GammaParticles->getParticle(0)->getDaughterIndices();
+      std::vector<int> indicesGamma = GammaParticles->getParticle(iParticle)->getDaughterIndices();
       if (indicesGamma.size() != 2)
         return;
 
-      const Particle* partGamma = GammaParticles->getParticle(0);
-      const Particle* partE1FromGamma = GammaParticles->getParticle(0)->getDaughter(0);
-      const Particle* partE2FromGamma = GammaParticles->getParticle(0)->getDaughter(1);
+      const Particle* partGamma = GammaParticles->getParticle(iParticle);
+      const Particle* partE1FromGamma = GammaParticles->getParticle(iParticle)->getDaughter(0);
+      const Particle* partE2FromGamma = GammaParticles->getParticle(iParticle)->getDaughter(1);
 
       const VXDDedxTrack* dedxTrackE1FromGamma = getSVDDedxFromParticle(partE1FromGamma);
       const VXDDedxTrack* dedxTrackE2FromGamma = getSVDDedxFromParticle(partE2FromGamma);

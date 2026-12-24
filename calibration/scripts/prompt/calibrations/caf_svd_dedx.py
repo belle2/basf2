@@ -55,7 +55,7 @@ settings = CalibrationSettings(
         # between hadrons.
         "CustomProfile": True,
         # Fix one of the parameters in the dEdx:beta*gamma fit, which makes the fit much more stable.
-        "FixUnstableFitParameter": True,
+        "FixUnstableFitParameter": False,  # True,
         # In case of large changes in dEdx:beta*gamma trend with time, might need to set to False.
         "UsePionBGFunctionForEverything": False,  # if the dEdx:beta*gamma fit is unstable, use the pion fit for all hadrons?
         # (This can save us if the calibration failed due to e.g. kaon fit issue.)
@@ -95,7 +95,7 @@ def create_path(rerun_reco, rerun_pid, isMC, expert_config):
             rec_path.add_module("Gearbox")
             rec_path.add_module("Geometry")
 
-        re.add_reconstruction(path=rec_path, pruneTracks=False)
+        re.add_reconstruction(path=rec_path, pruneTracks=False, add_trigger_calculation=False)
         rec_path.add_module('VXDDedxPID')
     elif rerun_pid:
         rec_path.add_module('RootInput', entrySequences=[f'0:{max_events_per_file - 1}'])
@@ -115,17 +115,17 @@ def create_path(rerun_reco, rerun_pid, isMC, expert_config):
     ma.fillParticleList('p+:lambda', cut='nCDCHits > 0 and nSVDHits > 0 and p > 0.135', path=rec_path)
     # ----------------------------------------------------------------------------
     # Reconstruct D*(D0->K-pi+)pi+ and cc.
-    ma.reconstructDecay(decayString='D0:kpi -> K-:cut pi+:cut', cut='1.7 < M < 2.', path=rec_path)
+    ma.reconstructDecay(decayString='D0:kpi -> K-:cut pi+:cut', cut='1.78 < M < 1.98', path=rec_path)
     ma.reconstructDecay(
         decayString='D*+:myDstar -> D0:kpi pi+:all',
-        cut='1.95 < M <2.05 and massDifference(0) < 0.16',
+        cut='1.94 < M < 2.06 and massDifference(0) < 0.16',
         path=rec_path)
 
     # Reconstruct Lambda->p+pi- and cc.
-    ma.reconstructDecay('Lambda0:myLambda -> p+:lambda pi-:lambda', '1.1 < M < 1.3', path=rec_path)
+    ma.reconstructDecay('Lambda0:myLambda -> p+:lambda pi-:lambda', '1.09 < M < 1.2', path=rec_path)
 
     # Reconstruct gamma->e+e- (photon conversion)
-    ma.reconstructDecay('gamma:myGamma -> e+:cut e-:cut', '0.0 < M < 0.5', path=rec_path)
+    ma.reconstructDecay('gamma:myGamma -> e+:cut e-:cut', '0.0 < M < 0.1', path=rec_path)
 
     # ----------------------------------------------------------------------------
     # vertex fits
@@ -169,7 +169,7 @@ def create_path(rerun_reco, rerun_pid, isMC, expert_config):
     ma.cutAndCopyList(
         outputListName='D*+:cut',
         inputListName='D*+:myDstar',
-        cut=('massDifference(0) < 0.151 and 1.85 < daughter(0, InvM) < 1.88 and '
+        cut=('massDifference(0) < 0.151 and 1.845 < daughter(0, InvM) < 1.88 and '
              '1.95 < InvM < 2.05 and chiProb > 0.001 and '
              'formula(daughter(0,cosAngleBetweenMomentumAndVertexVector))>-0.75'),
         path=rec_path)

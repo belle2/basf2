@@ -9797,24 +9797,24 @@ Decay K_S0
 0.000042831   pi+  pi-  e+  e-                             PHSP;
 0.000000025   pi0  gamma  gamma                            PHSP;
 0.000002399   gamma  gamma                                 PHSP;
-0.000344328   pi+  e-  nu_e                                PHSP;
+0.000344328   pi+  e-  anti-nu_e                           PHSP;
 0.000344328   pi-  e+  nu_e                                PHSP;
 Enddecay
 
 Decay K_L0
-0.202464226   pi+  e-  nu_e                                PHSP;  #[New mode added] #[Reconstructed PDG2011]
+0.202464226   pi+  e-  anti-nu_e                           PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.202464226   pi-  e+  nu_e                                PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.135033299   pi+  mu-  nu_mu                              PHSP;  #[New mode added] #[Reconstructed PDG2011]
+0.135033299   pi+  mu-  anti-nu_mu                         PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.135033299   pi-  mu+  nu_mu                              PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.000025738   pi0  pi+  e-  nu_e                           PHSP;  #[New mode added] #[Reconstructed PDG2011]
+0.000025738   pi0  pi+  e-  anti-nu_e                      PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.000025738   pi0  pi-  e+  nu_e                           PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.000006205   pi+  e-  nu_e  e+  e-                        PHSP;  #[New mode added] #[Reconstructed PDG2011]
+0.000006205   pi+  e-  anti-nu_e  e+  e-                   PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.000006205   pi-  e+  nu_e  e+  e-                        PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.194795855   pi0  pi0  pi0                                PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.125231606   pi+  pi-  pi0                                PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.001880711   pi+  e-  nu_e  gamma                         PHSP;  #[New mode added] #[Reconstructed PDG2011]
+0.001880711   pi+  e-  anti-nu_e  gamma                    PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.001880711   pi-  e+  nu_e  gamma                         PHSP;  #[New mode added] #[Reconstructed PDG2011]
-0.000277023   pi+  mu-  nu_mu  gamma                       PHSP;  #[New mode added] #[Reconstructed PDG2011]
+0.000277023   pi+  mu-  anti-nu_mu  gamma                  PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.000277023   pi-  mu+  nu_mu  gamma                       PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.000040995   pi+  pi-  gamma                              PHSP;  #[New mode added] #[Reconstructed PDG2011]
 0.000001262   pi0  gamma  gamma                            PHSP;  #[New mode added] #[Reconstructed PDG2011]
@@ -12539,7 +12539,7 @@ Decay anti-Lambda_b0
   0.04400    anti-Lambda_c-  D_s*+                        PHSP;
   0.01000    anti-Lambda_c-  rho+         PHSP;
   0.02000    anti-Lambda_c-  a_1+         PHSP;
-  0.02000    Lambda0  anti-K0  pi-  pi-  pi+  pi+         PHSP;
+  0.02000    anti-Lambda0  anti-K0  pi-  pi-  pi+  pi+    PHSP;
   #  Addition LHCb PR 09 Apr 2004 Lambda_b -> Lambda D0b
   0.00080    anti-Lambda0    D0                           PHSP;
   #  PR LHCb 04/07/04 Addition

@@ -13253,22 +13253,95 @@ Enddecay
 CDecay anti-Xi_cc*--
 
 Decay Xi_cc++
-  0.08 e+  nu_e     Xi_c+   PHSP ;
-  0.08 mu+ nu_mu    Xi_c+   PHSP ;
-  0.51  u   anti-d  s  cu_0  PYTHIA 42 ;
-  0.25  u   anti-d  s  cu_1  PYTHIA 42 ;
-  0.05 u   anti-s  s  cu_0 PYTHIA 42 ;
-  0.03 u   anti-s  s  cu_1 PYTHIA 42 ;
+# Absolute branching fractions have not been measured. LHCb measurements constrain the ratios.
+
+# ----------------------------------------------------------
+# Semileptonic decays
+# Theoretical estimates from arXiv:2211.04372, tau=256fs, total width 2.57e-12 GeV
+
+# Cabibbo-favored
+0.0199000   Xi_c+      e+   nu_e                       PHSP;
+0.0197000   Xi_c+      mu+  nu_mu                      PHSP;
+0.0424000   Xi'_c+     e+   nu_e                       PHSP;
+0.0411000   Xi'_c+     mu+  nu_mu                      PHSP;
+
+# Cabibbo-suppressed
+0.0013000   Lambda_c+  e+   nu_e                       PHSP;
+0.0013000   Lambda_c+  mu+  nu_mu                      PHSP;
+0.0030000   Sigma_c+   e+   nu_e                       PHSP;
+0.0029000   Sigma_c+   mu+  nu_mu                      PHSP;
+
+# ----------------------------------------------------------
+# Exclusive hadronic decays
+# Adopt theoretical BF(Xi_cc++ -> Xi_c+ pi+)=0.0224 from arXiv:2211.12960.
+# Other observed modes normalized to this one using LHCb measurements.
+0.0224000   Xi_c+      pi+                             PHSP;  # LHCb (arXiv:1807.01919)
+
+# LHCb measured BF(Xi'_c+ pi+) / BF(Xi_c+ pi+) = 1.41.
+0.0316000   Xi'_c+     pi+                             PHSP;  # LHCb (arXiv:2202.05648) 
+
+# Xi_c0 pi+ pi+
+# Relative BF from LHCb; R=0.105 (arXiv:2504.05063).
+# Total BF = 0.0621 [BF(LcKpipi), see below] * R * 0.06375 / 0.00485 = 0.0857
+# BF(Lc->pKpi)=0.06375 and BF(Xi_c0 -> p K- K- pi+)=0.00485 from PDG'26
+
+# Expect a contribution from Xi_c*
+# Adopt from arXiv:1805.10878, Table XV, rescaled with lifetime from 300fs to 256fs
+0.0087000   Xi_c*+     pi+                             PHSP;
+
+# Nonresonant BF = 0.0857 - 0.0087 * 0.65 = 0.0800
+# using BF(Xi_c*+ -> Xi_c0 pi+) = 0.65 (this decay table).
+0.0800000   Xi_c0      pi+  pi+                        PHSP;  # LHCb (arXiv:2504.05063)
+
+# Xi'_c0 pi+ pi+ (unmeasured): partially reconstructed in the LHCb arXiv:2504.05063, Fig.3.
+# Assume approximately 1/3 of BF(Xi_cc++ -> Xi_c0 pi+ pi+) and BF(Xi'_c0 -> Xi_c0 gamma) = 1.
+0.0260000   Xi'_c0     pi+  pi+                        PHSP;
+
+# Lambda_c+ K- pi+ pi+ including resonances
+# Use LHCb BF ratio R=0.035 (arXiv:1807.01919).
+# Use PDG'26 for BF(Lc, Xic->pKpi) that is 0.064 and 0.0062
+# Total BF = BF(Xi_cc++ -> Xi_c+ pi+) * 0.0062 / (R * 0.064) = 0.0621
+# Resonant structure motivated by arXiv:1703.09086, page 9: Sigma(2455) dominates.
+# The relative contributions of the six modes below are assumed.
+# Account for BF(anti-K*0 -> K- pi+) = 0.6657 and BF(Sigma_c(*)++ -> Lambda_c+ pi+) = 1.
+
+# Doubly resonant (50%, 20%)
+0.0467000   Sigma_c++   anti-K*0                       PHSP;
+0.0187000   Sigma_c*++  anti-K*0                       PHSP;
+
+# Singly resonant (10%, 10%, 5%)
+0.0093000   Lambda_c+   anti-K*0  pi+                  PHSP;
+0.0062000   Sigma_c++   K-  pi+                        PHSP;
+0.0031000   Sigma_c*++  K-  pi+                        PHSP;
+
+# Nonresonant (5%)
+0.0031000   Lambda_c+   K-  pi+  pi+                   PHSP;  # LHCb (arXiv:1707.01621)
+
+# ----------------------------------------------------------
+# Unobserved modes
+# Adopt BF(Xi_c+ rho+) / BF(Xi_c+ pi+) = 12.6 / 7.2 from arXiv:1703.09086.
+# BF = 0.0224 * (12.6 / 7.2) = 0.0392
+0.0392000   Xi_c+  rho+                                PHSP;
+
+# Lambda_c+ anti-K0 pi+
+# Adopt BF(Sigma_c++ anti-K0) from arXiv:2109.01216.
+# Assume additional Sigma_c* and nonresonant contributions.
+# Total BF = 0.0250
+0.0190000   Sigma_c++   anti-K0                        PHSP;
+0.0030000   Sigma_c*++  anti-K0                        PHSP;
+0.0030000   Lambda_c+   anti-K0  pi+                   PHSP;
+
+# ----------------------------------------------------------
+# Remaining inclusive hadronic decays: 0.5484 in total
+# Preserve original relative weights 0.51:0.25:0.05:0.03
+0.3330000   u anti-d s cu_0                    PYTHIA 42;
+0.1632000   u anti-d s cu_1                    PYTHIA 42;
+0.0326000   u anti-s s cu_0                    PYTHIA 42;
+0.0196000   u anti-s s cu_1                    PYTHIA 42;
+
 Enddecay
 
-Decay anti-Xi_cc--
-  0.08 e-  anti-nu_e  anti-Xi_c-   PHSP;
-  0.08 mu- anti-nu_mu anti-Xi_c-   PHSP;
-  0.51 anti-u  d   anti-s  anti-cu_0  PYTHIA 42 ;
-  0.25 anti-u  d   anti-s  anti-cu_0  PYTHIA 42 ;
-  0.05 anti-u  s   anti-s  anti-cu_1  PYTHIA 42 ;
-  0.03 anti-u  s   anti-s  anti-cu_1  PYTHIA 42 ;
-Enddecay
+CDecay anti-Xi_cc--
 
 Decay Xi_cc*+
   1.00  Xi_cc+ gamma   PHSP ;

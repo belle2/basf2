@@ -1,0 +1,34 @@
+# EventType: 1263310001
+# Descriptor: [B+ -> anti-D0 [tau+ -> l+ nu nu] nu]cc
+# NickName: Bu_D0taunu_lnunu
+# Documentation: B+ -> anti-D0 tau+ nu_tau (c.c.), tau -> e nu nu or mu nu nu, anti-D0 decays generically, other B decays generically. Signal mode for hadronic-tag R(D) and R(D*)
+# Tested: Yes
+# PhysicsWG: SL
+# Responsible: Daniel Ivanov
+# Email: ivanovd@hepl.phys.nagoya-u.ac.jp
+# Cuts: None
+# Date: 20261217
+
+
+yesPhotos
+
+# One B decays to the signal mode (tau -> l nu nu forced, D(*) generic), the other B decays generically
+
+Decay Upsilon(4S)
+0.5              B+sig  B-       VSS;
+0.5              B+     B-sig    VSS;
+Enddecay
+
+Decay B-sig
+1.0              D0  tau-sig  anti-nu_tau        HQET3 1.0541 1.128 1.0;             #[BF update - PG 09/2020]
+Enddecay
+CDecay B+sig
+
+Decay tau-sig
+0.178175         e-      anti-nu_e      nu_tau      TAULNUNU;
+0.173937         mu-     anti-nu_mu     nu_tau      TAULNUNU;
+Enddecay
+CDecay tau+sig
+
+
+End

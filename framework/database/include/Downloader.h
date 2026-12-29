@@ -97,9 +97,9 @@ namespace Belle2::Conditions {
     /** flag to indicate whether curl has been initialized already */
     static bool s_globalInit;
     /** Timeout to wait for connections in seconds */
-    unsigned int m_connectionTimeout{60};
+    unsigned int m_connectionTimeout{120};
     /** Timeout to wait for stalled connections (<10KB/s) */
-    unsigned int m_stalledTimeout{60};
+    unsigned int m_stalledTimeout{120};
     /** Number of retries to perform when downloading fails with HTTP response code >=300 */
     unsigned int m_maxRetries{5};
     /** Backoff factor for retries in seconds */

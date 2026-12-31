@@ -209,7 +209,7 @@ def print_globaltag(db, *tags):
             continue
 
         if isinstance(info, str):
-            B2INFO(f"Getting info for the GT {info}")
+            B2INFO(f"Getting info for globaltag {info}")
             info = db.get_globalTagInfo(info)
             if info is None:
                 # error already printed by the get_globalTagInfo, continue with others
@@ -336,7 +336,7 @@ def command_tag_modify(args, db=None):
 
     set_cdb_authentication_token(db, args.auth_token)
 
-    B2INFO(f"Getting info for the GT {args.tag}")
+    B2INFO(f"Getting info for globaltag {args.tag}")
     info = db.get_globalTagInfo(args.tag)
     if info is None:
         return 1
@@ -388,7 +388,7 @@ def command_tag_clone(args, db=None):
     set_cdb_authentication_token(db, args.auth_token)
 
     # first we need to get the old tag information
-    B2INFO(f"Getting info for the GT {args.tag}")
+    B2INFO(f"Getting info for globaltag {args.tag}")
     info = db.get_globalTagInfo(args.tag)
     if info is None:
         return 1
